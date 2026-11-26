@@ -1,0 +1,23 @@
+<template>
+  <h2 class="text-white text-center">{{ t('converter.title') }}</h2>
+  <ConverterChoiceButtonComponent @on-click-action="onChooseConverter" />
+  <UnitConverterComponent v-if="initialConverter === 'optic'" />
+  <WeightConverterComponent v-if="initialConverter === 'weight'" />
+</template>
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import UnitConverterComponent from '@/components/converter/UnitConverterComponent.vue'
+import ConverterChoiceButtonComponent, {
+  type ChoiceButtonEmit,
+} from '@/components/converter/ConverterChoiceButtonComponent.vue'
+import { type Ref, ref } from 'vue'
+import WeightConverterComponent from '@/components/converter/WeightConverterComponent.vue'
+
+const { t } = useI18n()
+const initialConverter: Ref<ChoiceButtonEmit> = ref('optic')
+const onChooseConverter = (choice: ChoiceButtonEmit) => {
+  initialConverter.value = choice
+}
+</script>
+
+<style scoped></style>

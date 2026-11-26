@@ -1,0 +1,19 @@
+{
+  "title": "Titre",
+  "navigation": {
+    "title": "Ma table balistique",
+    "convert": "Convertisseur MRAD/MOA",
+    "optic": "Ma lunette",
+    "weapon": "Mon arme",
+    "calculation": "Calcul de la chute",
+    "weather": "Parametre meteo",
+    "mySettings": "Mes sauvegarde",
+    "profile": "Mon profil",
+    "login": "Connexion",
+    "logout": "Deconnexion",
+    "home": "Accueil"
+  },
+  "converter":{
+    "title": "Convertisseur d'unité"
+  }
+}
