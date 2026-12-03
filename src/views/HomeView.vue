@@ -1,17 +1,35 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { ApiService } from '@/api/Api.ts'
-import axiosInstance from '../../axios.interceptor.ts'
-import { useApiStore } from '@/stores/api.ts'
+import { useCalibersQuery } from '@/composables/useCaliber.ts'
+
+const { data, isLoading, isError, isSuccess } = useCalibersQuery()
 const { t } = useI18n()
-const toto = () => {
-  useApiStore().api.api.appControllerGetHello()
-}
+const columns = [
+  {
+    name: 'name',
+    required: true,
+    label: 'name',
+    align: 'left',
+    field: 'name',
+  },
+  {
+    name: 'reference',
+    align: 'center',
+    label: 'reference',
+    field: 'reference',
+  },
+]
 </script>
 
 <template>
   <h1>{{ t('title') }}</h1>
-  <q-btn flat round dense icon="login" @click="toto()">
-    <q-tooltip> {{ t('navigation.login') }} </q-tooltip>
-  </q-btn>
+  <div class="q-pa-md">
+    <q-table
+      title="Treats"
+      :rows="data ?? []"
+      :columns="columns"
+      row-key="name"
+      :loading="isLoading"
+    />
+  </div>
 </template>

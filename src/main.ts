@@ -13,6 +13,7 @@ import '@quasar/extras/material-icons/material-icons.css'
 // Import Quasar css
 import 'quasar/src/css/index.sass'
 import i18n from '@/i18n'
+import { VueQueryPlugin } from '@tanstack/vue-query'
 
 const app = createApp(App)
 
@@ -38,5 +39,6 @@ app.use(vueKeycloak, async () => {
 })
 app.use(router)
 app.use(i18n)
+app.use(VueQueryPlugin)
 app.config.globalProperties.$axios = axiosInstance
 app.mount('#app')

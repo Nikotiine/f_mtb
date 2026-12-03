@@ -37,6 +37,16 @@
             <q-item clickable v-close-popup>
               <q-item-section>{{ t('navigation.profile') }}</q-item-section>
             </q-item>
+
+            <q-item clickable v-close-popup>
+              <q-item-section>
+                <router-link to="stocks">{{ t('navigation.stock') }}</router-link>
+              </q-item-section> </q-item
+            ><q-item clickable v-close-popup>
+              <q-item-section>
+                <router-link to="ammunition/new">{{ t('navigation.ammunition') }}</router-link>
+              </q-item-section>
+            </q-item>
             <!--            <q-separator />
             <q-item clickable v-close-popup>
               <q-item-section>Help &amp; Feedback</q-item-section>

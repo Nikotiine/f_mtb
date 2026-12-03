@@ -20,6 +20,7 @@
   "dependencies": {
     "@josempgon/vue-keycloak": "^3.3.9",
     "@quasar/extras": "^2.0.3",
+    "@tanstack/vue-query": "^5.108.4",
     "axios": "^1.21.1",
     "pinia": "^4.0.2",
     "quasar": "2.32.2",

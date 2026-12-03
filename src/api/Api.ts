@@ -10,6 +10,91 @@
  * ---------------------------------------------------------------
  */
 
+export interface CaliberDto {
+  id: number;
+  name: string;
+  reference: string;
+}
+
+export interface FactoryDto {
+  id: number;
+  name: string;
+}
+
+export interface CreateAmmunitionDto {
+  name: string;
+  description: string;
+  initialSpeed: number;
+  caliber: CaliberDto;
+  factory: FactoryDto;
+}
+
+export interface AmmunitionDto {
+  name: string;
+  description: string;
+  initialSpeed: number;
+  caliber: CaliberDto;
+  factory: FactoryDto;
+  id: number;
+}
+
+export interface PaginatedResponseDto {
+  /** Résultats paginés */
+  data: any[][];
+  /**
+   * Nombre total d’éléments disponibles
+   * @example 42
+   */
+  total: number;
+  /**
+   * Nombre maximum de résultats renvoyés
+   * @example 10
+   */
+  limit: number;
+  /**
+   * Décalage utilisé pour la pagination
+   * @example 0
+   */
+  offset: number;
+}
+
+export interface AmmunitionFilter {
+  /**
+   * Nombre maximum de résultats à renvoyer
+   * @example 10
+   */
+  limit?: number;
+  /**
+   * Décalage pour la pagination
+   * @example 0
+   */
+  offset?: number;
+  /** @example "Reference interne de l objet" */
+  reference?: string;
+  /** Id de la marque */
+  factoryId?: number;
+  /** Id du calibre */
+  caliberId?: number;
+  /** Le nom du moodel de munition */
+  name?: string;
+}
+
+export interface AmmunitionStockDto {
+  ammunition: AmmunitionDto;
+  boxQuantity: number;
+  boxPackaging: number;
+  quantityOutOfBox: number;
+  id: number;
+  userSubId: string;
+}
+
+export interface AmmunitionStockCreateDto {
+  ammunition: AmmunitionDto;
+  boxQuantity: number;
+  boxPackaging: number;
+  quantityOutOfBox: number;
+}
+
 import type {
   AxiosInstance,
   AxiosRequestConfig,
@@ -207,6 +292,124 @@ export class ApiService<
       this.request<void, any>({
         path: `/api/niko`,
         method: "GET",
+        ...params,
+      }),
+
+    /**
+     * @description Creation d une nouvelle munition
+     *
+     * @tags Ammunition
+     * @name AmmunitionControllerCreate
+     * @summary Creation
+     * @request POST:/api/ammunition
+     */
+    ammunitionControllerCreate: (
+      data: CreateAmmunitionDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<AmmunitionDto, any>({
+        path: `/api/ammunition`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Retourne la liste de tous les calibres disponible
+     *
+     * @tags Ammunition
+     * @name AmmunitionControllerFindAll
+     * @summary Liste complète
+     * @request GET:/api/ammunition/all
+     */
+    ammunitionControllerFindAll: (
+      query?: {
+        /** Filtre de recherche pour reponse paginé */
+        filters?: AmmunitionFilter;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        PaginatedResponseDto & {
+          data?: AmmunitionDto[];
+        },
+        any
+      >({
+        path: `/api/ammunition/all`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Retourne la liste de tous les calibres disponible
+     *
+     * @tags Factory
+     * @name FactoryControllerFindAll
+     * @summary Liste complète
+     * @request GET:/api/factory/all
+     */
+    factoryControllerFindAll: (params: RequestParams = {}) =>
+      this.request<FactoryDto[], any>({
+        path: `/api/factory/all`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Retourne la liste de tous les calibres disponible
+     *
+     * @tags Caliber
+     * @name CaliberControllerFindAll
+     * @summary Liste complète
+     * @request GET:/api/caliber/all
+     */
+    caliberControllerFindAll: (params: RequestParams = {}) =>
+      this.request<CaliberDto[], any>({
+        path: `/api/caliber/all`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Retourne la liste de tous les calibres disponible
+     *
+     * @tags ammunition-stock
+     * @name AmmunitionStockControllerFindAll
+     * @summary Liste complète
+     * @request GET:/api/ammunition-stock/all
+     */
+    ammunitionStockControllerFindAll: (params: RequestParams = {}) =>
+      this.request<AmmunitionStockDto[], any>({
+        path: `/api/ammunition-stock/all`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Retourne la liste de tous les calibres disponible
+     *
+     * @tags ammunition-stock
+     * @name AmmunitionStockControllerCreate
+     * @summary Creation
+     * @request POST:/api/ammunition-stock
+     */
+    ammunitionStockControllerCreate: (
+      data: AmmunitionStockCreateDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<AmmunitionStockDto, any>({
+        path: `/api/ammunition-stock`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
         ...params,
       }),
   };

@@ -11,9 +11,15 @@
     "profile": "Mon profil",
     "login": "Connexion",
     "logout": "Deconnexion",
-    "home": "Accueil"
+    "home": "Accueil",
+    "stock": "Mon stock",
+    "ammunition": "Nouvelle munition"
   },
-  "converter":{
+  "converter": {
     "title": "Convertisseur d'unité"
+  },
+  "stock": {
+    "tableTitle": "Mon stock",
+    "in": "Disponible"
   }
 }
