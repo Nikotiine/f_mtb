@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import { useKeycloak } from '@josempgon/vue-keycloak'
+import { watch } from 'vue'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -15,35 +16,23 @@ const router = createRouter({
       meta: {
         requiresAuth: false,
       },
-
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
       component: () => import('../views/ConverterView.vue'),
     },
     {
       path: '/stocks',
       name: 'stocks',
       meta: {
-        requiresAuth: false,
+        requiresAuth: true,
       },
-
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => import('../views/stock/StockFormView.vue'),
+      component: () => import('../views/stock/StockTableView.vue'),
     },
     {
-      path: '/ammunition/new',
-      name: 'ammunition-new',
+      path: '/ammunitions',
+      name: 'ammunitions',
       meta: {
         requiresAuth: false,
       },
-
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => import('../views/ammunition/AmmunitionFormView.vue'),
+      component: () => import('../views/ammunition/AmmunitionTableView.vue'),
     },
   ],
 })
@@ -54,23 +43,36 @@ router.beforeEach(async (to) => {
 
   const { isAuthenticated, keycloak } = useKeycloak()
 
-  // Attendre la fin de check-sso si Keycloak n'est pas encore initialisé
+  // Attendre brièvement que l'instance Keycloak et l'échange du #code soient prêts au rechargement
+  if (window.location.hash.includes('code=') || window.location.hash.includes('state=')) {
+    await new Promise<void>((resolve) => {
+      let attempts = 0
+      const interval = setInterval(() => {
+        attempts += 1
+        if (isAuthenticated.value || keycloak.value?.authenticated || attempts >= 40) {
+          clearInterval(interval)
+          resolve()
+        }
+      }, 50)
+    })
+  }
 
-  await new Promise<void>((resolve) => {
-    const interval = setInterval(() => {
-      clearInterval(interval)
-      resolve()
-    }, 50)
-  })
-  console.log(`${window.location.origin}${to.fullPath}`)
-  if (isAuthenticated.value) {
+  // Nettoyer le hash uniquement une fois authentifié
+  if (
+    (isAuthenticated.value || keycloak.value?.authenticated) &&
+    (window.location.hash.includes('code=') || window.location.hash.includes('state='))
+  ) {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search)
+  }
+
+  if (isAuthenticated.value || keycloak.value?.authenticated) {
     return true
   }
 
-  console.log(`${window.location.origin}${to.fullPath}`)
-  await keycloak.value?.login()
+  await keycloak.value?.login({
+    redirectUri: `${window.location.origin}${to.path}`,
+  })
 
-  // Bloque la navigation vers /stock pendant la redirection vers Keycloak
   return false
 })
 

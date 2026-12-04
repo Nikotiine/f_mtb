@@ -1,28 +1,25 @@
 <template>
   <div class="q-pa-md">
     <div class="bg-white flex flex-center col-auto">
-      <h2 class="q-pa-md">Création d'une nouvelle munition</h2>
-      <q-form
-        ref="formRef"
-        @submit.prevent="onSubmit"
-        @reset="onReset"
-        class="q-gutter-md"
-        style="width: 540px"
-      >
+      <h3 class="q-pa-md">{{ t('ammunition.create') }}</h3>
+      <q-form ref="formRef" @submit.prevent="onSubmit" @reset="onReset" class="q-gutter-md">
         <q-input
           v-model="name"
           type="text"
-          label="Nom"
+          aria-required="true"
           outlined
+          label-slot
           :rules="[(val) => Boolean(val && val.trim()) || 'Le nom est requis']"
-        />
-
-        <q-input v-model="description" type="text" label="Description" outlined />
+        >
+          <template #label>
+            {{ t('ammunition.name') }} <span class="text-weight-bold text-red-10">*</span>
+          </template>
+        </q-input>
 
         <q-input
           v-model.number="initialSpeed"
           type="number"
-          label="Vitesse initiale"
+          :label="t('ammunition.initialSpeed')"
           min="0"
           step="any"
           outlined
@@ -43,20 +40,24 @@
         <q-select
           v-model="selectedCaliber"
           :options="calibers"
-          label="Calibre"
           option-label="name"
           option-value="id"
+          label-slot
           :loading="isLoadingCalibers"
           :disable="isLoadingCalibers || isErrorCalibers"
           outlined
           clearable
           :rules="[(val) => Boolean(val) || 'Veuillez sélectionner un calibre']"
-        />
+        >
+          <template #label>
+            {{ t('ammunition.caliber') }} <span class="text-weight-bold text-red-10">*</span>
+          </template>
+        </q-select>
 
         <q-select
           v-model="selectedFactory"
           :options="factories"
-          label="Manufacture"
+          label-slot
           option-label="name"
           option-value="id"
           :loading="isLoadingFactories"
@@ -64,11 +65,15 @@
           outlined
           clearable
           :rules="[(val) => Boolean(val) || 'Veuillez sélectionner une manufacture']"
-        />
-
+        >
+          <template #label>
+            {{ t('ammunition.factory') }} <span class="text-weight-bold text-red-10">*</span>
+          </template>
+        </q-select>
+        <q-input v-model="description" type="text" label="Description" outlined />
         <div class="row q-gutter-md justify-end mb-2r">
-          <q-btn label="Réinitialiser" type="reset" color="grey-7" flat />
-          <q-btn label="Créer" type="submit" color="primary" unelevated />
+          <q-btn :label="t('reset')" type="reset" color="grey-7" flat />
+          <q-btn :label="t('confirm')" type="submit" color="primary" unelevated />
         </div>
       </q-form>
     </div>
@@ -81,9 +86,12 @@ import type { QForm } from 'quasar'
 import { useCalibersQuery } from '@/composables/useCaliber.ts'
 import { useFactory } from '@/composables/useFactory.ts'
 import { useCreateAmmunitionMutation } from '@/composables/useAmmunition.ts'
-
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 const formRef = ref<QForm | null>(null)
-
+const emit = defineEmits<{
+  (e: 'onSubmitSuccess', val: boolean): boolean
+}>()
 // À remplir avec vos données (ex. depuis vos queries / API)
 const {
   data: calibers,
@@ -125,11 +133,9 @@ async function onSubmit() {
     factory: selectedFactory.value,
   }
 
-  console.log('CreateAmmunitionDto :', payload)
   mutate(payload, {
     onSuccess: (data) => {
-      console.log('Ammunition created successfully:', data)
-      // Optionally reset the form or navigate to another page
+      emit('onSubmitSuccess', true)
       onReset()
     },
     onError: (error) => {

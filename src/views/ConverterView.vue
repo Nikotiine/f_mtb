@@ -1,8 +1,10 @@
 <template>
   <h2 class="text-white text-center">{{ t('converter.title') }}</h2>
-  <ConverterChoiceButtonComponent @on-click-action="onChooseConverter" />
-  <UnitConverterComponent v-if="initialConverter === 'optic'" />
-  <WeightConverterComponent v-if="initialConverter === 'weight'" />
+  <div class="q-pa-md">
+    <ConverterChoiceButtonComponent @on-click-action="onChooseConverter" />
+    <UnitConverterComponent v-if="initialConverter === 'optic'" />
+    <WeightConverterComponent v-if="initialConverter === 'weight'" />
+  </div>
 </template>
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'

@@ -15,7 +15,7 @@ export async function fetchAllAmmunitions(filters?: AmmunitionFilter): Promise<A
   const toto: AmmunitionFilter = {
     caliberId: undefined,
     factoryId: undefined,
-    limit: 10,
+    limit: 0,
     offset: 0,
     name: undefined,
   }

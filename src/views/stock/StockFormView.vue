@@ -1,18 +1,109 @@
+<template>
+  <div class="q-pa-md">
+    <div class="bg-white flex flex-center col-auto">
+      <h3 class="q-pa-md text-center bg-white">{{ t('stock.addTitle') }}</h3>
+      <q-form ref="formRef" @submit.prevent="onSubmit" @reset="onReset" class="q-gutter-md">
+        <q-select
+          v-model="selectedAmmunition"
+          :options="groupedOptions"
+          option-label="label"
+          option-value="value"
+          :label="t('stock.selectAmmunition')"
+          outlined
+          clearable
+          emit-value
+          map-options
+          :loading="isLoading"
+        >
+          <!-- Personnalisation du rendu des options dans le menu -->
+          <template v-slot:option="scope">
+            <!-- Cas 1 : C'est un en-tête de calibre -->
+            <template v-if="scope.opt.isHeader">
+              <q-item dense class="bg-grey-2 text-weight-bold text-primary">
+                <q-item-section>
+                  {{ t('ammunition.caliber') }} : {{ scope.opt.label }}
+                </q-item-section>
+              </q-item>
+              <q-separator />
+            </template>
+
+            <!-- Cas 2 : C'est une munition normale -->
+            <q-item v-else v-bind="scope.itemProps">
+              <q-item-section>
+                <q-item-label>{{ scope.opt.label }}</q-item-label>
+                <!-- Optionnel : afficher des détails supplémentaires si besoin -->
+                <q-item-label caption
+                  >{{ t('ammunition.initialSpeed') }} :
+                  {{ scope.opt.initialSpeed }} m/s</q-item-label
+                >
+              </q-item-section>
+            </q-item>
+          </template>
+        </q-select>
+
+        <q-input
+          v-model.number="boxQuantity"
+          type="number"
+          :label="t('stock.boxQuantity')"
+          min="0"
+          step="1"
+          outlined
+          :rules="nonNegativeIntRules"
+          @keydown="blockNonIntegerKeys"
+          @blur="sanitizeNonNegativeInt('boxQuantity')"
+        />
+
+        <q-input
+          v-model.number="boxPackaging"
+          type="number"
+          :label="t('stock.boxPackaging')"
+          min="0"
+          step="1"
+          outlined
+          :rules="nonNegativeIntRules"
+          @keydown="blockNonIntegerKeys"
+          @blur="sanitizeNonNegativeInt('boxPackaging')"
+        />
+
+        <q-input
+          v-model.number="quantityOutOfBox"
+          type="number"
+          :label="t('stock.quantityOutOfBox')"
+          min="0"
+          step="1"
+          outlined
+          :rules="nonNegativeIntRules"
+          @keydown="blockNonIntegerKeys"
+          @blur="sanitizeNonNegativeInt('quantityOutOfBox')"
+        />
+
+        <div class="row q-gutter-sm justify-end mb-2r">
+          <q-btn :label="t('reset')" type="reset" color="grey-7" flat />
+          <q-btn :label="t('confirm')" type="submit" color="primary" unelevated />
+        </div>
+      </q-form>
+    </div>
+  </div>
+</template>
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { QForm } from 'quasar'
 import type { AmmunitionDto, AmmunitionStockCreateDto } from '@/api/Api.ts'
 import { useAmmunitionsQuery } from '@/composables/useAmmunition.ts'
+import { useCreateStockMutation } from '@/composables/useStock.ts'
+import { useI18n } from 'vue-i18n'
 
 const formRef = ref<QForm | null>(null)
-
-// À remplir avec vos données (ex. depuis une query / API)
-const ammunitionOptions = ref<AmmunitionDto[]>([])
-const { data, isError, isLoading } = useAmmunitionsQuery()
+const { t } = useI18n()
+const { data: ammunitions, isError, isLoading } = useAmmunitionsQuery()
+const { mutate } = useCreateStockMutation()
 const selectedAmmunition = ref<AmmunitionDto | null>(null)
 const boxQuantity = ref<number>(0)
-const boxPackaging = ref<number>(0)
+const boxPackaging = ref<number>(50)
 const quantityOutOfBox = ref<number>(0)
+const emit = defineEmits<{
+  (e: 'onSubmitSuccess', val: boolean): boolean
+}>()
 
 // Empêche la saisie des caractères -, +, ., e, E dans les inputs numériques
 function blockNonIntegerKeys(event: KeyboardEvent) {
@@ -58,8 +149,16 @@ async function onSubmit() {
     boxPackaging: boxPackaging.value,
     quantityOutOfBox: quantityOutOfBox.value,
   }
-
-  console.log('AmmunitionStockCreateDto :', payload)
+  mutate(payload, {
+    onSuccess: (data) => {
+      emit('onSubmitSuccess', true)
+      onReset()
+    },
+    onError: (error) => {
+      console.error('Error creating ammunition:', error)
+      // Handle error (e.g., show a notification)
+    },
+  })
 }
 
 function onReset() {
@@ -69,64 +168,53 @@ function onReset() {
   quantityOutOfBox.value = 0
   formRef.value?.resetValidation()
 }
+export interface AmmunitionSelectOption {
+  label: string
+  value?: string | number
+  initialSpeed?: number
+  caliber?: AmmunitionDto['caliber']
+  isHeader?: boolean
+  disable?: boolean
+}
+
+const groupedOptions = computed<AmmunitionSelectOption[]>(() => {
+  if (!ammunitions.value) return []
+
+  const grouped: Record<string, AmmunitionDto[]> = {}
+
+  // 1. Regrouper les munitions par clé de calibre
+  for (const ammo of ammunitions.value) {
+    const caliberKey = String(ammo.caliber?.id ?? 0)
+    if (!grouped[caliberKey]) {
+      grouped[caliberKey] = []
+    }
+    grouped[caliberKey].push(ammo)
+  }
+
+  const optionsArray: AmmunitionSelectOption[] = []
+
+  // 2. Construire le tableau plat avec les en-têtes de calibres
+  for (const [caliberKey, ammoList] of Object.entries(grouped)) {
+    const headerLabel = ammoList[0]?.caliber?.name ?? caliberKey
+
+    // Ajout de l'en-tête (désactivé)
+    optionsArray.push({
+      label: String(headerLabel),
+      isHeader: true,
+      disable: true,
+    })
+
+    // Ajout des munitions de ce calibre
+    for (const ammo of ammoList) {
+      optionsArray.push({
+        label: `${ammo.factory?.name ?? ''} - ${ammo.name ?? ''}`.trim(),
+        value: ammo.id,
+        initialSpeed: ammo.initialSpeed,
+        caliber: ammo.caliber,
+      })
+    }
+  }
+
+  return optionsArray
+})
 </script>
-
-<template>
-  <div class="q-pa-md bg-white q-mx-auto">
-    <q-form ref="formRef" @submit.prevent="onSubmit" @reset="onReset" class="q-gutter-md">
-      <q-select
-        v-model="selectedAmmunition"
-        :options="data"
-        label="Munition"
-        option-label="name"
-        option-value="id"
-        outlined
-        :loading="isLoading"
-        :disable="isLoading || isError"
-        clearable
-        :rules="[(val) => Boolean(val) || 'Veuillez sélectionner une munition']"
-      />
-
-      <q-input
-        v-model.number="boxQuantity"
-        type="number"
-        label="Nombre de boîtes (boxQuantity)"
-        min="0"
-        step="1"
-        outlined
-        :rules="nonNegativeIntRules"
-        @keydown="blockNonIntegerKeys"
-        @blur="sanitizeNonNegativeInt('boxQuantity')"
-      />
-
-      <q-input
-        v-model.number="boxPackaging"
-        type="number"
-        label="Conditionnement par boîte (boxPackaging)"
-        min="0"
-        step="1"
-        outlined
-        :rules="nonNegativeIntRules"
-        @keydown="blockNonIntegerKeys"
-        @blur="sanitizeNonNegativeInt('boxPackaging')"
-      />
-
-      <q-input
-        v-model.number="quantityOutOfBox"
-        type="number"
-        label="Quantité hors boîte (quantityOutOfBox)"
-        min="0"
-        step="1"
-        outlined
-        :rules="nonNegativeIntRules"
-        @keydown="blockNonIntegerKeys"
-        @blur="sanitizeNonNegativeInt('quantityOutOfBox')"
-      />
-
-      <div class="row q-gutter-sm justify-end">
-        <q-btn label="Réinitialiser" type="reset" color="grey-7" flat />
-        <q-btn label="Valider" type="submit" color="primary" unelevated />
-      </div>
-    </q-form>
-  </div>
-</template>

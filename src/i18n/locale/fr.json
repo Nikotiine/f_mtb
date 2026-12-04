@@ -1,5 +1,8 @@
 {
   "title": "Titre",
+  "confirm": "Confirmer",
+  "reset": "Réinitialiser",
+  "add": "Ajouter",
   "navigation": {
     "title": "Ma table balistique",
     "convert": "Convertisseur MRAD/MOA",
@@ -13,13 +16,33 @@
     "logout": "Deconnexion",
     "home": "Accueil",
     "stock": "Mon stock",
-    "ammunition": "Nouvelle munition"
+    "ammunition": "Munitions"
+  },
+  "ammunition": {
+    "caliber": "Calibre",
+    "initialSpeed": "Vitesse initiale",
+    "factory": "Fabricant",
+    "name": "Nom",
+    "tableTitle": "Munitions existantes",
+    "description": "Description",
+    "create": "Nouvelle munition"
   },
   "converter": {
     "title": "Convertisseur d'unité"
   },
   "stock": {
     "tableTitle": "Mon stock",
-    "in": "Disponible"
+    "in": "Disponible",
+    "tableAmmunition": "Munition",
+    "tableCaliber": "Calibre",
+    "tableBoxQuantity": "Quantité de boites",
+    "tableTotalQuantity": "Quantité totale",
+    "tableQuantityOutOfBox": "Hors boite",
+    "tableBoxPackaging": "Quantité par boite",
+    "addTitle": "Nouveau stock",
+    "selectAmmunition": "Sélectionnez une munition",
+    "boxQuantity": "Nombre de boîtes",
+    "boxPackaging": "Conditionnement par boîte",
+    "quantityOutOfBox": "Quantité hors boîte"
   }
 }
