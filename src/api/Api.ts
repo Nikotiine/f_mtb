@@ -23,7 +23,7 @@ export interface FactoryDto {
 
 export interface CreateAmmunitionDto {
   name: string;
-  description: string;
+  description?: string;
   initialSpeed: number;
   caliber: CaliberDto;
   factory: FactoryDto;
@@ -31,7 +31,7 @@ export interface CreateAmmunitionDto {
 
 export interface AmmunitionDto {
   name: string;
-  description: string;
+  description?: string;
   initialSpeed: number;
   caliber: CaliberDto;
   factory: FactoryDto;
@@ -93,6 +93,23 @@ export interface AmmunitionStockCreateDto {
   boxQuantity: number;
   boxPackaging: number;
   quantityOutOfBox: number;
+}
+
+export interface WeaponDto {
+  name: string;
+  caliber: CaliberDto;
+  factory: FactoryDto;
+  id: number;
+}
+
+export interface UserSetupDto {
+  weapon: WeaponDto;
+  id: number;
+  userSubId: string;
+}
+
+export interface UserSetupCreateDto {
+  weapon: WeaponDto;
 }
 
 import type {
@@ -377,7 +394,7 @@ export class ApiService<
       }),
 
     /**
-     * @description Retourne la liste de tous les calibres disponible
+     * @description Retourne la liste de tous les stocks de munition disponible pour l'utilisateur
      *
      * @tags ammunition-stock
      * @name AmmunitionStockControllerFindAll
@@ -406,6 +423,65 @@ export class ApiService<
     ) =>
       this.request<AmmunitionStockDto, any>({
         path: `/api/ammunition-stock`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Edition d une munition
+     *
+     * @tags ammunition-stock
+     * @name AmmunitionStockControllerEdit
+     * @summary Edition
+     * @request PUT:/api/ammunition-stock/{id}
+     */
+    ammunitionStockControllerEdit: (
+      id: number,
+      data: AmmunitionStockDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<AmmunitionStockDto, any>({
+        path: `/api/ammunition-stock/${id}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Retourne la liste de tous les stocks de munition disponible pour l'utilisateur
+     *
+     * @tags user-setup
+     * @name UserSetupControllerFindAll
+     * @summary Liste complète
+     * @request GET:/api/user-setup/all
+     */
+    userSetupControllerFindAll: (params: RequestParams = {}) =>
+      this.request<UserSetupDto[], any>({
+        path: `/api/user-setup/all`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Creation d une nouvelle configuration utilisateur
+     *
+     * @tags user-setup
+     * @name UserSetupControllerCreate
+     * @summary Creation
+     * @request POST:/api/user-setup
+     */
+    userSetupControllerCreate: (
+      data: UserSetupCreateDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<UserSetupDto, any>({
+        path: `/api/user-setup`,
         method: "POST",
         body: data,
         type: ContentType.Json,

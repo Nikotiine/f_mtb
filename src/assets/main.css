@@ -7,3 +7,9 @@ a{
 .mb-2r{
   margin-bottom: 2rem;
 }
+.max-w-25{
+  max-width: 25%;
+}
+.mt-2r{
+  margin-top: 2rem;
+}

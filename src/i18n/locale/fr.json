@@ -3,6 +3,9 @@
   "confirm": "Confirmer",
   "reset": "Réinitialiser",
   "add": "Ajouter",
+  "validate": "Valider",
+  "cancel": "Annuler",
+  "rows-per-page-label": "Lignes par page",
   "navigation": {
     "title": "Ma table balistique",
     "convert": "Convertisseur MRAD/MOA",
@@ -43,6 +46,9 @@
     "selectAmmunition": "Sélectionnez une munition",
     "boxQuantity": "Nombre de boîtes",
     "boxPackaging": "Conditionnement par boîte",
-    "quantityOutOfBox": "Quantité hors boîte"
+    "quantityOutOfBox": "Quantité hors boîte",
+    "updateBoxPackaging": "Mettre à jour le conditionnement par boîte",
+    "updateQuantityOutOfBox": "Mettre à jour la quantité hors boîte",
+    "updateBoxQuantity": "Mettre à jour la quantité de boîtes"
   }
 }

@@ -6,12 +6,79 @@
         :rows="data ?? []"
         :columns="columns"
         row-key="name"
+        :rows-per-page-label="t('rows-per-page-label')"
         :loading="isLoading"
       >
         <template #top-right>
           <q-btn :label="t('add')" @click="addRawDialog = true" color="primary" />
         </template>
+        <template #body="props">
+          <q-tr :props="props">
+            <q-td col-name="ammunition.name" :props="props">{{
+              normalizedAmmunitionField(props.row)
+            }}</q-td>
+            <q-td col-name="ammunition.caliber.name" :props="props">{{
+              props.row.ammunition?.caliber?.name ?? ''
+            }}</q-td>
+            <q-td col-name="boxQuantity" :props="props">
+              {{ props.row.boxQuantity }}
+              <q-popup-edit
+                v-model="props.row.boxQuantity"
+                :title="t('stock.updateBoxQuantity')"
+                buttons
+                :label-cancel="t('cancel')"
+                :label-set="t('validate')"
+                #default="scope"
+                @save="(val) => onUpdateBoxQuantity(val, props.row)"
+              >
+                <q-input type="number" v-model.number="scope.value" dense autofocus />
+              </q-popup-edit>
+            </q-td>
+
+            <q-td col-name="boxPackaging" :props="props">
+              {{ props.row.boxPackaging }}
+              <q-popup-edit
+                v-model="props.row.boxPackaging"
+                :title="t('stock.updateBoxPackaging')"
+                buttons
+                :label-cancel="t('cancel')"
+                :label-set="t('validate')"
+                @save="(val) => onUpdateBoxPackaging(val, props.row)"
+                #default="scope"
+              >
+                <q-input type="number" v-model.number="scope.value" dense autofocus />
+              </q-popup-edit>
+            </q-td>
+            <q-td col-name="quantityOutOfBox" :props="props">
+              {{ props.row.quantityOutOfBox }}
+              <q-popup-edit
+                v-model="props.row.quantityOutOfBox"
+                :title="t('stock.updateQuantityOutOfBox')"
+                :label-cancel="t('cancel')"
+                :label-set="t('validate')"
+                buttons
+                @save="(val) => onUpdateQuantityOutOfBox(val, props.row)"
+                #default="scope"
+              >
+                <q-input type="number" v-model.number="scope.value" dense autofocus />
+              </q-popup-edit>
+            </q-td>
+            <q-td col-name="totalQuantity" :props="props">{{ totalField(props.row) }}</q-td>
+          </q-tr>
+        </template>
       </q-table>
+    </div>
+    <div v-if="isSuccess" class="row q-col-gutter-md">
+      <div v-for="widget in stockWidgets" :key="widget.title" class="col-12 col-sm-6 col-md-4">
+        <StockAmmoWidget
+          :title="widget.title"
+          :total="widget.total"
+          :top1="widget.top1"
+          :top2="widget.top2"
+          :top3="widget.top3"
+          :expanded-text="widget.expandedText"
+        />
+      </div>
     </div>
   </div>
   <q-dialog v-model="addRawDialog" persistent>
@@ -28,13 +95,14 @@
   </q-dialog>
 </template>
 <script setup lang="ts">
-import { useStocks } from '@/composables/useStock.ts'
+import { useStocks, useUpdateStockMutation } from '@/composables/useStock.ts'
 
 import type { QTableColumn } from 'quasar'
 import { useI18n } from 'vue-i18n'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import StockFormView from '@/views/stock/StockFormView.vue'
 import type { AmmunitionStockDto } from '@/api/Api.ts'
+import StockAmmoWidget, { type StockAmmoWidgetProps } from '@/components/stock/StockAmmoWidget.vue'
 
 const { t } = useI18n()
 const addRawDialog = ref(false)
@@ -42,6 +110,35 @@ const { data, isLoading, isError, isSuccess } = useStocks()
 const normalizedAmmunitionField = (row: AmmunitionStockDto) => {
   return `${row.ammunition.factory.name} - ${row.ammunition.name}`
 }
+const totalField = (row: AmmunitionStockDto) => {
+  return row.boxQuantity * row.boxPackaging + row.quantityOutOfBox
+}
+
+const onUpdateBoxQuantity = (newQuantity: number, row: AmmunitionStockDto) => {
+  const updatedPayload: AmmunitionStockDto = {
+    ...row,
+    boxQuantity: newQuantity,
+  }
+  onSaveEdit(updatedPayload)
+}
+const onUpdateBoxPackaging = (newQuantity: number, row: AmmunitionStockDto) => {
+  const updatedPayload: AmmunitionStockDto = {
+    ...row,
+    boxPackaging: newQuantity,
+  }
+  onSaveEdit(updatedPayload)
+}
+const onUpdateQuantityOutOfBox = (newQuantity: number, row: AmmunitionStockDto) => {
+  const updatedPayload: AmmunitionStockDto = {
+    ...row,
+    quantityOutOfBox: newQuantity,
+  }
+  onSaveEdit(updatedPayload)
+}
+const onSaveEdit = (row: AmmunitionStockDto) => {
+  mutate({ id: row.id, stock: row })
+}
+const { mutate } = useUpdateStockMutation()
 const columns: QTableColumn[] = [
   {
     name: 'ammunition.name',
@@ -87,6 +184,86 @@ const columns: QTableColumn[] = [
     field: (row) => row.boxQuantity * row.boxPackaging + row.quantityOutOfBox,
   },
 ]
+function getStockTotal(stock: AmmunitionStockDto): number {
+  const boxes = Number(stock.boxQuantity) || 0
+  const packaging = Number(stock.boxPackaging) || 0
+  const loose = Number(stock.quantityOutOfBox) || 0
+  return boxes * packaging + loose
+}
+
+function formatAmmoLine(label: string, total: number): string {
+  return `${label} : ${total}`
+}
+const stockWidgets = computed<StockAmmoWidgetProps[]>(() => {
+  const stocks = data.value ?? []
+  if (stocks.length === 0) return []
+
+  // Regroupement par calibre : clé = id du calibre (ou nom en secours)
+  const byCaliber = new Map<
+    string,
+    {
+      title: string
+      total: number
+      byAmmo: Map<string, { label: string; total: number }>
+    }
+  >()
+
+  for (const stock of stocks) {
+    const caliber = stock.ammunition?.caliber
+    const caliberTitle = caliber?.name ?? 'Sans calibre'
+    const caliberKey = caliber?.id !== undefined ? String(caliber.id) : caliberTitle
+
+    const lineTotal = getStockTotal(stock)
+    const factoryName = stock.ammunition?.factory?.name ?? 'Manufacture inconnue'
+    const ammoName = stock.ammunition?.name ?? 'Munition inconnue'
+    const ammoLabel = `${factoryName} - ${ammoName}`
+    const ammoKey = stock.ammunition?.id !== undefined ? String(stock.ammunition.id) : ammoLabel
+
+    let caliberGroup = byCaliber.get(caliberKey)
+    if (!caliberGroup) {
+      caliberGroup = {
+        title: caliberTitle,
+        total: 0,
+        byAmmo: new Map(),
+      }
+      byCaliber.set(caliberKey, caliberGroup)
+    }
+
+    caliberGroup.total += lineTotal
+
+    const existingAmmo = caliberGroup.byAmmo.get(ammoKey)
+    if (existingAmmo) {
+      existingAmmo.total += lineTotal
+    } else {
+      caliberGroup.byAmmo.set(ammoKey, {
+        label: ammoLabel,
+        total: lineTotal,
+      })
+    }
+  }
+
+  return Array.from(byCaliber.values())
+    .sort((a, b) => b.total - a.total)
+    .map((group) => {
+      const rankedAmmo = Array.from(group.byAmmo.values()).sort((a, b) => b.total - a.total)
+
+      const formattedLines = rankedAmmo.map((item) => formatAmmoLine(item.label, item.total))
+
+      const top1 = formattedLines[0] ?? 'Aucune munition'
+      const top2 = formattedLines[1] ?? '-'
+      const top3 = formattedLines[2] ?? '-'
+      const expandedText = formattedLines.slice(3).join('<br/>')
+
+      return {
+        title: group.title,
+        total: group.total,
+        top1,
+        top2,
+        top3,
+        expandedText,
+      }
+    })
+})
 </script>
 
 <style scoped></style>
