@@ -36,6 +36,41 @@
           @keydown="blockNonNumericKeys"
           @blur="sanitizeSpeed"
         />
+        <q-input
+          v-model.number="weight"
+          type="number"
+          :label="t('ammunition.weight')"
+          min="0"
+          step="any"
+          outlined
+          :rules="[
+            (val) => {
+              if (val === null || val === '') return 'Le poids de l ogive est requis'
+              const num = Number(val)
+              return (
+                (!Number.isNaN(num) && Number.isFinite(num) && num >= 0) ||
+                'Doit être supérieur ou égal à 0'
+              )
+            },
+          ]"
+          @keydown="blockNonNumericKeys"
+          @blur="sanitizeSpeed"
+        />
+        <q-input
+          v-model.number="coef"
+          type="number"
+          :label="t('ammunition.weight')"
+          min="0"
+          step="any"
+          outlined
+          :rules="[
+            (val) => {
+              if (val === null || val === '') return 'Le poids de l ogive est requis'
+              return true
+            },
+          ]"
+          @keydown="blockNonNumericKeys"
+        />
 
         <q-select
           v-model="selectedCaliber"
@@ -104,6 +139,8 @@ const { mutate } = useCreateAmmunitionMutation()
 const name = ref<string>('')
 const description = ref<string>('')
 const initialSpeed = ref<number>(0)
+const weight = ref<number>(0)
+const coef = ref<number>(0)
 
 const selectedFactory = ref<FactoryDto | null>(null)
 
@@ -131,6 +168,8 @@ async function onSubmit() {
     initialSpeed: initialSpeed.value,
     caliber: selectedCaliber.value,
     factory: selectedFactory.value,
+    weight: weight.value,
+    ballisticCoefficient: coef.value,
   }
 
   mutate(payload, {

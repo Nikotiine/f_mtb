@@ -12,7 +12,7 @@ export async function createAmmunition(payload: CreateAmmunitionDto): Promise<Am
 }
 
 export async function fetchAllAmmunitions(filters?: AmmunitionFilter): Promise<AmmunitionDto[]> {
-  const toto: AmmunitionFilter = {
+  const noFilter: AmmunitionFilter = {
     caliberId: undefined,
     factoryId: undefined,
     limit: 0,
@@ -20,6 +20,8 @@ export async function fetchAllAmmunitions(filters?: AmmunitionFilter): Promise<A
     name: undefined,
   }
 
-  const response = await apiClient.api.ammunitionControllerFindAll({ filters: toto })
+  const response = await apiClient.api.ammunitionControllerFindAll({
+    filters: filters ? filters : noFilter,
+  })
   return Array.isArray(response?.data.data) ? response.data.data : []
 }

@@ -1,0 +1,15 @@
+import type { UserSetupCreateDto } from '@/api/Api.ts'
+import { apiClient } from '@/services/apiClient.servicc.ts'
+
+export async function registerUserSetup(payload: UserSetupCreateDto) {
+  const { data } = await apiClient.api.userSetupControllerCreate(payload)
+  return data
+}
+export async function fetchAllUserSetup() {
+  const { data } = await apiClient.api.userSetupControllerFindAll()
+  return data
+}
+export async function fetchUserSetupById(id: number) {
+  const { data } = await apiClient.api.userSetupControllerFindById(id)
+  return data
+}

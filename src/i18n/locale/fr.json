@@ -19,7 +19,9 @@
     "logout": "Deconnexion",
     "home": "Accueil",
     "stock": "Mon stock",
-    "ammunition": "Munitions"
+    "ammunition": "Munitions",
+    "weapons": "Armes",
+    "setups": "Mes setups"
   },
   "ammunition": {
     "caliber": "Calibre",
@@ -29,6 +31,9 @@
     "tableTitle": "Munitions existantes",
     "description": "Description",
     "create": "Nouvelle munition"
+  },
+  "weapon": {
+    "tableTitle": "Armes existantes"
   },
   "converter": {
     "title": "Convertisseur d'unité"
@@ -50,5 +55,12 @@
     "updateBoxPackaging": "Mettre à jour le conditionnement par boîte",
     "updateQuantityOutOfBox": "Mettre à jour la quantité hors boîte",
     "updateBoxQuantity": "Mettre à jour la quantité de boîtes"
+  },
+  "setup": {
+    "tableTitle": "Mes setup",
+    "weapon": "Arme",
+    "factory": "Fabricant",
+    "optic": "Optique",
+    "create": "Ajouter un setup"
   }
 }

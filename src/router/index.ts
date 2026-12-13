@@ -27,12 +27,37 @@ const router = createRouter({
       component: () => import('../views/stock/StockTableView.vue'),
     },
     {
+      path: '/setups',
+      name: 'setups',
+      meta: {
+        requiresAuth: true,
+      },
+      component: () => import('../views/user-setup/UserSetupTableView.vue'),
+    },
+    {
+      path: '/setup/:id',
+      name: 'setup-detail',
+      props: true,
+      meta: {
+        requiresAuth: true,
+      },
+      component: () => import('../views/user-setup/UserSetupDetailView.vue'),
+    },
+    {
       path: '/ammunitions',
       name: 'ammunitions',
       meta: {
         requiresAuth: false,
       },
       component: () => import('../views/ammunition/AmmunitionTableView.vue'),
+    },
+    {
+      path: '/weapons',
+      name: 'weapons',
+      meta: {
+        requiresAuth: false,
+      },
+      component: () => import('../views/weapons/WeaponsTableView.vue'),
     },
   ],
 })

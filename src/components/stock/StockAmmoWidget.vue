@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 export interface StockAmmoWidgetProps {
   title: string
   total: number
@@ -17,14 +17,27 @@ const props = defineProps<{
   expandedText: string
 }>()
 const expanded = ref(false)
+const totalTextColor = computed(() => {
+  if (props.total > 1000) {
+    return 'text-primary'
+  } else if (props.total > 500) {
+    return 'text-green-9'
+  } else if (props.total > 200) {
+    return 'text-orange-9'
+  } else {
+    return 'text-red-9'
+  }
+})
 </script>
 
 <template>
   <div class="mt-2r">
     <q-card class="my-card" flat bordered>
       <q-card-section>
-        <div class="text-overline text-orange-9 text-center">{{ props.title }}</div>
-        <div class="text-h5 q-mt-sm q-mb-xs text-primary text-center">{{ props.total }}</div>
+        <div class="text-h5 q-mt-sm q-mb-xs text-center">{{ props.title }}</div>
+        <div class="text-h5 q-mt-sm q-mb-xs" :class="totalTextColor">
+          {{ props.total }}
+        </div>
         <div class="text-caption border-blue-2">
           {{ props.top1 }} <br />
           {{ props.top2 }} <br />
@@ -33,9 +46,6 @@ const expanded = ref(false)
       </q-card-section>
 
       <q-card-actions>
-        <q-btn flat color="primary" label="Share" />
-        <q-btn flat color="secondary" label="Book" />
-
         <q-space />
 
         <q-btn

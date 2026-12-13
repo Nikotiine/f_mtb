@@ -27,6 +27,8 @@ export interface CreateAmmunitionDto {
   initialSpeed: number;
   caliber: CaliberDto;
   factory: FactoryDto;
+  weight: number;
+  ballisticCoefficient: number;
 }
 
 export interface AmmunitionDto {
@@ -35,6 +37,8 @@ export interface AmmunitionDto {
   initialSpeed: number;
   caliber: CaliberDto;
   factory: FactoryDto;
+  weight: number;
+  ballisticCoefficient: number;
   id: number;
 }
 
@@ -97,19 +101,80 @@ export interface AmmunitionStockCreateDto {
 
 export interface WeaponDto {
   name: string;
+  barrelLength: number;
+  strips: string;
   caliber: CaliberDto;
   factory: FactoryDto;
   id: number;
 }
 
+export interface OpticDto {
+  name: string;
+  factory: FactoryDto;
+  minZoom: number;
+  maxZoom: number;
+  bodyDiameter: number;
+  lensDiameter: number;
+  maxElevation: number;
+  maxDrift: number;
+  opticUnit: string;
+  focalPlan: string;
+  clickValue: string;
+  id: number;
+}
+
+export interface UserSetupLightDto {
+  weaponName: string;
+  weaponFactoryName: string;
+  opticName?: string;
+  opticFactoryName?: string;
+}
+
+export interface ShootingPracticeDto {
+  /** @format date-time */
+  shootingAt: string;
+  distance: number;
+  range: string;
+  temperature: number;
+  humidity: number;
+  windSpeed: number;
+  windDirection: string;
+  pressure: number;
+  notes: string;
+  numberOfShots: number;
+  ammunition: AmmunitionDto;
+  userSetupId: number;
+  id: number;
+  setup: UserSetupLightDto;
+}
+
 export interface UserSetupDto {
   weapon: WeaponDto;
+  optic?: OpticDto;
   id: number;
   userSubId: string;
+  shootingHPractice?: ShootingPracticeDto[];
 }
 
 export interface UserSetupCreateDto {
   weapon: WeaponDto;
+  optic?: OpticDto;
+}
+
+export interface ShootingPracticeCreateDto {
+  /** @format date-time */
+  shootingAt: string;
+  distance: number;
+  range: string;
+  temperature: number;
+  humidity: number;
+  windSpeed: number;
+  windDirection: string;
+  pressure: number;
+  notes: string;
+  numberOfShots: number;
+  ammunition: AmmunitionDto;
+  userSetupId: number;
 }
 
 import type {
@@ -482,6 +547,75 @@ export class ApiService<
     ) =>
       this.request<UserSetupDto, any>({
         path: `/api/user-setup`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Retourne le detail de l optique
+     *
+     * @tags user-setup
+     * @name UserSetupControllerFindById
+     * @summary Filtré par id
+     * @request GET:/api/user-setup/by/id/{id}
+     */
+    userSetupControllerFindById: (id: number, params: RequestParams = {}) =>
+      this.request<UserSetupDto, any>({
+        path: `/api/user-setup/by/id/${id}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Retourne la liste de tous les calibres disponible
+     *
+     * @tags weapon
+     * @name WeaponControllerFindAll
+     * @summary Liste complète
+     * @request GET:/api/weapon/all
+     */
+    weaponControllerFindAll: (params: RequestParams = {}) =>
+      this.request<WeaponDto[], any>({
+        path: `/api/weapon/all`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Retourne la liste de tous les calibres disponible
+     *
+     * @tags optic
+     * @name OpticControllerFindAll
+     * @summary Liste complète
+     * @request GET:/api/optic/all
+     */
+    opticControllerFindAll: (params: RequestParams = {}) =>
+      this.request<OpticDto[], any>({
+        path: `/api/optic/all`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Retourne la seance de tir creer
+     *
+     * @tags shooting-practice
+     * @name ShootingPracticeControllerCreate
+     * @summary Creation
+     * @request POST:/api/shooting-practice
+     */
+    shootingPracticeControllerCreate: (
+      data: ShootingPracticeCreateDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<ShootingPracticeDto, any>({
+        path: `/api/shooting-practice`,
         method: "POST",
         body: data,
         type: ContentType.Json,
