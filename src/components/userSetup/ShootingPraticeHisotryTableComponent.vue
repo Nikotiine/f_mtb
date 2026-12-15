@@ -5,7 +5,7 @@
         :title="t('setup.tableTitle')"
         :rows="props.shootingPractices ?? []"
         :columns="columns"
-        row-key="name"
+        row-key="id"
         :loading="props.isLoading"
         :rows-per-page-options="[10, 20, 50]"
       >
@@ -28,6 +28,7 @@
           :caliber-id="props.caliberId"
           :user-setup-id="props.userSetupId"
           :weapon-id="props.weaponId"
+          :user-sub-id="props.userSubId"
         />
       </q-card-section>
     </q-card>
@@ -37,7 +38,6 @@
 import type { ShootingPracticeDto } from '@/api/Api.ts'
 import type { QTableColumn } from 'quasar'
 import { useI18n } from 'vue-i18n'
-import UserSetupFormView from '@/views/user-setup/UserSetupFormView.vue'
 import { ref } from 'vue'
 import ShootingPracticeForm from '@/views/ShootingPratice/ShootingPracticeForm.vue'
 const { t } = useI18n()
@@ -47,6 +47,7 @@ const props = defineProps<{
   caliberId: number
   userSetupId: number
   weaponId: number
+  userSubId: string
 }>()
 
 const addRawDialog = ref(false)
@@ -56,7 +57,7 @@ const columns: QTableColumn[] = [
     label: t('setup.numberOfShots'),
     align: 'center',
     headerClasses: 'text-primary',
-    field: (row) => row?.numberOfShots ?? '',
+    field: 'numberOfShots',
   },
   {
     name: 'range',
@@ -73,18 +74,11 @@ const columns: QTableColumn[] = [
     field: (row) => row?.distance ?? '',
   },
   {
-    name: 'ammuntion.factory.name',
+    name: 'ammunition',
     label: t('setup.factory'),
     align: 'center',
     headerClasses: 'text-primary',
-    field: (row) => row?.ammuntion.factory?.name ?? '',
-  },
-  {
-    name: 'ammuntion.name',
-    label: t('setup.factory'),
-    align: 'center',
-    headerClasses: 'text-primary',
-    field: (row) => row?.ammuntion?.name ?? '',
+    field: 'ammunition',
   },
 ]
 </script>

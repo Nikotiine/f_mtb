@@ -18,10 +18,16 @@ export async function fetchAllAmmunitions(filters?: AmmunitionFilter): Promise<A
     limit: 0,
     offset: 0,
     name: undefined,
+    userSubId: undefined,
   }
+  const cleanFilters = filters
+    ? Object.fromEntries(
+        Object.entries(filters).filter(([, v]) => v !== undefined && v !== null && v !== ''),
+      )
+    : undefined
 
   const response = await apiClient.api.ammunitionControllerFindAll({
-    filters: filters ? filters : noFilter,
+    filters: filters ? cleanFilters : noFilter,
   })
   return Array.isArray(response?.data.data) ? response.data.data : []
 }

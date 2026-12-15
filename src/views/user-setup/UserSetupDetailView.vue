@@ -48,6 +48,7 @@
           :caliber-id="data.weapon.caliber.id"
           :user-setup-id="numericId"
           :weapon-id="data.weapon.id"
+          :user-sub-id="data.userSubId"
         />
       </q-card-section>
     </q-card>

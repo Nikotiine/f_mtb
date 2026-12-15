@@ -11,5 +11,6 @@ export async function fetchAllUserSetup() {
 }
 export async function fetchUserSetupById(id: number) {
   const { data } = await apiClient.api.userSetupControllerFindById(id)
+  console.log(data)
   return data
 }

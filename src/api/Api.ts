@@ -81,6 +81,8 @@ export interface AmmunitionFilter {
   caliberId?: number;
   /** Le nom du moodel de munition */
   name?: string;
+  /** identifiant de l utilisateur */
+  userSubId?: string;
 }
 
 export interface AmmunitionStockDto {
@@ -123,6 +125,42 @@ export interface OpticDto {
   id: number;
 }
 
+export interface ShootingPracticeTableDto {
+  range: string;
+  numberOfShots: number;
+  distance: number;
+  ammunition: string;
+}
+
+export interface UserSetupDto {
+  weapon: WeaponDto;
+  optic?: OpticDto;
+  id: number;
+  userSubId: string;
+  shootingHPractice?: ShootingPracticeTableDto[];
+}
+
+export interface UserSetupCreateDto {
+  weapon: WeaponDto;
+  optic?: OpticDto;
+}
+
+export interface ShootingPracticeCreateDto {
+  /** @format date-time */
+  shootingAt: string;
+  distance: number;
+  range: string;
+  temperature: number;
+  humidity: number;
+  windSpeed: number;
+  windDirection: string;
+  pressure: number;
+  notes: string;
+  numberOfShots: number;
+  ammunition: AmmunitionDto;
+  userSetupId: number;
+}
+
 export interface UserSetupLightDto {
   weaponName: string;
   weaponFactoryName: string;
@@ -146,35 +184,6 @@ export interface ShootingPracticeDto {
   userSetupId: number;
   id: number;
   setup: UserSetupLightDto;
-}
-
-export interface UserSetupDto {
-  weapon: WeaponDto;
-  optic?: OpticDto;
-  id: number;
-  userSubId: string;
-  shootingHPractice?: ShootingPracticeDto[];
-}
-
-export interface UserSetupCreateDto {
-  weapon: WeaponDto;
-  optic?: OpticDto;
-}
-
-export interface ShootingPracticeCreateDto {
-  /** @format date-time */
-  shootingAt: string;
-  distance: number;
-  range: string;
-  temperature: number;
-  humidity: number;
-  windSpeed: number;
-  windDirection: string;
-  pressure: number;
-  notes: string;
-  numberOfShots: number;
-  ammunition: AmmunitionDto;
-  userSetupId: number;
 }
 
 import type {

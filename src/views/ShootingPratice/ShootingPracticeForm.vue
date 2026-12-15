@@ -1,10 +1,8 @@
 <template>
-  <q-card class="q-pa-md">
+  <q-card>
     <q-card-section>
       <div class="text-h6">Nouvelle séance de tir</div>
     </q-card-section>
-
-    <q-separator />
 
     <q-card-section>
       <q-form ref="formRef" class="q-gutter-md" @submit.prevent="onSubmit" @reset="onReset">
@@ -12,15 +10,27 @@
           <div class="col-12 col-md-6">
             <q-select
               v-model="form.ammunition"
-              :options="ammunitionOptions"
+              :options="ammunitions"
               option-label="name"
               label="Munition"
               outlined
               clearable
               :rules="[requiredRule]"
+              :loading="isLoading"
             />
           </div>
+          <div class="col-12 col-md-6">
+            <q-toggle
+              v-model="onlyInStock"
+              checked-icon="inventory_2"
+              unchecked-icon="public"
+              :label="onlyInStock ? 'Uniquement mon stock' : 'Toutes les munitions'"
+              color="primary"
+            />
+          </div>
+        </div>
 
+        <div class="row q-col-gutter-md">
           <div class="col-12 col-md-6">
             <q-select
               v-model="form.range"
@@ -30,20 +40,19 @@
               :rules="[requiredRule]"
             />
           </div>
-        </div>
-
-        <div class="row q-col-gutter-md">
-          <div class="col-12 col-sm-4">
+          <div class="col-12 col-md-6">
             <q-input
               v-model.number="form.distance"
               type="number"
               label="Distance (m)"
               outlined
+              step="1"
               :rules="[positiveNumberRule]"
             />
           </div>
-
-          <div class="col-12 col-sm-4">
+        </div>
+        <div class="row q-col-gutter-md">
+          <div class="col-12 col-md-6">
             <q-input
               v-model.number="form.numberOfShots"
               type="number"
@@ -53,7 +62,7 @@
             />
           </div>
 
-          <div class="col-12 col-sm-4">
+          <div class="col-12 col-md-6">
             <q-input
               v-model="form.shootingAt"
               type="datetime-local"
@@ -66,7 +75,7 @@
         </div>
 
         <div class="row q-col-gutter-md">
-          <div class="col-12 col-sm-6 col-md-3">
+          <div class="col-12 col-md-4">
             <q-input
               v-model.number="form.temperature"
               type="number"
@@ -77,7 +86,7 @@
             />
           </div>
 
-          <div class="col-12 col-sm-6 col-md-3">
+          <div class="col-12 col-md-4">
             <q-input
               v-model.number="form.humidity"
               type="number"
@@ -87,8 +96,7 @@
               :rules="[requiredRule]"
             />
           </div>
-
-          <div class="col-12 col-sm-6 col-md-3">
+          <div class="col-12 col-md-4">
             <q-input
               v-model.number="form.pressure"
               type="number"
@@ -98,8 +106,19 @@
               :rules="[requiredRule]"
             />
           </div>
+        </div>
 
-          <div class="col-12 col-sm-6 col-md-3">
+        <div class="row q-col-gutter-md">
+          <div class="col-12 col-md-6">
+            <q-select
+              v-model="form.windDirection"
+              :options="windDirectionOptions"
+              label="Direction du vent"
+              outlined
+              :rules="[requiredRule]"
+            />
+          </div>
+          <div class="col-12 col-md-6">
             <q-input
               v-model.number="form.windSpeed"
               type="number"
@@ -110,21 +129,11 @@
             />
           </div>
         </div>
-
         <div class="row q-col-gutter-md">
-          <div class="col-12 col-sm-6">
-            <q-select
-              v-model="form.windDirection"
-              :options="windDirectionOptions"
-              label="Direction du vent"
-              outlined
-              :rules="[requiredRule]"
-            />
+          <div class="col-12 col-md-12">
+            <q-input v-model="form.notes" type="textarea" label="Notes" outlined autogrow />
           </div>
         </div>
-
-        <q-input v-model="form.notes" type="textarea" label="Notes" outlined autogrow />
-
         <div class="row justify-end q-gutter-sm">
           <q-btn label="Réinitialiser" type="reset" flat color="grey-7" />
           <q-btn label="Enregistrer" type="submit" color="primary" />
@@ -134,25 +143,37 @@
   </q-card>
 </template>
 <script setup lang="ts">
-import type { AmmunitionDto, ShootingPracticeCreateDto } from '@/api/Api.ts'
+import type { AmmunitionDto, AmmunitionFilter, ShootingPracticeCreateDto } from '@/api/Api.ts'
 import type { QForm } from 'quasar'
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
+import { useAmmunitionsQuery } from '@/composables/useAmmunition.ts'
+import { useCreateShootingPracticeMutation } from '@/composables/useShootingPractice.ts'
 
 const props = defineProps<{
   weaponId: number
   caliberId: number
   userSetupId: number
+  userSubId: string
 }>()
 const emit = defineEmits<{
   (e: 'onSubmitSuccess', val: boolean): boolean
 }>()
+// true = uniquement les munitions en stock de l'utilisateur
+// false = toutes les munitions (userSubId = undefined côté filtre)
+const onlyInStock = ref<boolean>(true)
 
+const filters = computed<AmmunitionFilter>(() => ({
+  caliberId: props.caliberId,
+  factoryId: undefined,
+  name: '',
+  limit: 20,
+  offset: 0,
+  userSubId: onlyInStock.value ? props.userSubId : undefined,
+}))
 // À alimenter de votre côté (ex. via defineModel / props / query)
-const ammunitionOptions = defineModel<AmmunitionDto[]>('ammunitionOptions', {
-  default: () => [],
-})
+const { data: ammunitions, isError, isLoading } = useAmmunitionsQuery(filters)
 
-const rangeOptions: string[] = ['25m', '50m', '100m', '200m', '300m', '600m']
+const rangeOptions: string[] = ['STG Grenoble', 'TOV 200M', 'TOV Vienne', 'USA Aubenas', 'Macaire']
 
 const windDirectionOptions: string[] = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']
 
@@ -160,6 +181,7 @@ const formRef = ref<QForm | null>(null)
 
 const getNowDateTimeLocal = () => new Date().toISOString().slice(0, 16)
 
+const { mutate } = useCreateShootingPracticeMutation()
 interface ShootingPracticeFormState {
   shootingAt: string
   distance: number | null
@@ -177,12 +199,12 @@ interface ShootingPracticeFormState {
 const form = reactive<ShootingPracticeFormState>({
   shootingAt: getNowDateTimeLocal(),
   distance: 100,
-  range: '100m',
-  temperature: null,
-  humidity: null,
-  windSpeed: null,
+  range: 'STG Grenoble',
+  temperature: 20,
+  humidity: 60,
+  windSpeed: 0,
   windDirection: 'N',
-  pressure: null,
+  pressure: 1000,
   numberOfShots: null,
   ammunition: null,
   notes: '',
@@ -214,7 +236,7 @@ const onSubmit = async () => {
     notes: form.notes,
   }
   console.log('submit', payload)
-
+  mutate(payload)
   //emit('submit', payload)
 }
 
@@ -231,6 +253,9 @@ const onReset = () => {
   form.ammunition = null
   form.notes = ''
 }
+watch([onlyInStock, () => props.caliberId], () => {
+  form.ammunition = null
+})
 </script>
 
 <style scoped></style>
