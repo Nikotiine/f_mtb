@@ -62,5 +62,19 @@
     "factory": "Fabricant",
     "optic": "Optique",
     "create": "Ajouter un setup"
+  },
+  "practice": {
+    "tableTitle": "Mes seance de tir",
+    "numberOfShots": "Total des tirs",
+    "range": "Stand",
+    "distance": "Distance",
+    "ammunition": "Munition utlisée",
+    "shootingAt": "Date de la seance",
+    "temperature": "Temperature",
+    "pressure": "Pression",
+    "humidity": "Humidité",
+    "windDirection": "Direction du vent",
+    "windSpeed": "Vitesse du vent",
+    "notes": "Notes"
   }
 }

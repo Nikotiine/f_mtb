@@ -130,6 +130,15 @@ export interface ShootingPracticeTableDto {
   numberOfShots: number;
   distance: number;
   ammunition: string;
+  pressure: number;
+  id: number;
+  temperature: number;
+  humidity: number;
+  windSpeed: number;
+  windDirection: string;
+  notes: string;
+  /** @format date-time */
+  shootingAt: string;
 }
 
 export interface UserSetupDto {
@@ -628,6 +637,25 @@ export class ApiService<
         method: "POST",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Retourne le detail de l optique
+     *
+     * @tags shooting-practice
+     * @name ShootingPracticeControllerFindById
+     * @summary Filtré par id
+     * @request GET:/api/shooting-practice/by/id/{id}
+     */
+    shootingPracticeControllerFindById: (
+      id: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<ShootingPracticeDto, any>({
+        path: `/api/shooting-practice/by/id/${id}`,
+        method: "GET",
         format: "json",
         ...params,
       }),

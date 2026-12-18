@@ -30,7 +30,6 @@
   </q-dialog>
 </template>
 <script setup lang="ts">
-import AmmunitionFormView from '@/views/ammunition/AmmunitionFormView.vue'
 import UserSetupFormView from '@/views/user-setup/UserSetupFormView.vue'
 import { ref } from 'vue'
 import { useUserSetupQuery } from '@/composables/useUserSetup.ts'
