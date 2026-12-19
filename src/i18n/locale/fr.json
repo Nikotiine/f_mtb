@@ -75,6 +75,7 @@
     "humidity": "Humidité",
     "windDirection": "Direction du vent",
     "windSpeed": "Vitesse du vent",
-    "notes": "Notes"
+    "notes": "Notes",
+    "formTitle": "Nouvelle seance de tir"
   }
 }

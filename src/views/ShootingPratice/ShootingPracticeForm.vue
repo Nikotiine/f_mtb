@@ -1,7 +1,7 @@
 <template>
   <q-card>
     <q-card-section>
-      <div class="text-h6">Nouvelle séance de tir</div>
+      <div class="text-h6 text-primary">{{ t('practice.formTitle') }}</div>
     </q-card-section>
 
     <q-card-section>
@@ -129,6 +129,73 @@
             />
           </div>
         </div>
+
+        <div class="row q-col-gutter-md">
+          <div class="col-12 col-md-6">
+            <q-input
+              v-model.number="form.elevationCorrection"
+              type="number"
+              step="1"
+              label="Correction elevation en clic"
+              outlined
+              :rules="[positiveNumberRule]"
+            />
+          </div>
+          <div class="col-12 col-md-6">
+            <q-input
+              v-model.number="form.driftCorrection"
+              type="number"
+              step="1"
+              label="Correction derive en clic"
+              outlined
+              :rules="[positiveNumberRule]"
+            />
+          </div>
+        </div>
+
+        <div class="row q-col-gutter-md">
+          <div class="col-12 col-md-3">
+            <q-input
+              v-model.number="form.spread"
+              type="number"
+              step="1"
+              label="Spread"
+              outlined
+              :rules="[positiveNumberRule]"
+            />
+          </div>
+          <div class="col-12 col-md-3">
+            <q-input
+              v-model.number="form.standardDeviation"
+              type="number"
+              step="1"
+              label="Ecart type"
+              outlined
+              :rules="[positiveNumberRule]"
+            />
+          </div>
+          <div class="col-12 col-md-3">
+            <q-input
+              v-model.number="form.minAmmoSpeed"
+              type="number"
+              step="1"
+              label="Vitesse mini"
+              outlined
+              :rules="[positiveNumberRule]"
+            />
+          </div>
+          <div class="col-12 col-md-3">
+            <q-input
+              v-model.number="form.maxAmmoSpeed"
+              type="number"
+              step="1"
+              label="Vitesse maxi"
+              outlined
+              :rules="[positiveNumberRule]"
+            />
+          </div>
+        </div>
+
         <div class="row q-col-gutter-md">
           <div class="col-12 col-md-12">
             <q-input v-model="form.notes" type="textarea" label="Notes" outlined autogrow />
@@ -148,7 +215,8 @@ import type { QForm } from 'quasar'
 import { computed, reactive, ref, watch } from 'vue'
 import { useAmmunitionsQuery } from '@/composables/useAmmunition.ts'
 import { useCreateShootingPracticeMutation } from '@/composables/useShootingPractice.ts'
-
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 const props = defineProps<{
   weaponId: number
   caliberId: number
@@ -175,7 +243,16 @@ const { data: ammunitions, isError, isLoading } = useAmmunitionsQuery(filters)
 
 const rangeOptions: string[] = ['STG Grenoble', 'TOV 200M', 'TOV Vienne', 'USA Aubenas', 'Macaire']
 
-const windDirectionOptions: string[] = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']
+const windDirectionOptions: string[] = [
+  'Nord',
+  'Nord-Est',
+  'Est',
+  'Sud-Eest',
+  'Sud',
+  'Sud-Ouest',
+  'Ouest',
+  'Nord-Ouest',
+]
 
 const formRef = ref<QForm | null>(null)
 
@@ -194,6 +271,12 @@ interface ShootingPracticeFormState {
   numberOfShots: number | null
   ammunition: AmmunitionDto | null
   notes: string
+  elevationCorrection: number | null
+  driftCorrection: number | null
+  standardDeviation: number | null
+  spread: number | null
+  minAmmoSpeed: number | null
+  maxAmmoSpeed: number | null
 }
 
 const form = reactive<ShootingPracticeFormState>({
@@ -208,6 +291,12 @@ const form = reactive<ShootingPracticeFormState>({
   numberOfShots: null,
   ammunition: null,
   notes: '',
+  elevationCorrection: 0,
+  driftCorrection: 0,
+  standardDeviation: 0,
+  spread: 0,
+  minAmmoSpeed: 0,
+  maxAmmoSpeed: 0,
 })
 
 const requiredRule = (val: unknown) =>
@@ -234,10 +323,20 @@ const onSubmit = async () => {
     ammunition: form.ammunition,
     userSetupId: props.userSetupId,
     notes: form.notes,
+    elevationCorrection: Number(form.elevationCorrection ?? 0),
+    driftCorrection: Number(form.driftCorrection ?? 0),
+    standardDeviation: Number(form.standardDeviation ?? 0),
+    spread: Number(form.spread ?? 0),
+    minAmmoSpeed: Number(form.minAmmoSpeed ?? 0),
+    maxAmmoSpeed: Number(form.maxAmmoSpeed ?? 0),
   }
-  console.log('submit', payload)
-  mutate(payload)
-  //emit('submit', payload)
+
+  mutate(payload, {
+    onSuccess: () => {
+      emit('onSubmitSuccess', true)
+      onReset()
+    },
+  })
 }
 
 const onReset = () => {
@@ -258,4 +357,10 @@ watch([onlyInStock, () => props.caliberId], () => {
 })
 </script>
 
-<style scoped></style>
+<style scoped>
+@media (min-width: 600px) {
+  .q-dialog__inner--minimized > div {
+    max-width: 720px;
+  }
+}
+</style>

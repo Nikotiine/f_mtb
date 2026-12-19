@@ -56,13 +56,13 @@
     </div>
   </div>
   <q-dialog v-model="addRawDialog" persistent>
-    <q-card>
+    <q-card style="width: 800px; max-width: 100vw">
       <q-card-section class="row items-center q-pb-none">
         <q-space />
         <q-btn icon="close" flat round dense v-close-popup />
       </q-card-section>
 
-      <q-card-section>
+      <q-card-section style="width: 800px; max-width: 90vw">
         <shooting-practice-form
           @on-submit-success="(val) => (addRawDialog = false)"
           :caliber-id="props.caliberId"

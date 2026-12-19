@@ -139,6 +139,12 @@ export interface ShootingPracticeTableDto {
   notes: string;
   /** @format date-time */
   shootingAt: string;
+  elevationCorrection: number;
+  driftCorrection: number;
+  standardDeviation: number;
+  spread: number;
+  minAmmoSpeed: number;
+  maxAmmoSpeed: number;
 }
 
 export interface UserSetupDto {
@@ -168,6 +174,12 @@ export interface ShootingPracticeCreateDto {
   numberOfShots: number;
   ammunition: AmmunitionDto;
   userSetupId: number;
+  elevationCorrection: number;
+  driftCorrection: number;
+  standardDeviation: number;
+  spread: number;
+  minAmmoSpeed: number;
+  maxAmmoSpeed: number;
 }
 
 export interface UserSetupLightDto {
@@ -191,6 +203,12 @@ export interface ShootingPracticeDto {
   numberOfShots: number;
   ammunition: AmmunitionDto;
   userSetupId: number;
+  elevationCorrection: number;
+  driftCorrection: number;
+  standardDeviation: number;
+  spread: number;
+  minAmmoSpeed: number;
+  maxAmmoSpeed: number;
   id: number;
   setup: UserSetupLightDto;
 }
