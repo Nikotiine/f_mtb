@@ -7,3 +7,6 @@ export async function createNewTraining(
   const { data } = await apiClient.api.shootingPracticeControllerCreate(payload)
   return data
 }
+export function getWindDirectionOptions() {
+  return ['Nord', 'Nord-Est', 'Est', 'Sud-Eest', 'Sud', 'Sud-Ouest', 'Ouest', 'Nord-Ouest']
+}

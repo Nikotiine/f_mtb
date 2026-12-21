@@ -216,6 +216,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useAmmunitionsQuery } from '@/composables/useAmmunition.ts'
 import { useCreateShootingPracticeMutation } from '@/composables/useShootingPractice.ts'
 import { useI18n } from 'vue-i18n'
+import { getWindDirectionOptions } from '@/services/shootingPractice.service.ts'
 const { t } = useI18n()
 const props = defineProps<{
   weaponId: number
@@ -243,16 +244,7 @@ const { data: ammunitions, isError, isLoading } = useAmmunitionsQuery(filters)
 
 const rangeOptions: string[] = ['STG Grenoble', 'TOV 200M', 'TOV Vienne', 'USA Aubenas', 'Macaire']
 
-const windDirectionOptions: string[] = [
-  'Nord',
-  'Nord-Est',
-  'Est',
-  'Sud-Eest',
-  'Sud',
-  'Sud-Ouest',
-  'Ouest',
-  'Nord-Ouest',
-]
+const windDirectionOptions: string[] = getWindDirectionOptions()
 
 const formRef = ref<QForm | null>(null)
 

@@ -213,6 +213,11 @@ export interface ShootingPracticeDto {
   setup: UserSetupLightDto;
 }
 
+export interface DeleteResultDto {
+  deleted: boolean;
+  id: number;
+}
+
 import type {
   AxiosInstance,
   AxiosRequestConfig,
@@ -390,7 +395,7 @@ export class HttpClient<SecurityDataType = unknown> {
 
 /**
  * @title Ma table ballistique
- * @version 0.0.1
+ * @version 0.1.0
  * @contact
  *
  * Ma table ballistique API
@@ -403,12 +408,12 @@ export class ApiService<
      * No description
      *
      * @tags app
-     * @name AppControllerGetHello
-     * @request GET:/api/niko
+     * @name AppControllerGetVersion
+     * @request GET:/api/version
      */
-    appControllerGetHello: (params: RequestParams = {}) =>
+    appControllerGetVersion: (params: RequestParams = {}) =>
       this.request<void, any>({
-        path: `/api/niko`,
+        path: `/api/version`,
         method: "GET",
         ...params,
       }),
@@ -674,6 +679,47 @@ export class ApiService<
       this.request<ShootingPracticeDto, any>({
         path: `/api/shooting-practice/by/id/${id}`,
         method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Edition d une munition
+     *
+     * @tags shooting-practice
+     * @name ShootingPracticeControllerEdit
+     * @summary Edition
+     * @request PUT:/api/shooting-practice/{id}
+     */
+    shootingPracticeControllerEdit: (
+      id: number,
+      data: ShootingPracticeTableDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<ShootingPracticeTableDto, any>({
+        path: `/api/shooting-practice/${id}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Suppression d une seance
+     *
+     * @tags shooting-practice
+     * @name ShootingPracticeControllerDelete
+     * @summary Suppresion logique
+     * @request DELETE:/api/shooting-practice/{id}
+     */
+    shootingPracticeControllerDelete: (
+      id: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<DeleteResultDto, any>({
+        path: `/api/shooting-practice/${id}`,
+        method: "DELETE",
         format: "json",
         ...params,
       }),

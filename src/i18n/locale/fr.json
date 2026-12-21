@@ -76,6 +76,23 @@
     "windDirection": "Direction du vent",
     "windSpeed": "Vitesse du vent",
     "notes": "Notes",
-    "formTitle": "Nouvelle seance de tir"
+    "formTitle": "Nouvelle seance de tir",
+    "updateTemperature": "Modifier la temperature",
+    "updatePressure": "Modifier pression atmo",
+    "updateWindDirection": "Modifier sens du vent",
+    "updateHumidity": "Modifier taux humidité",
+    "updateWindSpeed": "Modifier vitesse du vent",
+    "updateStandardDeviation": "Modifier ecart type",
+    "updateSpread": "Modifier spread",
+    "spread": "Spread",
+    "standardDeviation": "Ecart type",
+    "updateMinAmmoSpeed": "Modifier vitesse mini",
+    "minAmmoSpeed": "Vitesse mini",
+    "maxAmmoSpeed": "Vitesse maxi",
+    "updateMaxAmmoSpeed": "Modifier vitesse maxi",
+    "updateElevationCorrection": "Modifier correction elevation",
+    "elevationCorrection": "Correction elevation",
+    "updateDriftCorrection": "Modifier correction derive",
+    "driftCorrection": "Correction derive"
   }
 }
