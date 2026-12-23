@@ -5,12 +5,29 @@
         :title="t('stock.tableTitle')"
         :rows="data ?? []"
         :columns="columns"
-        row-key="name"
+        row-key="id"
         :rows-per-page-label="t('rows-per-page-label')"
         :loading="isLoading"
+        selection="single"
+        v-model:selected="selected"
       >
         <template #top-right>
+          <q-btn
+            :label="t('remove')"
+            @click="removeRawDialog = true"
+            color="negative"
+            v-if="selected.length > 0"
+            class="mr-1r"
+          />
           <q-btn :label="t('add')" @click="addRawDialog = true" color="primary" />
+        </template>
+        <template #header="props">
+          <q-tr :props="props">
+            <q-th v-for="col in props.cols" :key="col.name" :props="props">
+              {{ col.label }}
+            </q-th>
+            <q-th auto-width />
+          </q-tr>
         </template>
         <template #body="props">
           <q-tr :props="props">
@@ -64,6 +81,9 @@
               </q-popup-edit>
             </q-td>
             <q-td col-name="totalQuantity" :props="props">{{ totalField(props.row) }}</q-td>
+            <q-td auto-width>
+              <q-checkbox v-model="props.selected" />
+            </q-td>
           </q-tr>
         </template>
       </q-table>
@@ -93,6 +113,9 @@
       </q-card-section>
     </q-card>
   </q-dialog>
+  <q-dialog v-model="removeRawDialog" persistent>
+    <remove-confirm-dialog message="stock.removeDialog" @on-confirm="onConfirmRemoveRaw" />
+  </q-dialog>
 </template>
 <script setup lang="ts">
 import { useStocks, useUpdateStockMutation } from '@/composables/useStock.ts'
@@ -103,9 +126,12 @@ import { computed, ref } from 'vue'
 import StockFormView from '@/views/stock/StockFormView.vue'
 import type { AmmunitionStockDto } from '@/api/Api.ts'
 import StockAmmoWidget, { type StockAmmoWidgetProps } from '@/components/stock/StockAmmoWidget.vue'
+import RemoveConfirmDialog from '@/components/dialog/RemoveConfirmDialog.vue'
 
 const { t } = useI18n()
 const addRawDialog = ref(false)
+const removeRawDialog = ref(false)
+const selected = ref<AmmunitionStockDto[]>([])
 const { data, isLoading, isError, isSuccess } = useStocks()
 const normalizedAmmunitionField = (row: AmmunitionStockDto) => {
   return `${row.ammunition.factory.name} - ${row.ammunition.name}`
@@ -138,6 +164,11 @@ const onUpdateQuantityOutOfBox = (newQuantity: number, row: AmmunitionStockDto) 
 const onSaveEdit = (row: AmmunitionStockDto) => {
   mutate({ id: row.id, stock: row })
 }
+const onConfirmRemoveRaw = () => {
+  //TODO implement la methode de suppression
+  console.log(selected.value[0]?.id)
+}
+
 const { mutate } = useUpdateStockMutation()
 const columns: QTableColumn[] = [
   {

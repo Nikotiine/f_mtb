@@ -412,9 +412,10 @@ export class ApiService<
      * @request GET:/api/version
      */
     appControllerGetVersion: (params: RequestParams = {}) =>
-      this.request<void, any>({
+      this.request<string, any>({
         path: `/api/version`,
         method: "GET",
+        format: "json",
         ...params,
       }),
 

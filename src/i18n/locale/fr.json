@@ -1,8 +1,9 @@
 {
-  "title": "Titre",
+  "title": "Ma table balistique",
   "confirm": "Confirmer",
   "reset": "Réinitialiser",
   "add": "Ajouter",
+  "remove": "Supprimer",
   "validate": "Valider",
   "cancel": "Annuler",
   "rows-per-page-label": "Lignes par page",
@@ -54,7 +55,8 @@
     "quantityOutOfBox": "Quantité hors boîte",
     "updateBoxPackaging": "Mettre à jour le conditionnement par boîte",
     "updateQuantityOutOfBox": "Mettre à jour la quantité hors boîte",
-    "updateBoxQuantity": "Mettre à jour la quantité de boîtes"
+    "updateBoxQuantity": "Mettre à jour la quantité de boîtes",
+    "removeDialog": "Etes vous sur de vouloir supprimer cette ligne du stock ?"
   },
   "setup": {
     "tableTitle": "Mes setup",
