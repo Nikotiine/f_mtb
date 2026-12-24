@@ -1,74 +1,58 @@
-# front_ma_table_bal
+# Ma table ballistique
 
-This template should help get you started developing with Vue 3 in Vite.
+**Version 0.1.0** · Vue 3 · Quasar · Vite
 
-## Recommended IDE Setup
+## Français
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+Application de suivi des séances de tir et du matériel. Elle permet de :
 
-## Recommended Browser Setup
+- gérer ses configurations arme/optique et leur compteur de coups ;
+- enregistrer, modifier et supprimer des séances ;
+- gérer son stock de munitions, consulter les catalogues et convertir des unités.
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+### Installation
 
-## Type Support for `.vue` Imports in TS
+Prérequis : Node.js `^22.18.0` ou `>=24.12.0`, npm, Docker et Docker Compose.
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+1. Installer le [backend](https://github.com/Nikotiine/b_mtb) et configurer son fichier `.env` (`APP_DB_*`, `DB_HOST=localhost`, `DB_PORT=5432`, `KC_DB_*`, `KC_ADMIN_*`).
+2. Dans le dossier backend, démarrer les services, appliquer les migrations et lancer l'API :
 
-## Customize configuration
+   ```sh
+   npm install
+   docker compose up -d
+   npm run migration:run
+   npm run seed:run  # Une seule fois sur une base vide / Once on an empty database
+   npm run dev
+   ```
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+3. Configurer Keycloak sur `http://localhost:8080` avec le realm `ma-table-balistique`, un utilisateur et le client public `ma_table_balistique_public`, autorisé pour l'URL du frontend. Le realm n'est pas créé automatiquement.
+4. Dans ce dossier frontend :
 
-## Project Setup
+   ```sh
+   npm install
+   npm run dev
+   ```
 
-```sh
-npm install
-```
+Ouvrir l'URL affichée par Vite, généralement `http://localhost:5173`. L'API est accessible sur `http://localhost:3000/api` ; Vite transmet les requêtes `/api` au backend.
 
-### Compile and Hot-Reload for Development
+## English
 
-```sh
-npm run dev
-```
+A shooting-session and equipment tracker for weapon/optic setups, shot counts, sessions, ammunition stocks, catalogues and unit conversions.
 
-### Type-Check, Compile and Minify for Production
+### Installation
 
-```sh
-npm run build
-```
+Requirements: Node.js `^22.18.0` or `>=24.12.0`, npm, Docker and Docker Compose.
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
+1. Install the [backend](https://github.com/Nikotiine/b_mtb) and configure its `.env` (`APP_DB_*`, `DB_HOST=localhost`, `DB_PORT=5432`, `KC_DB_*`, `KC_ADMIN_*`).
+2. Run the backend commands shown above to start its services, apply migrations and launch the API.
+3. Configure Keycloak at `http://localhost:8080` with the `ma-table-balistique` realm, a user and public client `ma_table_balistique_public`, allowing the frontend URL. The realm is not created automatically.
+4. Run `npm install` and `npm run dev` in the frontend directory. Open the Vite URL, usually `http://localhost:5173`. Requests to `/api` are proxied to `http://localhost:3000/api`.
 
-```sh
-npm run test:unit
-```
-
-### Run End-to-End Tests with [Playwright](https://playwright.dev)
-
-```sh
-# Install browsers for the first run
-npx playwright install
-
-# When testing on CI, must build the project first
-npm run build
-
-# Runs the end-to-end tests
-npm run test:e2e
-# Runs the tests only on Chromium
-npm run test:e2e -- --project=chromium
-# Runs the tests of a specific file
-npm run test:e2e -- tests/example.spec.ts
-# Runs the tests in debug mode
-npm run test:e2e -- --debug
-```
-
-### Lint with [ESLint](https://eslint.org/)
+## Commandes / Commands
 
 ```sh
-npm run lint
+npm run dev # Enviroment de developement
+npm run build       # Production build
+npm run test:unit   # Vitest
+npm run test:e2e    # Playwright
 ```
-# f_mtb
