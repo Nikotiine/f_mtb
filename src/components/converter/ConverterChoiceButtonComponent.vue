@@ -2,14 +2,18 @@
   <div class="flex bg-white justify-center">
     <div class="q-pa-md q-gutter-sm">
       <q-btn
-        :color="activeBtn === 'optic' ? 'primary' : 'accent'"
+        color="primary"
+        :outline="activeBtn !== 'optic'"
+        :aria-pressed="activeBtn === 'optic'"
         label="MOA / MRAD"
         @click="onClickAction('optic')"
       />
     </div>
     <div class="q-pa-md q-gutter-sm">
       <q-btn
-        :color="activeBtn === 'weight' ? 'primary' : 'accent'"
+        color="primary"
+        :outline="activeBtn !== 'weight'"
+        :aria-pressed="activeBtn === 'weight'"
         label="Grain / Gramme"
         @click="onClickAction('weight')"
       />

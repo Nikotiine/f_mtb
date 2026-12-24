@@ -10,12 +10,32 @@
         :rows-per-page-options="[10, 20, 50]"
         @row-click="(evt, row) => onRowClick(row)"
       >
+        <template #top-left>
+          <h1 class="text-h6">{{ t('setup.tableTitle') }}</h1>
+        </template>
         <template #top-right>
           <q-btn :label="t('add')" @click="addRawDialog = true" color="primary" />
         </template>
+        <template #body-cell-weaponName="cell">
+          <q-td :props="cell">
+            <q-btn
+              flat
+              no-caps
+              :label="cell.value || t('setup.view')"
+              :aria-label="t('setup.viewDetails', { name: cell.value })"
+              @click.stop="onRowClick(cell.row)"
+            />
+          </q-td>
+        </template>
         <template #body-cell-totalShots="cell">
           <q-td :props="cell" @click.stop>
-            {{ cell.row.totalShots }}
+            <q-btn
+              flat
+              no-caps
+              :label="String(cell.row.totalShots)"
+              :aria-label="`${cell.row.totalShots} - ${t('setup.updateShotCount')}`"
+              :disable="updatingIds.has(cell.row.id)"
+            />
             <q-popup-edit
               :model-value="cell.row.totalShots"
               :disable="updatingIds.has(cell.row.id)"
@@ -26,18 +46,25 @@
               #default="scope"
               @save="(value) => onSaveShotCount(cell.row, value)"
             >
-              <q-input v-model="scope.value" type="number" step="1" dense autofocus />
+              <q-input
+                v-model="scope.value"
+                type="number"
+                step="1"
+                dense
+                autofocus
+                :aria-label="t('setup.totalShots')"
+              />
             </q-popup-edit>
           </q-td>
         </template>
       </q-table>
     </div>
   </div>
-  <q-dialog v-model="addRawDialog" persistent>
-    <q-card>
+  <q-dialog v-model="addRawDialog" persistent :aria-label="t('setup.create')">
+    <q-card style="width: 700px; max-width: calc(100vw - 48px)">
       <q-card-section class="row items-center q-pb-none">
         <q-space />
-        <q-btn icon="close" flat round dense v-close-popup />
+        <q-btn icon="close" flat round dense :aria-label="t('close')" v-close-popup />
       </q-card-section>
 
       <q-card-section>
@@ -94,7 +121,7 @@ const onRowClick = (row: UserSetupDto) => {
 }
 const columns: QTableColumn[] = [
   {
-    name: 'weapon.name',
+    name: 'weaponName',
     label: t('setup.weapon'),
     align: 'center',
     headerClasses: 'text-primary',

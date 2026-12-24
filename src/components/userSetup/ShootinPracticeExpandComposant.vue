@@ -1,7 +1,7 @@
 <template>
-  <div class="example-row-equal-width mt-2r">
+  <div class="example-row-equal-width mt-2r" @keydown="openKeyboardEditor">
     <div class="row">
-      <div class="col">
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
         <span class="text-primary">{{ t('practice.shootingAt') }}:</span>
         {{ DateFormatter(props.shootingAt, 'medium') }}
         <q-popup-edit
@@ -14,10 +14,17 @@
           :title="t('practice.updateShootingAt')"
           @save="emit('save', 'shootingAt', $event)"
         >
-          <q-input v-model="scope.value" dense autofocus type="datetime-local" step="1" />
+          <q-input
+            v-model="scope.value"
+            dense
+            autofocus
+            type="datetime-local"
+            step="1"
+            :aria-label="t('practice.shootingAt')"
+          />
         </q-popup-edit>
       </div>
-      <div class="col">
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
         <span class="text-primary">{{ t('practice.temperature') }}:</span> {{ props.temperature }}°
         <q-popup-edit
           :model-value="props.temperature"
@@ -29,10 +36,17 @@
           :title="t('practice.updateTemperature')"
           @save="emit('save', 'temperature', $event)"
         >
-          <q-input v-model="scope.value" dense autofocus type="number" step="0.01" />
+          <q-input
+            v-model="scope.value"
+            dense
+            autofocus
+            type="number"
+            step="0.01"
+            :aria-label="t('practice.temperature')"
+          />
         </q-popup-edit>
       </div>
-      <div class="col">
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
         <span class="text-primary">{{ t('practice.pressure') }}:</span>
         {{ props.pressure }} hPa
         <q-popup-edit
@@ -45,13 +59,20 @@
           :title="t('practice.updatePressure')"
           @save="emit('save', 'pressure', $event)"
         >
-          <q-input v-model="scope.value" dense autofocus type="number" step="0.01" />
+          <q-input
+            v-model="scope.value"
+            dense
+            autofocus
+            type="number"
+            step="0.01"
+            :aria-label="t('practice.pressure')"
+          />
         </q-popup-edit>
       </div>
     </div>
 
     <div class="row">
-      <div class="col">
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
         <span class="text-primary">{{ t('practice.humidity') }} :</span> {{ props.humidity }} %
         <q-popup-edit
           :model-value="props.humidity"
@@ -63,10 +84,17 @@
           :title="t('practice.updateHumidity')"
           @save="emit('save', 'humidity', $event)"
         >
-          <q-input v-model="scope.value" dense autofocus type="number" step="1" />
+          <q-input
+            v-model="scope.value"
+            dense
+            autofocus
+            type="number"
+            step="1"
+            :aria-label="t('practice.humidity')"
+          />
         </q-popup-edit>
       </div>
-      <div class="col">
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
         <span class="text-primary">{{ t('practice.windDirection') }}:</span>
         {{ props.windDirection }}
         <q-popup-edit
@@ -89,7 +117,7 @@
           />
         </q-popup-edit>
       </div>
-      <div class="col">
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
         <span class="text-primary">{{ t('practice.windSpeed') }}:</span> {{ props.windSpeed }} m/s
         <q-popup-edit
           :model-value="props.windSpeed"
@@ -101,12 +129,19 @@
           :title="t('practice.updateWindSpeed')"
           @save="emit('save', 'windSpeed', $event)"
         >
-          <q-input v-model="scope.value" dense autofocus type="number" step="0.01" />
+          <q-input
+            v-model="scope.value"
+            dense
+            autofocus
+            type="number"
+            step="0.01"
+            :aria-label="t('practice.windSpeed')"
+          />
         </q-popup-edit>
       </div>
     </div>
     <div class="row">
-      <div class="col">
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
         <span class="text-primary"> {{ t('practice.spread') }}:</span> {{ props.spread }}
         <q-popup-edit
           :model-value="props.spread"
@@ -118,10 +153,16 @@
           :title="t('practice.updateSpread')"
           @save="emit('save', 'spread', $event)"
         >
-          <q-input v-model="scope.value" dense autofocus type="number" />
+          <q-input
+            v-model="scope.value"
+            dense
+            autofocus
+            type="number"
+            :aria-label="t('practice.spread')"
+          />
         </q-popup-edit>
       </div>
-      <div class="col">
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
         <span class="text-primary">{{ t('practice.standardDeviation') }}:</span>
         {{ props.standardDeviation }}
         <q-popup-edit
@@ -134,10 +175,16 @@
           :title="t('practice.updateStandardDeviation')"
           @save="emit('save', 'standardDeviation', $event)"
         >
-          <q-input v-model="scope.value" dense autofocus type="number" />
+          <q-input
+            v-model="scope.value"
+            dense
+            autofocus
+            type="number"
+            :aria-label="t('practice.standardDeviation')"
+          />
         </q-popup-edit>
       </div>
-      <div class="col">
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
         <span class="text-primary">{{ t('practice.minAmmoSpeed') }}:</span>
         {{ props.minAmmoSpeed }} m/s
         <q-popup-edit
@@ -150,10 +197,16 @@
           :title="t('practice.updateMinAmmoSpeed')"
           @save="emit('save', 'minAmmoSpeed', $event)"
         >
-          <q-input v-model="scope.value" dense autofocus type="number" />
+          <q-input
+            v-model="scope.value"
+            dense
+            autofocus
+            type="number"
+            :aria-label="t('practice.minAmmoSpeed')"
+          />
         </q-popup-edit>
       </div>
-      <div class="col">
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
         <span class="text-primary">{{ t('practice.maxAmmoSpeed') }}:</span>
         {{ props.maxAmmoSpeed }} m/s
         <q-popup-edit
@@ -166,12 +219,18 @@
           :title="t('practice.updateMaxAmmoSpeed')"
           @save="emit('save', 'maxAmmoSpeed', $event)"
         >
-          <q-input v-model="scope.value" dense autofocus type="number" />
+          <q-input
+            v-model="scope.value"
+            dense
+            autofocus
+            type="number"
+            :aria-label="t('practice.maxAmmoSpeed')"
+          />
         </q-popup-edit>
       </div>
     </div>
     <div class="row">
-      <div class="col">
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
         <span class="text-primary">{{ t('practice.elevationCorrection') }}:</span>
         {{ props.elevationCorrection }}
         <q-popup-edit
@@ -184,10 +243,16 @@
           :title="t('practice.updateElevationCorrection')"
           @save="emit('save', 'elevationCorrection', $event)"
         >
-          <q-input v-model="scope.value" dense autofocus type="number" />
+          <q-input
+            v-model="scope.value"
+            dense
+            autofocus
+            type="number"
+            :aria-label="t('practice.elevationCorrection')"
+          />
         </q-popup-edit>
       </div>
-      <div class="col">
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
         <span class="text-primary">{{ t('practice.driftCorrection') }}:</span>
         {{ props.driftCorrection }}
         <q-popup-edit
@@ -200,12 +265,18 @@
           :title="t('practice.updateDriftCorrection')"
           @save="emit('save', 'driftCorrection', $event)"
         >
-          <q-input v-model="scope.value" dense autofocus type="number" />
+          <q-input
+            v-model="scope.value"
+            dense
+            autofocus
+            type="number"
+            :aria-label="t('practice.driftCorrection')"
+          />
         </q-popup-edit>
       </div>
     </div>
     <div class="row">
-      <div class="col">
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
         <span class="text-primary">{{ t('practice.notes') }}:</span> {{ props.notes }}
         <q-popup-edit
           :model-value="props.notes"
@@ -217,7 +288,13 @@
           :title="t('practice.updateNotes')"
           @save="emit('save', 'notes', $event)"
         >
-          <q-input v-model="scope.value" dense autofocus type="textarea" />
+          <q-input
+            v-model="scope.value"
+            dense
+            autofocus
+            type="textarea"
+            :aria-label="t('practice.notes')"
+          />
         </q-popup-edit>
       </div>
     </div>
@@ -245,6 +322,17 @@ export interface ShootingPracticeExpandProps {
 }
 export type EditablePracticeField = keyof ShootingPracticeExpandProps
 const props = defineProps<ShootingPracticeExpandProps & { disabled?: boolean }>()
+const openKeyboardEditor = (event: KeyboardEvent) => {
+  const target = event.target as HTMLElement
+  if (
+    !props.disabled &&
+    target.matches('.col[role="button"]') &&
+    ['Enter', ' '].includes(event.key)
+  ) {
+    event.preventDefault()
+    target.click()
+  }
+}
 const emit = defineEmits<{
   save: [field: EditablePracticeField, value: string | number]
 }>()
@@ -255,8 +343,11 @@ const windDirectionOptions: string[] = getWindDirectionOptions()
 .example-row-equal-width
   .row > div
     padding: 10px 15px
-    background: rgba(#999,.15)
+    background: #fff
     border: 1px solid rgba(#999,.2)
+    &:focus-visible
+      outline: 2px solid #1976d2
+      outline-offset: -2px
   .row + .row
     margin-top: 1rem
 </style>

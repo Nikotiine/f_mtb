@@ -6,8 +6,13 @@
   "remove": "Supprimer",
   "validate": "Valider",
   "cancel": "Annuler",
+  "close": "Fermer",
+  "select": "Sélection",
+  "showDetails": "Afficher les détails : {name}",
+  "hideDetails": "Masquer les détails : {name}",
   "rows-per-page-label": "Lignes par page",
   "navigation": {
+    "menu": "Menu principal",
     "title": "Ma table balistique",
     "convert": "Convertisseur MRAD/MOA",
     "optic": "Ma lunette",
@@ -37,9 +42,11 @@
     "tableTitle": "Armes existantes"
   },
   "converter": {
-    "title": "Convertisseur d'unité"
+    "title": "Convertisseur d'unité",
+    "swap": "Inverser les unités"
   },
   "stock": {
+    "selectRow": "Sélectionner {name}",
     "tableTitle": "Mon stock",
     "in": "Disponible",
     "tableAmmunition": "Munition",
@@ -61,6 +68,9 @@
     "removeError": "Impossible de supprimer cette ligne de stock."
   },
   "setup": {
+    "view": "Voir la configuration",
+    "viewDetails": "Voir la configuration {name}",
+    "detail": "Détail de la configuration",
     "tableTitle": "Mes setup",
     "weapon": "Arme",
     "factory": "Fabricant",
@@ -72,6 +82,10 @@
     "create": "Ajouter un setup"
   },
   "practice": {
+    "details": "Détails",
+    "showDetails": "Afficher les détails de la séance {range} du {date}",
+    "hideDetails": "Masquer les détails de la séance {range} du {date}",
+    "selectRow": "Sélectionner la séance {range} du {date}",
     "tableTitle": "Mes seance de tir",
     "removeDialog": "Voulez-vous supprimer définitivement cette séance de tir ?",
     "removeError": "Impossible de supprimer cette séance de tir.",

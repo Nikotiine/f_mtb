@@ -4,7 +4,12 @@
       <q-input v-model="inputMoa" :label="type" hint="Convert MOA to MDRAD" type="number" />
     </div>
     <div class="q-pa-md q-gutter-sm">
-      <q-btn color="primary" icon="switch_left" @click="onSwitch()" />
+      <q-btn
+        color="primary"
+        icon="switch_left"
+        :aria-label="t('converter.swap')"
+        @click="onSwitch()"
+      />
     </div>
     <div class="q-pa-md" style="max-width: 400px">
       <q-input v-model="result" :label="resultLabel" type="number" readonly />
@@ -14,6 +19,8 @@
 <script setup lang="ts">
 import { ballisticConversionService } from '@/services/ballistic-conversion.service.ts'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 type Switches = 'MOA' | 'MRAD'
 const type = ref<Switches>('MOA')
 const inputMoa = ref(0)

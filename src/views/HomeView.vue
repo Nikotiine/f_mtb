@@ -8,13 +8,9 @@ const { data, isSuccess } = useAppBackVersionQuery()
 </script>
 
 <template>
-  <h1 class="text-center text-primary">{{ t('title') }}</h1>
+  <h1 class="text-h4 text-center page-heading">{{ t('title') }}</h1>
   <div class="q-pa-md">
-    <h4 class="text-h4 mt-2r text-white">
-      Version front: <span class="text-primary">{{ appVersion }}</span>
-    </h4>
-    <h4 class="text-h4 text-white" v-if="isSuccess">
-      Version back end: <span class="text-primary">{{ data }}</span>
-    </h4>
+    <h2 class="text-h5 mt-2r page-heading">Version front: {{ appVersion }}</h2>
+    <h2 class="text-h5 page-heading" v-if="isSuccess">Version back end: {{ data }}</h2>
   </div>
 </template>

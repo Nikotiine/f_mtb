@@ -40,6 +40,8 @@ const i18n = createI18n({
       cancel: 'Annuler',
       confirm: 'Confirmer',
       stock: {
+        selectRow: 'Sélectionner {name}',
+        updateBoxQuantity: 'Modifier le nombre de boîtes',
         removeDialog: 'Confirmer suppression',
         removeError: 'Erreur suppression',
         removeSuccess: 'Stock supprimé',
@@ -89,6 +91,22 @@ describe('stock deletion', () => {
     await flushPromises()
     expect(mocks.mutate).not.toHaveBeenCalled()
     expect(mocks.notify).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('names the selection control with its ammunition', () => {
+    const wrapper = render()
+    expect(wrapper.find('[role="checkbox"]').attributes('aria-label')).toBe(
+      'Sélectionner Factory - Ammo',
+    )
+    wrapper.unmount()
+  })
+
+  it('opens the stock editor from a named button', async () => {
+    const wrapper = render()
+    await wrapper.find('button[aria-label="2 - Modifier le nombre de boîtes"]').trigger('click')
+    await flushPromises()
+    expect(document.body.querySelector('.q-menu input')).not.toBeNull()
     wrapper.unmount()
   })
 

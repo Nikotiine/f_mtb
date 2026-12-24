@@ -1,7 +1,7 @@
 <template>
   <q-card>
     <q-card-section>
-      <div class="text-h6 text-primary">{{ t('practice.formTitle') }}</div>
+      <h2 class="text-h6 text-primary">{{ t('practice.formTitle') }}</h2>
     </q-card-section>
 
     <q-card-section>

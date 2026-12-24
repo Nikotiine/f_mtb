@@ -9,17 +9,20 @@
         :loading="isLoading"
         :rows-per-page-options="[10, 20, 50]"
       >
+        <template #top-left>
+          <h1 class="text-h6">{{ t('ammunition.tableTitle') }}</h1>
+        </template>
         <template #top-right>
           <q-btn :label="t('add')" @click="addRawDialog = true" color="primary" />
         </template>
       </q-table>
     </div>
   </div>
-  <q-dialog v-model="addRawDialog" persistent>
-    <q-card>
+  <q-dialog v-model="addRawDialog" persistent :aria-label="t('ammunition.create')">
+    <q-card style="width: 700px; max-width: calc(100vw - 48px)">
       <q-card-section class="row items-center q-pb-none">
         <q-space />
-        <q-btn icon="close" flat round dense v-close-popup />
+        <q-btn icon="close" flat round dense :aria-label="t('close')" v-close-popup />
       </q-card-section>
 
       <q-card-section>

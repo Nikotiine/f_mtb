@@ -25,6 +25,9 @@ const i18n = createI18n({
       cancel: 'Annuler',
       confirm: 'Confirmer',
       practice: {
+        selectRow: 'Sélectionner {range} du {date}',
+        showDetails: 'Afficher les détails',
+        hideDetails: 'Masquer les détails',
         removeDialog: 'Confirmer suppression',
         removeError: 'Erreur suppression',
         removeSuccess: 'Séance supprimée',
@@ -126,6 +129,17 @@ afterEach(() => {
 })
 
 describe('shooting practice deletion', () => {
+  it('names each selection and expansion control', () => {
+    const wrapper = render()
+    expect(wrapper.findAll('[role="checkbox"]')[0]!.attributes('aria-label')).toContain(
+      'Sélectionner A',
+    )
+    expect(wrapper.find('button[aria-expanded]').attributes('aria-label')).toBe(
+      'Afficher les détails',
+    )
+    wrapper.unmount()
+  })
+
   it('only shows delete for one selection, and cancellation does not delete', async () => {
     const wrapper = render()
     expect(button('Supprimer')).toBeUndefined()

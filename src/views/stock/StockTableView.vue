@@ -11,6 +11,9 @@
         selection="single"
         v-model:selected="selected"
       >
+        <template #top-left>
+          <h1 class="text-h6">{{ t('stock.tableTitle') }}</h1>
+        </template>
         <template #top-right>
           <q-btn
             :label="t('remove')"
@@ -27,7 +30,9 @@
             <q-th v-for="col in props.cols" :key="col.name" :props="props">
               {{ col.label }}
             </q-th>
-            <q-th auto-width />
+            <q-th auto-width
+              ><span class="sr-only">{{ t('select') }}</span></q-th
+            >
           </q-tr>
         </template>
         <template #body="props">
@@ -39,7 +44,12 @@
               props.row.ammunition?.caliber?.name ?? ''
             }}</q-td>
             <q-td col-name="boxQuantity" :props="props">
-              {{ props.row.boxQuantity }}
+              <q-btn
+                flat
+                no-caps
+                :label="String(props.row.boxQuantity)"
+                :aria-label="`${props.row.boxQuantity} - ${t('stock.updateBoxQuantity')}`"
+              />
               <q-popup-edit
                 v-model="props.row.boxQuantity"
                 :title="t('stock.updateBoxQuantity')"
@@ -49,12 +59,23 @@
                 #default="scope"
                 @save="(val) => onUpdateBoxQuantity(val, props.row)"
               >
-                <q-input type="number" v-model.number="scope.value" dense autofocus />
+                <q-input
+                  type="number"
+                  v-model.number="scope.value"
+                  dense
+                  autofocus
+                  :aria-label="t('stock.boxQuantity')"
+                />
               </q-popup-edit>
             </q-td>
 
             <q-td col-name="boxPackaging" :props="props">
-              {{ props.row.boxPackaging }}
+              <q-btn
+                flat
+                no-caps
+                :label="String(props.row.boxPackaging)"
+                :aria-label="`${props.row.boxPackaging} - ${t('stock.updateBoxPackaging')}`"
+              />
               <q-popup-edit
                 v-model="props.row.boxPackaging"
                 :title="t('stock.updateBoxPackaging')"
@@ -64,11 +85,22 @@
                 @save="(val) => onUpdateBoxPackaging(val, props.row)"
                 #default="scope"
               >
-                <q-input type="number" v-model.number="scope.value" dense autofocus />
+                <q-input
+                  type="number"
+                  v-model.number="scope.value"
+                  dense
+                  autofocus
+                  :aria-label="t('stock.boxPackaging')"
+                />
               </q-popup-edit>
             </q-td>
             <q-td col-name="quantityOutOfBox" :props="props">
-              {{ props.row.quantityOutOfBox }}
+              <q-btn
+                flat
+                no-caps
+                :label="String(props.row.quantityOutOfBox)"
+                :aria-label="`${props.row.quantityOutOfBox} - ${t('stock.updateQuantityOutOfBox')}`"
+              />
               <q-popup-edit
                 v-model="props.row.quantityOutOfBox"
                 :title="t('stock.updateQuantityOutOfBox')"
@@ -78,12 +110,22 @@
                 @save="(val) => onUpdateQuantityOutOfBox(val, props.row)"
                 #default="scope"
               >
-                <q-input type="number" v-model.number="scope.value" dense autofocus />
+                <q-input
+                  type="number"
+                  v-model.number="scope.value"
+                  dense
+                  autofocus
+                  :aria-label="t('stock.quantityOutOfBox')"
+                />
               </q-popup-edit>
             </q-td>
             <q-td col-name="totalQuantity" :props="props">{{ totalField(props.row) }}</q-td>
             <q-td auto-width>
-              <q-checkbox v-model="props.selected" :disable="isDeleting" />
+              <q-checkbox
+                v-model="props.selected"
+                :disable="isDeleting"
+                :aria-label="t('stock.selectRow', { name: normalizedAmmunitionField(props.row) })"
+              />
             </q-td>
           </q-tr>
         </template>
@@ -102,11 +144,11 @@
       </div>
     </div>
   </div>
-  <q-dialog v-model="addRawDialog" persistent>
-    <q-card>
+  <q-dialog v-model="addRawDialog" persistent :aria-label="t('stock.addTitle')">
+    <q-card style="width: 700px; max-width: calc(100vw - 48px)">
       <q-card-section class="row items-center q-pb-none">
         <q-space />
-        <q-btn icon="close" flat round dense v-close-popup />
+        <q-btn icon="close" flat round dense :aria-label="t('close')" v-close-popup />
       </q-card-section>
 
       <q-card-section>
@@ -114,7 +156,7 @@
       </q-card-section>
     </q-card>
   </q-dialog>
-  <q-dialog v-model="removeRawDialog" persistent>
+  <q-dialog v-model="removeRawDialog" persistent :aria-label="t('stock.removeDialog')">
     <remove-confirm-dialog message="stock.removeDialog" @on-confirm="onConfirmRemoveRaw" />
   </q-dialog>
 </template>
@@ -227,7 +269,7 @@ const columns: QTableColumn[] = [
     name: 'totalQuantity',
     align: 'center',
     headerClasses: 'text-primary',
-    classes: 'text-red',
+    classes: 'text-red-9',
     label: t('stock.tableTotalQuantity'),
     field: (row) => row.boxQuantity * row.boxPackaging + row.quantityOutOfBox,
   },

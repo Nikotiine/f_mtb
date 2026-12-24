@@ -65,6 +65,18 @@ describe('shooting practice detail editors', () => {
     wrapper.unmount()
   })
 
+  it('opens an editor with the keyboard and disables keyboard access while updating', async () => {
+    const wrapper = render()
+    const editor = wrapper.findAll('[role="button"]')[1]!
+    await editor.trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    expect(document.body.querySelector('.q-menu input[type="number"]')).not.toBeNull()
+    await wrapper.setProps({ disabled: true })
+    expect(editor.attributes('tabindex')).toBe('-1')
+    expect(editor.attributes('aria-disabled')).toBe('true')
+    wrapper.unmount()
+  })
+
   it('saves only on confirmation and leaves the original prop untouched', async () => {
     const wrapper = render()
     await wrapper.findAll('.col')[1]!.trigger('click')

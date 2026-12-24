@@ -1,5 +1,5 @@
 <template>
-  <h2 class="text-white text-center">{{ t('converter.title') }}</h2>
+  <h1 class="text-h4 text-center page-heading">{{ t('converter.title') }}</h1>
   <div class="q-pa-md">
     <ConverterChoiceButtonComponent @on-click-action="onChooseConverter" />
     <UnitConverterComponent v-if="initialConverter === 'optic'" />

@@ -2,19 +2,19 @@
   <div class="q-pa-md">
     <q-card flat bordered class="my-card" v-if="isSuccess">
       <q-card-section>
-        <div class="text-h6 text-primary text-center">Detail du setup</div>
+        <h1 class="text-h6 text-primary text-center">{{ t('setup.detail') }}</h1>
       </q-card-section>
 
       <q-card-section class="">
         <div class="row">
           <div class="col">
-            <span class="text-red text-h6">Arme</span> <br />
+            <h2 class="text-primary text-h6">Arme</h2>
             <span class="text-primary">Marque :</span>{{ data?.weapon?.factory?.name }} <br />
             <span class="text-primary">Modele:</span> {{ data?.weapon?.name }} <br />
             <span class="text-primary">Calibre:</span> {{ data?.weapon?.caliber?.name }} <br />
           </div>
           <div class="col">
-            <span class="text-orange text-h6">Caracteristique</span> <br />
+            <h2 class="text-primary text-h6">Caracteristique</h2>
             Canon :{{ data?.weapon?.barrelLength }} pouces<br />
             Pas de rayure: {{ data?.weapon?.strips }}
           </div>
@@ -26,13 +26,13 @@
       <q-card-section class="q-pt-none mt-2r">
         <div class="row">
           <div class="col">
-            <span class="text-red text-h6">Optique</span> <br />
+            <h2 class="text-primary text-h6">Optique</h2>
             <span class="text-primary">Marque :</span>{{ data?.optic?.factory?.name }}
             <br />
             <span class="text-primary">Modele:</span> {{ data?.optic?.name }}
           </div>
           <div class="col">
-            <span class="text-orange text-h6">Caracteristique</span> <br />
+            <h2 class="text-primary text-h6">Caracteristique</h2>
             Lunette :{{ data?.optic?.minZoom }} - {{ data?.optic?.minZoom }} X
             {{ data?.optic?.lensDiameter }} <br />
             Plan focal: {{ data?.optic?.focalPlan }}<br />
@@ -57,8 +57,10 @@
 <script setup lang="ts">
 import { useUserSetupQueryById } from '@/composables/useUserSetup.ts'
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ShootingPraticeHisotryTableComponent from '@/components/userSetup/ShootingPraticeHisotryTableComponent.vue'
 
+const { t } = useI18n()
 const { id } = defineProps<{
   id: string
 }>()

@@ -1,8 +1,13 @@
 <template>
   <div class="q-pa-md">
-    <div class="bg-white flex flex-center col-auto">
-      <h3 class="q-pa-md">{{ t('ammunition.create') }}</h3>
-      <q-form ref="formRef" @submit.prevent="onSubmit" @reset="onReset" class="q-gutter-md">
+    <div class="bg-white column flex-center col-auto">
+      <h2 class="q-pa-md text-h5">{{ t('ammunition.create') }}</h2>
+      <q-form
+        ref="formRef"
+        @submit.prevent="onSubmit"
+        @reset="onReset"
+        class="q-gutter-md full-width"
+      >
         <q-input
           v-model="name"
           type="text"

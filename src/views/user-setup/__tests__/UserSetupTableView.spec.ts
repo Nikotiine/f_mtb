@@ -8,7 +8,7 @@ import UserSetupTableView from '../UserSetupTableView.vue'
 const mocks = vi.hoisted(() => ({ update: vi.fn(), notify: vi.fn(), push: vi.fn() }))
 vi.mock('@/composables/useUserSetup.ts', () => ({
   useUserSetupQuery: () => ({
-    data: ref([{ id: 1, recordedShots: 100, totalShots: 150 }]),
+    data: ref([{ id: 1, recordedShots: 100, totalShots: 150, weapon: { name: 'Arme exemple' } }]),
     isLoading: ref(false),
     isError: ref(false),
     isSuccess: ref(true),
@@ -32,6 +32,7 @@ const i18n = createI18n({
       validate: 'Valider',
       setup: {
         tableTitle: 'Configurations',
+        viewDetails: 'Voir la configuration {name}',
         totalShots: 'Nombre de coups',
         updateShotCount: 'Modifier',
         shotCountInvalid: 'Valeur invalide',
@@ -130,6 +131,20 @@ describe('setup shot counter', () => {
     const wrapper = render()
     await wrapper.find('tbody td').trigger('click')
     expect(mocks.push).toHaveBeenCalledWith({ name: 'setup-detail', params: { id: 1 } })
+    wrapper.unmount()
+  })
+
+  it('exposes keyboard-focusable controls for the setup and its round count', async () => {
+    const wrapper = render()
+    const details = wrapper.find('button[aria-label="Voir la configuration Arme exemple"]')
+    expect(details.exists()).toBe(true)
+    await details.trigger('click')
+    expect(mocks.push).toHaveBeenCalledWith({ name: 'setup-detail', params: { id: 1 } })
+    mocks.push.mockClear()
+    await wrapper.find('button[aria-label="150 - Modifier"]').trigger('click')
+    await flushPromises()
+    expect(document.body.querySelector('.q-menu input')).not.toBeNull()
+    expect(mocks.push).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 })

@@ -9,6 +9,9 @@
         :loading="isLoading"
         :rows-per-page-options="[10, 20, 50]"
       >
+        <template #top-left>
+          <h1 class="text-h6">{{ t('weapon.tableTitle') }}</h1>
+        </template>
         <!--    <template #top-right>
       <q-btn :label="t('add')" @click="addRawDialog = true" color="primary" />
     </template>-->

@@ -12,6 +12,9 @@
         v-model:selected="selected"
         flat
       >
+        <template #top-left>
+          <h2 class="text-h6">{{ t('practice.tableTitle') }}</h2>
+        </template>
         <template #top-right>
           <q-btn
             v-if="selected.length > 0"
@@ -27,9 +30,11 @@
         <template #header="props">
           <q-tr :props="props">
             <q-th v-for="col in props.cols" :key="col.name" :props="props">
-              {{ col.label }}
+              {{ col.name === 'expand' ? t('practice.details') : col.label }}
             </q-th>
-            <q-th auto-width />
+            <q-th auto-width
+              ><span class="sr-only">{{ t('select') }}</span></q-th
+            >
           </q-tr>
         </template>
 
@@ -49,6 +54,12 @@
                   dense
                   :icon="props.expand ? 'remove' : 'add'"
                   :aria-expanded="props.expand"
+                  :aria-label="
+                    t(props.expand ? 'practice.hideDetails' : 'practice.showDetails', {
+                      date: dateTimeLocal(props.row.shootingAt),
+                      range: props.row.range,
+                    })
+                  "
                   @click="props.expand = !props.expand"
                 />
               </template>
@@ -57,7 +68,16 @@
               </template>
             </q-td>
             <q-td auto-width>
-              <q-checkbox v-model="props.selected" :disable="isDeleting" />
+              <q-checkbox
+                v-model="props.selected"
+                :disable="isDeleting"
+                :aria-label="
+                  t('practice.selectRow', {
+                    date: dateTimeLocal(props.row.shootingAt),
+                    range: props.row.range,
+                  })
+                "
+              />
             </q-td>
           </q-tr>
 
@@ -79,14 +99,14 @@
       </q-table>
     </div>
   </div>
-  <q-dialog v-model="addRawDialog" persistent>
-    <q-card style="width: 800px; max-width: 100vw">
+  <q-dialog v-model="addRawDialog" persistent :aria-label="t('practice.formTitle')">
+    <q-card style="width: 700px; max-width: calc(100vw - 48px)">
       <q-card-section class="row items-center q-pb-none">
         <q-space />
-        <q-btn icon="close" flat round dense v-close-popup />
+        <q-btn icon="close" flat round dense :aria-label="t('close')" v-close-popup />
       </q-card-section>
 
-      <q-card-section style="width: 800px; max-width: 90vw">
+      <q-card-section>
         <shooting-practice-form
           @on-submit-success="(val) => (addRawDialog = false)"
           :caliber-id="props.caliberId"
@@ -97,7 +117,7 @@
       </q-card-section>
     </q-card>
   </q-dialog>
-  <q-dialog v-model="removeRawDialog" persistent>
+  <q-dialog v-model="removeRawDialog" persistent :aria-label="t('practice.removeDialog')">
     <remove-confirm-dialog message="practice.removeDialog" @on-confirm="onConfirmRemove" />
   </q-dialog>
 </template>

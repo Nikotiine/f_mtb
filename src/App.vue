@@ -6,9 +6,9 @@ import NavigationToolbar from '@/components/navigation/NavigationToolbar.vue'
 
 <template>
   <NavigationToolbar />
-  <body>
+  <main>
     <RouterView />
-  </body>
+  </main>
 </template>
 
 <style scoped></style>

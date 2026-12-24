@@ -2,18 +2,36 @@
   "title": "Titre",
   "validate": "Validate",
   "cancel": "Cancel",
+  "close": "Close",
+  "select": "Select",
+  "showDetails": "Show details: {name}",
+  "hideDetails": "Hide details: {name}",
+  "navigation": {
+    "menu": "Main menu"
+  },
+  "converter": {
+    "swap": "Swap units"
+  },
   "stock": {
+    "selectRow": "Select {name}",
     "removeDialog": "Are you sure you want to delete this stock entry?",
     "removeSuccess": "The stock entry was deleted.",
     "removeError": "Unable to delete this stock entry."
   },
   "setup": {
+    "view": "View setup",
+    "viewDetails": "View setup {name}",
+    "detail": "Setup details",
     "totalShots": "Round count",
     "updateShotCount": "Edit round count",
     "shotCountInvalid": "The round count must be an integer greater than the {count} recorded session rounds and within the supported range.",
     "shotCountError": "Unable to update the round count."
   },
   "practice": {
+    "details": "Details",
+    "showDetails": "Show details for session {range} on {date}",
+    "hideDetails": "Hide details for session {range} on {date}",
+    "selectRow": "Select session {range} on {date}",
     "shootingAt": "Session date",
     "temperature": "Temperature",
     "pressure": "Pressure",

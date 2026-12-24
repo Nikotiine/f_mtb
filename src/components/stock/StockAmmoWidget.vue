@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 export interface StockAmmoWidgetProps {
   title: string
   total: number
@@ -16,6 +17,7 @@ const props = defineProps<{
   top3: string
   expandedText: string
 }>()
+const { t } = useI18n()
 const expanded = ref(false)
 const totalTextColor = computed(() => {
   if (props.total > 1000) {
@@ -23,7 +25,7 @@ const totalTextColor = computed(() => {
   } else if (props.total > 500) {
     return 'text-green-9'
   } else if (props.total > 200) {
-    return 'text-orange-9'
+    return 'text-deep-orange-10'
   } else {
     return 'text-red-9'
   }
@@ -54,6 +56,8 @@ const totalTextColor = computed(() => {
           flat
           dense
           :icon="expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down'"
+          :aria-label="t(expanded ? 'hideDetails' : 'showDetails', { name: props.title })"
+          :aria-expanded="expanded"
           @click="expanded = !expanded"
         />
       </q-card-actions>

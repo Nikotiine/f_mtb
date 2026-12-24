@@ -1,7 +1,12 @@
 <template>
-  <div class="bg-white flex flex-center col-auto">
-    <h3 class="q-pa-md">{{ t('setup.create') }}</h3>
-    <q-form ref="formRef" @submit.prevent="onSubmit" @reset="onReset" class="q-gutter-md">
+  <div class="bg-white column flex-center col-auto">
+    <h2 class="q-pa-md text-h5">{{ t('setup.create') }}</h2>
+    <q-form
+      ref="formRef"
+      @submit.prevent="onSubmit"
+      @reset="onReset"
+      class="q-gutter-md full-width"
+    >
       <q-select
         v-model="selectedWeapon"
         :options="weapons"
