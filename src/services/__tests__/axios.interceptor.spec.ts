@@ -9,6 +9,8 @@ describe('404 handling', () => {
   it.each([
     ['delete', '/api/shooting-practice/42', 'original'],
     ['delete', '/api/ammunition-stock/42', 'original'],
+    ['put', '/api/shooting-practice/42', 'original'],
+    ['put', '/api/ammunition-stock/42', '/error/404'],
     ['get', '/api/ammunition-stock/42', '/error/404'],
     ['get', '/api/shooting-practice/42', '/error/404'],
     ['delete', '/api/other/42', '/error/404'],

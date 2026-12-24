@@ -38,7 +38,15 @@ axiosInstance.interceptors.response.use(
     const isHandledDelete =
       error.config?.method?.toLowerCase() === 'delete' &&
       /^\/api\/(?:shooting-practice|ammunition-stock)\/\d+$/.test(error.config?.url ?? '')
-    if (error.response && error.response.status === 404 && !isHandledDelete) {
+    const isHandledPracticeUpdate =
+      error.config?.method?.toLowerCase() === 'put' &&
+      /^\/api\/shooting-practice\/\d+$/.test(error.config?.url ?? '')
+    if (
+      error.response &&
+      error.response.status === 404 &&
+      !isHandledDelete &&
+      !isHandledPracticeUpdate
+    ) {
       window.location.href = '/error/404'
     }
     return Promise.reject(error)

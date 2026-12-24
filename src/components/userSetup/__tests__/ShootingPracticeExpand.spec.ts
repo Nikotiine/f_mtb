@@ -1,0 +1,104 @@
+import { mount, flushPromises } from '@vue/test-utils'
+import { Quasar } from 'quasar'
+import { createI18n } from 'vue-i18n'
+import { afterEach, describe, expect, it } from 'vitest'
+import ShootingPracticeExpand from '../ShootinPracticeExpandComposant.vue'
+
+const i18n = createI18n({
+  legacy: false,
+  locale: 'fr',
+  messages: { fr: { cancel: 'Annuler', validate: 'Valider' } },
+  missingWarn: false,
+  fallbackWarn: false,
+})
+
+const practice = {
+  pressure: 1013.25,
+  temperature: 20,
+  humidity: 60,
+  windSpeed: 3,
+  windDirection: 'Nord',
+  notes: '',
+  shootingAt: '2025-01-01T10:00:00.000Z',
+  elevationCorrection: 2,
+  driftCorrection: 3,
+  standardDeviation: 7,
+  spread: 5,
+  minAmmoSpeed: 500,
+  maxAmmoSpeed: 600,
+}
+
+function render() {
+  return mount(ShootingPracticeExpand, {
+    attachTo: document.body,
+    props: practice,
+    global: { plugins: [Quasar, i18n] },
+  })
+}
+
+afterEach(() => {
+  document.body.innerHTML = ''
+})
+
+describe('shooting practice detail editors', () => {
+  it('associates each popup with the correct field', () => {
+    const wrapper = render()
+    const fields = [
+      'shootingAt',
+      'temperature',
+      'pressure',
+      'humidity',
+      'windDirection',
+      'windSpeed',
+      'spread',
+      'standardDeviation',
+      'minAmmoSpeed',
+      'maxAmmoSpeed',
+      'elevationCorrection',
+      'driftCorrection',
+      'notes',
+    ]
+    const popups = wrapper.findAllComponents({ name: 'QPopupEdit' })
+    expect(popups).toHaveLength(fields.length)
+    popups.forEach((popup, index) => popup.vm.$emit('save', `value-${index}`))
+    expect(wrapper.emitted('save')).toEqual(fields.map((field, index) => [field, `value-${index}`]))
+    wrapper.unmount()
+  })
+
+  it('saves only on confirmation and leaves the original prop untouched', async () => {
+    const wrapper = render()
+    await wrapper.findAll('.col')[1]!.trigger('click')
+    await flushPromises()
+    const input = document.body.querySelector<HTMLInputElement>('.q-menu input[type="number"]')!
+    input.value = '21.25'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await flushPromises()
+    const buttons = [...document.body.querySelectorAll('button')]
+    buttons.find((button) => button.textContent?.includes('Valider'))!.click()
+    await flushPromises()
+    expect(wrapper.emitted('save')).toEqual([['temperature', '21.25']])
+    expect(wrapper.props('temperature')).toBe(20)
+    wrapper.unmount()
+  })
+
+  it.each(['cancel', 'dismiss'])('does not save when the popup is closed: %s', async (action) => {
+    const wrapper = render()
+    await wrapper.findAll('.col')[1]!.trigger('click')
+    await flushPromises()
+    const input = document.body.querySelector<HTMLInputElement>('.q-menu input[type="number"]')!
+    input.value = '21.25'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await flushPromises()
+    if (action === 'cancel') {
+      ;[...document.body.querySelectorAll('button')]
+        .find((button) => button.textContent?.includes('Annuler'))!
+        .click()
+    } else {
+      const popup = wrapper.findAllComponents({ name: 'QPopupEdit' })[1]!
+      ;(popup.vm as unknown as { hide: () => void }).hide()
+    }
+    await flushPromises()
+    expect(wrapper.emitted('save')).toBeUndefined()
+    wrapper.unmount()
+  })
+})
