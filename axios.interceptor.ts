@@ -41,11 +41,15 @@ axiosInstance.interceptors.response.use(
     const isHandledPracticeUpdate =
       error.config?.method?.toLowerCase() === 'put' &&
       /^\/api\/shooting-practice\/\d+$/.test(error.config?.url ?? '')
+    const isHandledShotCountUpdate =
+      error.config?.method?.toLowerCase() === 'patch' &&
+      /^\/api\/user-setup\/\d+\/shot-count$/.test(error.config?.url ?? '')
     if (
       error.response &&
       error.response.status === 404 &&
       !isHandledDelete &&
-      !isHandledPracticeUpdate
+      !isHandledPracticeUpdate &&
+      !isHandledShotCountUpdate
     ) {
       window.location.href = '/error/404'
     }

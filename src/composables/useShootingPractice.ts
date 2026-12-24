@@ -10,9 +10,11 @@ export function useCreateShootingPracticeMutation() {
 
   return useMutation({
     mutationFn: createNewTraining,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['setup'] })
-    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['setup'] }),
+        queryClient.invalidateQueries({ queryKey: ['userSetups'] }),
+      ]),
   })
 }
 
@@ -21,7 +23,11 @@ export function useDeleteShootingPracticeMutation() {
 
   return useMutation({
     mutationFn: deleteShootingPractice,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['setup'] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['setup'] }),
+        queryClient.invalidateQueries({ queryKey: ['userSetups'] }),
+      ]),
   })
 }
 
@@ -30,6 +36,10 @@ export function useUpdateShootingPracticeMutation() {
 
   return useMutation({
     mutationFn: updateShootingPractice,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['setup'] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['setup'] }),
+        queryClient.invalidateQueries({ queryKey: ['userSetups'] }),
+      ]),
   })
 }
