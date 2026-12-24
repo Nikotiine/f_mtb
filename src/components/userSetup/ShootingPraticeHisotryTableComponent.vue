@@ -18,7 +18,7 @@
             :label="t('remove')"
             color="negative"
             class="mr-1r"
-            :disable="isDeleting"
+            :disable="isDeleting || isUpdatingSelection"
             @click="removeRawDialog = true"
           />
           <q-btn :label="t('add')" color="primary" @click="addRawDialog = true" />
@@ -68,6 +68,8 @@
                   <shootin-practice-expand-composant
                     v-if="getExpandProps(props.row.id)"
                     v-bind="getExpandProps(props.row.id)!"
+                    :disabled="updatingIds.has(props.row.id)"
+                    @save="(field, value) => onSave(props.row.id, field, value)"
                   />
                 </div>
               </q-slide-transition>
@@ -104,11 +106,16 @@ import type { ShootingPracticeTableDto } from '@/api/Api.ts'
 import { useQuasar, type QTableColumn } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
-import { useDeleteShootingPracticeMutation } from '@/composables/useShootingPractice.ts'
+import {
+  useDeleteShootingPracticeMutation,
+  useUpdateShootingPracticeMutation,
+} from '@/composables/useShootingPractice.ts'
+import { dateTimeLocal } from '@/utils/formatter.utils.ts'
 import RemoveConfirmDialog from '@/components/dialog/RemoveConfirmDialog.vue'
 import ShootingPracticeForm from '@/views/ShootingPratice/ShootingPracticeForm.vue'
 import ShootinPracticeExpandComposant, {
   type ShootingPracticeExpandProps,
+  type EditablePracticeField,
 } from '@/components/userSetup/ShootinPracticeExpandComposant.vue'
 
 const { t } = useI18n()
@@ -157,10 +164,70 @@ const normalizedNumberOfShotsField = (row: ShootingPracticeTableDto) => {
 const addRawDialog = ref(false)
 const removeRawDialog = ref(false)
 const selected = ref<ShootingPracticeTableDto[]>([])
+const updatingIds = ref(new Set<number>())
+const isUpdatingSelection = computed(() =>
+  selected.value.some((row) => updatingIds.value.has(row.id)),
+)
 const { mutate: deletePractice, isPending: isDeleting } = useDeleteShootingPracticeMutation()
+const { mutateAsync: updatePractice } = useUpdateShootingPracticeMutation()
+
+const decimalFields = new Set<EditablePracticeField>(['temperature', 'pressure', 'windSpeed'])
+const nonNegativeFields = new Set<EditablePracticeField>([
+  'windSpeed',
+  'spread',
+  'standardDeviation',
+  'minAmmoSpeed',
+  'maxAmmoSpeed',
+  'elevationCorrection',
+  'driftCorrection',
+])
+async function onSave(id: number, field: EditablePracticeField, input: string | number) {
+  const practice = props.shootingPractices?.find((row) => row.id === id)
+  if (!practice || updatingIds.value.has(id) || isDeleting.value) return
+
+  const error = () =>
+    $q.notify({
+      type: 'negative',
+      message: t('practice.updateError', { field: t(`practice.${field}`) }),
+    })
+  let value: string | number = input
+  if (field === 'shootingAt') {
+    const date = new Date(input)
+    const localInput = String(input).length === 16 ? `${input}:00` : String(input)
+    if (!input || Number.isNaN(date.getTime()) || dateTimeLocal(date) !== localInput) {
+      error()
+      return
+    }
+    value = date.toISOString()
+  } else if (field !== 'notes' && field !== 'windDirection') {
+    const text = String(input).trim()
+    const decimal = decimalFields.has(field)
+    const validFormat = (decimal ? /^-?\d+(?:\.\d{1,2})?$/ : /^-?\d+$/).test(text)
+    value = Number(text)
+    if (
+      !validFormat ||
+      !Number.isFinite(value) ||
+      (nonNegativeFields.has(field) && value < 0) ||
+      (decimal ? Math.abs(value) > 99999999.99 : value < -2147483648 || value > 2147483647)
+    ) {
+      error()
+      return
+    }
+  }
+
+  updatingIds.value.add(id)
+  try {
+    // shortcut: the full-row PUT can overwrite another client's edit; add versioning for concurrent editing.
+    await updatePractice({ ...practice, [field]: value })
+  } catch {
+    error()
+  } finally {
+    updatingIds.value.delete(id)
+  }
+}
 const onConfirmRemove = () => {
   const practice = selected.value[0]
-  if (!practice || isDeleting.value) return
+  if (!practice || isDeleting.value || updatingIds.value.has(practice.id)) return
 
   deletePractice(practice.id, {
     onSuccess: () => {

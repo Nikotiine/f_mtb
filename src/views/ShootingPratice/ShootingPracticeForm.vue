@@ -79,10 +79,10 @@
             <q-input
               v-model.number="form.temperature"
               type="number"
-              step="0.1"
+              step="0.01"
               label="Température (°C)"
               outlined
-              :rules="[requiredRule]"
+              :rules="[decimalRule]"
             />
           </div>
 
@@ -90,20 +90,20 @@
             <q-input
               v-model.number="form.humidity"
               type="number"
-              step="0.1"
+              step="1"
               label="Humidité (%)"
               outlined
-              :rules="[requiredRule]"
+              :rules="[integerRule]"
             />
           </div>
           <div class="col-12 col-md-4">
             <q-input
               v-model.number="form.pressure"
               type="number"
-              step="0.1"
+              step="0.01"
               label="Pression (hPa)"
               outlined
-              :rules="[requiredRule]"
+              :rules="[decimalRule]"
             />
           </div>
         </div>
@@ -122,10 +122,10 @@
             <q-input
               v-model.number="form.windSpeed"
               type="number"
-              step="0.1"
+              step="0.01"
               label="Vitesse du vent"
               outlined
-              :rules="[positiveNumberRule]"
+              :rules="[positiveNumberRule, decimalRule]"
             />
           </div>
         </div>
@@ -240,7 +240,7 @@ const filters = computed<AmmunitionFilter>(() => ({
   userSubId: onlyInStock.value ? props.userSubId : undefined,
 }))
 // À alimenter de votre côté (ex. via defineModel / props / query)
-const { data: ammunitions, isError, isLoading } = useAmmunitionsQuery(filters)
+const { data: ammunitions, isLoading } = useAmmunitionsQuery(filters)
 
 const rangeOptions: string[] = ['STG Grenoble', 'TOV 200M', 'TOV Vienne', 'USA Aubenas', 'Macaire']
 
@@ -293,6 +293,17 @@ const form = reactive<ShootingPracticeFormState>({
 
 const requiredRule = (val: unknown) =>
   (val !== null && val !== undefined && val !== '') || 'Champ obligatoire'
+
+const decimalRule = (val: number | null) =>
+  (val !== null &&
+    Number.isFinite(val) &&
+    Math.abs(val) <= 99999999.99 &&
+    /^-?\d+(?:\.\d{1,2})?$/.test(String(val))) ||
+  t('practice.decimalRequired')
+
+const integerRule = (val: number | null) =>
+  (val !== null && Number.isInteger(val) && val >= -2147483648 && val <= 2147483647) ||
+  t('practice.integerRequired')
 
 const positiveNumberRule = (val: number | null) =>
   (val !== null && !Number.isNaN(Number(val)) && Number(val) >= 0) ||

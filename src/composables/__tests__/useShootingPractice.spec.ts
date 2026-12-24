@@ -2,12 +2,16 @@ import { mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { defineComponent } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
-import { useDeleteShootingPracticeMutation } from '../useShootingPractice'
-import { deleteShootingPractice } from '@/services/shootingPractice.service'
+import {
+  useDeleteShootingPracticeMutation,
+  useUpdateShootingPracticeMutation,
+} from '../useShootingPractice'
+import { deleteShootingPractice, updateShootingPractice } from '@/services/shootingPractice.service'
 
 vi.mock('@/services/shootingPractice.service', () => ({
   createNewTraining: vi.fn(),
   deleteShootingPractice: vi.fn().mockResolvedValue({ id: 2, deleted: true }),
+  updateShootingPractice: vi.fn().mockResolvedValue({ id: 2 }),
 }))
 
 describe('useDeleteShootingPracticeMutation', () => {
@@ -21,6 +25,7 @@ describe('useDeleteShootingPracticeMutation', () => {
         return () => null
       },
     })
+
     const wrapper = mount(component, {
       global: { plugins: [[VueQueryPlugin, { queryClient: client }]] },
     })
@@ -51,4 +56,35 @@ describe('useDeleteShootingPracticeMutation', () => {
     expect(invalidate).not.toHaveBeenCalled()
     wrapper.unmount()
   })
+})
+
+describe('useUpdateShootingPracticeMutation', () => {
+  it.each([true, false])(
+    'invalidates setup queries only after a successful update: %s',
+    async (success) => {
+      const client = new QueryClient()
+      const invalidate = vi.spyOn(client, 'invalidateQueries')
+      let mutation!: ReturnType<typeof useUpdateShootingPracticeMutation>
+      const wrapper = mount(
+        defineComponent({
+          setup() {
+            mutation = useUpdateShootingPracticeMutation()
+            return () => null
+          },
+        }),
+        { global: { plugins: [[VueQueryPlugin, { queryClient: client }]] } },
+      )
+      if (!success) vi.mocked(updateShootingPractice).mockRejectedValueOnce(new Error('network'))
+      const practice = { id: 2 } as never
+      if (success) {
+        await mutation.mutateAsync(practice)
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: ['setup'] })
+      } else {
+        await expect(mutation.mutateAsync(practice)).rejects.toThrow('network')
+        expect(invalidate).not.toHaveBeenCalled()
+      }
+      expect(updateShootingPractice).toHaveBeenCalledWith(practice, expect.any(Object))
+      wrapper.unmount()
+    },
+  )
 })

@@ -5,9 +5,10 @@ import { ref } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ShootingPracticeHistory from '../ShootingPraticeHisotryTableComponent.vue'
 
-const mocks = vi.hoisted(() => ({ mutate: vi.fn(), notify: vi.fn() }))
+const mocks = vi.hoisted(() => ({ mutate: vi.fn(), update: vi.fn(), notify: vi.fn() }))
 vi.mock('@/composables/useShootingPractice.ts', () => ({
   useDeleteShootingPracticeMutation: () => ({ mutate: mocks.mutate, isPending: ref(false) }),
+  useUpdateShootingPracticeMutation: () => ({ mutateAsync: mocks.update }),
 }))
 vi.mock('quasar', async (importOriginal) => ({
   ...(await importOriginal<typeof import('quasar')>()),
@@ -27,6 +28,20 @@ const i18n = createI18n({
         removeDialog: 'Confirmer suppression',
         removeError: 'Erreur suppression',
         removeSuccess: 'Séance supprimée',
+        updateError: 'Erreur : {field}',
+        temperature: 'Température',
+        pressure: 'Pression',
+        humidity: 'Humidité',
+        shootingAt: 'Date',
+        windSpeed: 'Vent',
+        windDirection: 'Direction',
+        notes: 'Notes',
+        spread: 'Dispersion',
+        standardDeviation: 'Écart',
+        minAmmoSpeed: 'Mini',
+        maxAmmoSpeed: 'Maxi',
+        elevationCorrection: 'Élévation',
+        driftCorrection: 'Dérive',
       },
     },
   },
@@ -34,8 +49,46 @@ const i18n = createI18n({
 })
 
 const practices = [
-  { id: 1, range: 'A', numberOfShots: 10, distance: 100, ammunition: 'X' },
-  { id: 2, range: 'B', numberOfShots: 20, distance: 200, ammunition: 'Y' },
+  {
+    id: 1,
+    range: 'A',
+    numberOfShots: 10,
+    distance: 100,
+    ammunition: 'X',
+    temperature: 20,
+    pressure: 1013.25,
+    humidity: 60,
+    windSpeed: 3,
+    windDirection: 'Nord',
+    notes: 'note',
+    shootingAt: '2025-01-01T10:00:00.000Z',
+    spread: 5,
+    standardDeviation: 7,
+    minAmmoSpeed: 500,
+    maxAmmoSpeed: 600,
+    elevationCorrection: 2,
+    driftCorrection: 3,
+  },
+  {
+    id: 2,
+    range: 'B',
+    numberOfShots: 20,
+    distance: 200,
+    ammunition: 'Y',
+    temperature: 21,
+    pressure: 1012.5,
+    humidity: 50,
+    windSpeed: 2,
+    windDirection: 'Sud',
+    notes: 'autre',
+    shootingAt: '2025-01-02T10:00:00.000Z',
+    spread: 4,
+    standardDeviation: 6,
+    minAmmoSpeed: 400,
+    maxAmmoSpeed: 550,
+    elevationCorrection: 1,
+    driftCorrection: 2,
+  },
 ]
 
 function render() {
@@ -62,16 +115,17 @@ function button(text: string) {
   )
 }
 
+beforeEach(() => {
+  mocks.mutate.mockReset()
+  mocks.update.mockReset().mockResolvedValue({})
+  mocks.notify.mockReset()
+})
+
+afterEach(() => {
+  document.body.innerHTML = ''
+})
+
 describe('shooting practice deletion', () => {
-  beforeEach(() => {
-    mocks.mutate.mockReset()
-    mocks.notify.mockReset()
-  })
-
-  afterEach(() => {
-    document.body.innerHTML = ''
-  })
-
   it('only shows delete for one selection, and cancellation does not delete', async () => {
     const wrapper = render()
     expect(button('Supprimer')).toBeUndefined()
@@ -85,6 +139,97 @@ describe('shooting practice deletion', () => {
     await flushPromises()
     expect(mocks.mutate).not.toHaveBeenCalled()
     wrapper.unmount()
+  })
+
+  describe('shooting practice editing', () => {
+    it.each([
+      ['temperature', '20.25', 20.25],
+      ['pressure', '1000.12', 1000.12],
+      ['humidity', '55', 55],
+      ['windSpeed', '2.75', 2.75],
+      ['windDirection', 'Est', 'Est'],
+      ['notes', '', ''],
+      ['spread', '8', 8],
+      ['standardDeviation', '9', 9],
+      ['minAmmoSpeed', '450', 450],
+      ['maxAmmoSpeed', '650', 650],
+      ['elevationCorrection', '10', 10],
+      ['driftCorrection', '11', 11],
+      ['shootingAt', '2025-03-15T13:45', new Date('2025-03-15T13:45').toISOString()],
+    ])(
+      'updates %s on the selected row without mutating its props',
+      async (field, input, expected) => {
+        const wrapper = render()
+        await wrapper.findAll('button[aria-expanded]')[1]!.trigger('click')
+        const detail = wrapper.findComponent({ name: 'ShootinPracticeExpandComposant' })
+        detail.vm.$emit('save', field, input)
+        await flushPromises()
+        expect(mocks.update).toHaveBeenCalledWith({ ...practices[1], [field]: expected })
+        expect(practices[1]![field as keyof (typeof practices)[number]]).not.toEqual(expected)
+        expect(mocks.notify).not.toHaveBeenCalled()
+        wrapper.unmount()
+      },
+    )
+
+    it.each([
+      ['humidity', '2.5'],
+      ['temperature', '1.234'],
+      ['windSpeed', ''],
+      ['pressure', '100000000'],
+      ['shootingAt', 'invalid'],
+      ['windSpeed', '-1'],
+      ['standardDeviation', '-1'],
+    ])('rejects invalid %s and names the field', async (field, value) => {
+      const wrapper = render()
+      await wrapper.find('button[aria-expanded]').trigger('click')
+      wrapper
+        .findComponent({ name: 'ShootinPracticeExpandComposant' })
+        .vm.$emit('save', field, value)
+      await flushPromises()
+      expect(mocks.update).not.toHaveBeenCalled()
+      expect(mocks.notify).toHaveBeenCalledWith({
+        type: 'negative',
+        message: expect.stringContaining('Erreur : '),
+      })
+      wrapper.unmount()
+    })
+
+    it('keeps the previous value and identifies the field when the server rejects an update', async () => {
+      mocks.update.mockRejectedValueOnce(new Error('network'))
+      const wrapper = render()
+      await wrapper.find('button[aria-expanded]').trigger('click')
+      wrapper
+        .findComponent({ name: 'ShootinPracticeExpandComposant' })
+        .vm.$emit('save', 'temperature', '22')
+      await flushPromises()
+      expect(mocks.notify).toHaveBeenCalledWith({
+        type: 'negative',
+        message: 'Erreur : Température',
+      })
+      expect(practices[0]!.temperature).toBe(20)
+      wrapper.unmount()
+    })
+
+    it('blocks another update on the same row until the first request and refresh finish', async () => {
+      let resolve!: (value: object) => void
+      mocks.update.mockReturnValueOnce(
+        new Promise((done) => {
+          resolve = done
+        }),
+      )
+      const wrapper = render()
+      await wrapper.find('button[aria-expanded]').trigger('click')
+      const detail = wrapper.findComponent({ name: 'ShootinPracticeExpandComposant' })
+      detail.vm.$emit('save', 'temperature', '22')
+      await wrapper.vm.$nextTick()
+      expect(detail.attributes('disabled')).toBe('true')
+      detail.vm.$emit('save', 'pressure', '1000')
+      expect(mocks.update).toHaveBeenCalledTimes(1)
+      resolve({})
+      await flushPromises()
+      expect(detail.attributes('disabled')).toBe('false')
+      wrapper.unmount()
+    })
   })
 
   it('deletes the selected row and clears selection after success', async () => {
