@@ -9,6 +9,12 @@ export async function fetchAllUserSetup() {
   const { data } = await apiClient.api.userSetupControllerFindAll()
   return data
 }
+export async function updateSetupShotCount(payload: { id: number; totalShots: number }) {
+  const { data } = await apiClient.api.userSetupControllerUpdateShotCount(payload.id, {
+    totalShots: payload.totalShots,
+  })
+  return data
+}
 export async function fetchUserSetupById(id: number) {
   const { data } = await apiClient.api.userSetupControllerFindById(id)
   console.log(data)

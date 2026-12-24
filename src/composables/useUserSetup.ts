@@ -3,6 +3,7 @@ import {
   fetchAllUserSetup,
   fetchUserSetupById,
   registerUserSetup,
+  updateSetupShotCount,
 } from '@/services/userSetup.service.ts'
 import { computed, type Ref } from 'vue'
 
@@ -26,5 +27,17 @@ export function useUserSetupQueryById(id: Ref<number>) {
     queryKey: ['setup', id],
     queryFn: () => fetchUserSetupById(id.value),
     enabled: computed(() => id.value > 0),
+  })
+}
+
+export function useUpdateSetupShotCountMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: updateSetupShotCount,
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['userSetups'] }),
+        queryClient.invalidateQueries({ queryKey: ['setup'] }),
+      ]),
   })
 }

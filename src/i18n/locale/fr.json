@@ -65,6 +65,10 @@
     "weapon": "Arme",
     "factory": "Fabricant",
     "optic": "Optique",
+    "totalShots": "Nombre de coups",
+    "updateShotCount": "Modifier le nombre de coups",
+    "shotCountInvalid": "Le nombre de coups doit être un entier supérieur aux {count} coups des séances et compris dans la plage autorisée.",
+    "shotCountError": "Impossible de modifier le nombre de coups.",
     "create": "Ajouter un setup"
   },
   "practice": {

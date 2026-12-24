@@ -157,12 +157,29 @@ export interface UserSetupDto {
   optic?: OpticDto;
   id: number;
   userSubId: string;
+  /** Nombre de coups des séances du setup */
+  recordedShots: number;
+  /** Nombre total de coups pour le setup */
+  totalShots: number;
   shootingHPractice?: ShootingPracticeTableDto[];
 }
 
 export interface UserSetupCreateDto {
   weapon: WeaponDto;
   optic?: OpticDto;
+}
+
+export interface UpdateShotCountDto {
+  /**
+   * Nouveau nombre total de coups
+   * @min 1
+   */
+  totalShots: number;
+}
+
+export interface ShotCountDto {
+  recordedShots: number;
+  totalShots: number;
 }
 
 export interface ShootingPracticeCreateDto {
@@ -606,6 +623,28 @@ export class ApiService<
       this.request<UserSetupDto, any>({
         path: `/api/user-setup`,
         method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags user-setup
+     * @name UserSetupControllerUpdateShotCount
+     * @summary Modifier le compteur de coups du setup
+     * @request PATCH:/api/user-setup/{id}/shot-count
+     */
+    userSetupControllerUpdateShotCount: (
+      id: number,
+      data: UpdateShotCountDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<ShotCountDto, any>({
+        path: `/api/user-setup/${id}/shot-count`,
+        method: "PATCH",
         body: data,
         type: ContentType.Json,
         format: "json",

@@ -11,6 +11,8 @@ describe('404 handling', () => {
     ['delete', '/api/ammunition-stock/42', 'original'],
     ['put', '/api/shooting-practice/42', 'original'],
     ['put', '/api/ammunition-stock/42', '/error/404'],
+    ['patch', '/api/user-setup/42/shot-count', 'original'],
+    ['patch', '/api/user-setup/42/other', '/error/404'],
     ['get', '/api/ammunition-stock/42', '/error/404'],
     ['get', '/api/shooting-practice/42', '/error/404'],
     ['delete', '/api/other/42', '/error/404'],

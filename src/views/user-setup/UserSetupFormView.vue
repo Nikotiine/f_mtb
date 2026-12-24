@@ -29,10 +29,10 @@
         :disable="isLoadingOptics || isErrorOptics"
         outlined
         clearable
-        :rules="[(val) => Boolean(val) || 'Veuillez sélectionner une manufacture']"
+        :rules="[(val) => Boolean(val) || 'Veuillez sélectionner une optique']"
       >
         <template #label>
-          {{ t('setup.factory') }} <span class="text-weight-bold text-red-10">*</span>
+          {{ t('setup.optic') }} <span class="text-weight-bold text-red-10">*</span>
         </template>
       </q-select>
 

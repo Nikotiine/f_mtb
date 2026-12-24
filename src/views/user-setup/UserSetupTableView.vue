@@ -5,13 +5,30 @@
         :title="t('setup.tableTitle')"
         :rows="data ?? []"
         :columns="columns"
-        row-key="name"
+        row-key="id"
         :loading="isLoading"
         :rows-per-page-options="[10, 20, 50]"
         @row-click="(evt, row) => onRowClick(row)"
       >
         <template #top-right>
           <q-btn :label="t('add')" @click="addRawDialog = true" color="primary" />
+        </template>
+        <template #body-cell-totalShots="cell">
+          <q-td :props="cell" @click.stop>
+            {{ cell.row.totalShots }}
+            <q-popup-edit
+              :model-value="cell.row.totalShots"
+              :disable="updatingIds.has(cell.row.id)"
+              :title="t('setup.updateShotCount')"
+              :label-cancel="t('cancel')"
+              :label-set="t('validate')"
+              buttons
+              #default="scope"
+              @save="(value) => onSaveShotCount(cell.row, value)"
+            >
+              <q-input v-model="scope.value" type="number" step="1" dense autofocus />
+            </q-popup-edit>
+          </q-td>
         </template>
       </q-table>
     </div>
@@ -32,15 +49,41 @@
 <script setup lang="ts">
 import UserSetupFormView from '@/views/user-setup/UserSetupFormView.vue'
 import { ref } from 'vue'
-import { useUserSetupQuery } from '@/composables/useUserSetup.ts'
+import { useUpdateSetupShotCountMutation, useUserSetupQuery } from '@/composables/useUserSetup.ts'
 import { useI18n } from 'vue-i18n'
-import type { QTableColumn } from 'quasar'
+import { useQuasar, type QTableColumn } from 'quasar'
 import type { UserSetupDto } from '@/api/Api.ts'
 import { useRouter } from 'vue-router'
 const { t } = useI18n()
+const $q = useQuasar()
 const addRawDialog = ref(false)
 const router = useRouter()
-const { data, isLoading, isError, isSuccess } = useUserSetupQuery()
+const { data, isLoading } = useUserSetupQuery()
+const { mutateAsync: updateShotCount } = useUpdateSetupShotCountMutation()
+const updatingIds = ref(new Set<number>())
+const onSaveShotCount = async (row: UserSetupDto, input: string | number) => {
+  if (updatingIds.value.has(row.id)) return
+  const totalShots = Number(input)
+  if (
+    !Number.isSafeInteger(totalShots) ||
+    totalShots <= row.recordedShots ||
+    totalShots > 2147483647
+  ) {
+    $q.notify({
+      type: 'negative',
+      message: t('setup.shotCountInvalid', { count: row.recordedShots }),
+    })
+    return
+  }
+  updatingIds.value.add(row.id)
+  try {
+    await updateShotCount({ id: row.id, totalShots })
+  } catch {
+    $q.notify({ type: 'negative', message: t('setup.shotCountError') })
+  } finally {
+    updatingIds.value.delete(row.id)
+  }
+}
 const onRowClick = (row: UserSetupDto) => {
   router.push({
     name: 'setup-detail',
@@ -77,6 +120,13 @@ const columns: QTableColumn[] = [
     align: 'center',
     headerClasses: 'text-primary',
     field: (row) => row?.optic?.factory?.name ?? '',
+  },
+  {
+    name: 'totalShots',
+    label: t('setup.totalShots'),
+    align: 'center',
+    headerClasses: 'text-primary',
+    field: 'totalShots',
   },
 ]
 </script>

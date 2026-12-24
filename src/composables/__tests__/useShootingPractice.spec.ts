@@ -3,16 +3,44 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { defineComponent } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import {
+  useCreateShootingPracticeMutation,
   useDeleteShootingPracticeMutation,
   useUpdateShootingPracticeMutation,
 } from '../useShootingPractice'
-import { deleteShootingPractice, updateShootingPractice } from '@/services/shootingPractice.service'
+import {
+  createNewTraining,
+  deleteShootingPractice,
+  updateShootingPractice,
+} from '@/services/shootingPractice.service'
 
 vi.mock('@/services/shootingPractice.service', () => ({
-  createNewTraining: vi.fn(),
+  createNewTraining: vi.fn().mockResolvedValue({ id: 2 }),
   deleteShootingPractice: vi.fn().mockResolvedValue({ id: 2, deleted: true }),
   updateShootingPractice: vi.fn().mockResolvedValue({ id: 2 }),
 }))
+
+describe('useCreateShootingPracticeMutation', () => {
+  it('invalidates both setup caches after creating a session', async () => {
+    const client = new QueryClient()
+    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    let mutation!: ReturnType<typeof useCreateShootingPracticeMutation>
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          mutation = useCreateShootingPracticeMutation()
+          return () => null
+        },
+      }),
+      { global: { plugins: [[VueQueryPlugin, { queryClient: client }]] } },
+    )
+    const practice = { userSetupId: 1, numberOfShots: 20 } as never
+    await mutation.mutateAsync(practice)
+    expect(createNewTraining).toHaveBeenCalledWith(practice, expect.any(Object))
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['setup'] })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['userSetups'] })
+    wrapper.unmount()
+  })
+})
 
 describe('useDeleteShootingPracticeMutation', () => {
   it('deletes the requested session and invalidates setup queries', async () => {
@@ -34,6 +62,7 @@ describe('useDeleteShootingPracticeMutation', () => {
 
     expect(deleteShootingPractice).toHaveBeenCalledWith(2, expect.any(Object))
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['setup'] })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['userSetups'] })
     wrapper.unmount()
   })
 
@@ -79,6 +108,7 @@ describe('useUpdateShootingPracticeMutation', () => {
       if (success) {
         await mutation.mutateAsync(practice)
         expect(invalidate).toHaveBeenCalledWith({ queryKey: ['setup'] })
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: ['userSetups'] })
       } else {
         await expect(mutation.mutateAsync(practice)).rejects.toThrow('network')
         expect(invalidate).not.toHaveBeenCalled()
