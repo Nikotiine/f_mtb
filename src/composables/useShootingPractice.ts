@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { createAmmunition } from '@/services/ammunition.service.ts'
-import { createNewTraining } from '@/services/shootingPractice.service.ts'
+import { createNewTraining, deleteShootingPractice } from '@/services/shootingPractice.service.ts'
 
 export function useCreateShootingPracticeMutation() {
   const queryClient = useQueryClient()
@@ -10,5 +9,14 @@ export function useCreateShootingPracticeMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['setup'] })
     },
+  })
+}
+
+export function useDeleteShootingPracticeMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: deleteShootingPractice,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['setup'] }),
   })
 }

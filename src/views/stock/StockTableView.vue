@@ -18,6 +18,7 @@
             color="negative"
             v-if="selected.length > 0"
             class="mr-1r"
+            :disable="isDeleting"
           />
           <q-btn :label="t('add')" @click="addRawDialog = true" color="primary" />
         </template>
@@ -82,7 +83,7 @@
             </q-td>
             <q-td col-name="totalQuantity" :props="props">{{ totalField(props.row) }}</q-td>
             <q-td auto-width>
-              <q-checkbox v-model="props.selected" />
+              <q-checkbox v-model="props.selected" :disable="isDeleting" />
             </q-td>
           </q-tr>
         </template>
@@ -118,9 +119,13 @@
   </q-dialog>
 </template>
 <script setup lang="ts">
-import { useStocks, useUpdateStockMutation } from '@/composables/useStock.ts'
+import {
+  useDeleteStockMutation,
+  useStocks,
+  useUpdateStockMutation,
+} from '@/composables/useStock.ts'
 
-import type { QTableColumn } from 'quasar'
+import { useQuasar, type QTableColumn } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import StockFormView from '@/views/stock/StockFormView.vue'
@@ -129,10 +134,12 @@ import StockAmmoWidget, { type StockAmmoWidgetProps } from '@/components/stock/S
 import RemoveConfirmDialog from '@/components/dialog/RemoveConfirmDialog.vue'
 
 const { t } = useI18n()
+const $q = useQuasar()
 const addRawDialog = ref(false)
 const removeRawDialog = ref(false)
 const selected = ref<AmmunitionStockDto[]>([])
-const { data, isLoading, isError, isSuccess } = useStocks()
+const { data, isLoading, isSuccess } = useStocks()
+const { mutate: deleteStock, isPending: isDeleting } = useDeleteStockMutation()
 const normalizedAmmunitionField = (row: AmmunitionStockDto) => {
   return `${row.ammunition.factory.name} - ${row.ammunition.name}`
 }
@@ -165,8 +172,18 @@ const onSaveEdit = (row: AmmunitionStockDto) => {
   mutate({ id: row.id, stock: row })
 }
 const onConfirmRemoveRaw = () => {
-  //TODO implement la methode de suppression
-  console.log(selected.value[0]?.id)
+  const stock = selected.value[0]
+  if (!stock || isDeleting.value) return
+
+  deleteStock(stock.id, {
+    onSuccess: () => {
+      selected.value = []
+      $q.notify({ type: 'positive', message: t('stock.removeSuccess') })
+    },
+    onError: () => {
+      $q.notify({ type: 'negative', message: t('stock.removeError') })
+    },
+  })
 }
 
 const { mutate } = useUpdateStockMutation()

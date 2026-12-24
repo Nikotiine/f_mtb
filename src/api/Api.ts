@@ -101,6 +101,11 @@ export interface AmmunitionStockCreateDto {
   quantityOutOfBox: number;
 }
 
+export interface DeleteResultDto {
+  deleted: boolean;
+  id: number;
+}
+
 export interface WeaponDto {
   name: string;
   barrelLength: number;
@@ -211,11 +216,6 @@ export interface ShootingPracticeDto {
   maxAmmoSpeed: number;
   id: number;
   setup: UserSetupLightDto;
-}
-
-export interface DeleteResultDto {
-  deleted: boolean;
-  id: number;
 }
 
 import type {
@@ -555,6 +555,22 @@ export class ApiService<
         method: "PUT",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Suppression d'une ligne de stock de l'utilisateur
+     *
+     * @tags ammunition-stock
+     * @name AmmunitionStockControllerDelete
+     * @summary Suppression définitive
+     * @request DELETE:/api/ammunition-stock/{id}
+     */
+    ammunitionStockControllerDelete: (id: number, params: RequestParams = {}) =>
+      this.request<DeleteResultDto, any>({
+        path: `/api/ammunition-stock/${id}`,
+        method: "DELETE",
         format: "json",
         ...params,
       }),

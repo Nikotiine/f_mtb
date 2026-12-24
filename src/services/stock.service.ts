@@ -11,6 +11,11 @@ export async function createStock(payload: AmmunitionStockCreateDto): Promise<Am
   return data
 }
 
+export async function deleteStock(id: number) {
+  const { data } = await apiClient.api.ammunitionStockControllerDelete(id)
+  return data
+}
+
 export async function updateStock(
   id: number,
   payload: AmmunitionStockDto,

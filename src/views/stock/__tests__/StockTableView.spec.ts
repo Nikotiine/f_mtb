@@ -1,0 +1,133 @@
+import { mount, flushPromises } from '@vue/test-utils'
+import { Quasar } from 'quasar'
+import { createI18n } from 'vue-i18n'
+import { ref } from 'vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import StockTableView from '../StockTableView.vue'
+
+const mocks = vi.hoisted(() => ({ mutate: vi.fn(), notify: vi.fn() }))
+const pending = ref(false)
+vi.mock('@/composables/useStock.ts', () => ({
+  useStocks: () => ({
+    data: ref([
+      {
+        id: 1,
+        boxQuantity: 2,
+        boxPackaging: 50,
+        quantityOutOfBox: 5,
+        ammunition: { id: 1, name: 'Ammo', factory: { name: 'Factory' }, caliber: { name: 'C' } },
+      },
+    ]),
+    isLoading: ref(false),
+    isError: ref(false),
+    isSuccess: ref(true),
+  }),
+  useUpdateStockMutation: () => ({ mutate: vi.fn() }),
+  useDeleteStockMutation: () => ({ mutate: mocks.mutate, isPending: pending }),
+}))
+vi.mock('quasar', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('quasar')>()),
+  useQuasar: () => ({ notify: mocks.notify }),
+}))
+
+const i18n = createI18n({
+  legacy: false,
+  locale: 'fr',
+  messages: {
+    fr: {
+      add: 'Ajouter',
+      remove: 'Supprimer',
+      cancel: 'Annuler',
+      confirm: 'Confirmer',
+      stock: {
+        removeDialog: 'Confirmer suppression',
+        removeError: 'Erreur suppression',
+        removeSuccess: 'Stock supprimé',
+      },
+    },
+  },
+  missingWarn: false,
+})
+
+function render() {
+  return mount(StockTableView, {
+    attachTo: document.body,
+    global: {
+      plugins: [Quasar, i18n],
+      stubs: { StockFormView: true, StockAmmoWidget: true },
+    },
+  })
+}
+
+function button(text: string) {
+  return [...document.body.querySelectorAll('button')].find((item) =>
+    item.textContent?.includes(text),
+  )
+}
+
+describe('stock deletion', () => {
+  beforeEach(() => {
+    mocks.mutate.mockReset()
+    mocks.notify.mockReset()
+    pending.value = false
+  })
+
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  it('keeps the existing table and cancels without deleting', async () => {
+    const wrapper = render()
+    expect(button('Ajouter')).toBeDefined()
+    expect(button('Supprimer')).toBeUndefined()
+    expect(wrapper.text()).toContain('105')
+    await wrapper.find('.q-checkbox').trigger('click')
+    button('Supprimer')!.click()
+    await flushPromises()
+    expect(document.body.textContent).toContain('Confirmer suppression')
+    button('Annuler')!.click()
+    await flushPromises()
+    expect(mocks.mutate).not.toHaveBeenCalled()
+    expect(mocks.notify).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('deletes the selected row and notifies success', async () => {
+    const wrapper = render()
+    await wrapper.find('.q-checkbox').trigger('click')
+    button('Supprimer')!.click()
+    await flushPromises()
+    button('Confirmer')!.click()
+    await flushPromises()
+    expect(mocks.mutate).toHaveBeenCalledWith(1, expect.any(Object))
+    mocks.mutate.mock.calls[0]![1].onSuccess()
+    await flushPromises()
+    expect(button('Supprimer')).toBeUndefined()
+    expect(mocks.notify).toHaveBeenCalledWith({ type: 'positive', message: 'Stock supprimé' })
+    wrapper.unmount()
+  })
+
+  it('notifies errors and keeps the selected row', async () => {
+    const wrapper = render()
+    await wrapper.find('.q-checkbox').trigger('click')
+    button('Supprimer')!.click()
+    await flushPromises()
+    button('Confirmer')!.click()
+    await flushPromises()
+    mocks.mutate.mock.calls[0]![1].onError()
+    await flushPromises()
+    expect(mocks.notify).toHaveBeenCalledWith({ type: 'negative', message: 'Erreur suppression' })
+    expect(button('Supprimer')).toBeDefined()
+    expect(wrapper.text()).toContain('105')
+    wrapper.unmount()
+  })
+
+  it('disables the delete button while a deletion is pending', async () => {
+    const wrapper = render()
+    await wrapper.find('.q-checkbox').trigger('click')
+    pending.value = true
+    await flushPromises()
+    expect(button('Supprimer')?.disabled).toBe(true)
+    wrapper.unmount()
+  })
+})

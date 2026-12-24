@@ -56,7 +56,9 @@
     "updateBoxPackaging": "Mettre à jour le conditionnement par boîte",
     "updateQuantityOutOfBox": "Mettre à jour la quantité hors boîte",
     "updateBoxQuantity": "Mettre à jour la quantité de boîtes",
-    "removeDialog": "Etes vous sur de vouloir supprimer cette ligne du stock ?"
+    "removeDialog": "Etes vous sur de vouloir supprimer cette ligne du stock ?",
+    "removeSuccess": "La ligne de stock a été supprimée.",
+    "removeError": "Impossible de supprimer cette ligne de stock."
   },
   "setup": {
     "tableTitle": "Mes setup",
@@ -67,6 +69,9 @@
   },
   "practice": {
     "tableTitle": "Mes seance de tir",
+    "removeDialog": "Voulez-vous supprimer définitivement cette séance de tir ?",
+    "removeError": "Impossible de supprimer cette séance de tir.",
+    "removeSuccess": "La séance de tir a été supprimée.",
     "numberOfShots": "Total des tirs",
     "range": "Stand",
     "distance": "Distance",

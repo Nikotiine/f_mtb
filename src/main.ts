@@ -2,7 +2,7 @@ import './assets/main.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-import { Quasar } from 'quasar'
+import { Notify, Quasar } from 'quasar'
 import App from './App.vue'
 import axiosInstance from '../axios.interceptor'
 import router from './router'
@@ -20,7 +20,7 @@ const app = createApp(App)
 app.use(createPinia())
 
 app.use(Quasar, {
-  plugins: {}, // import Quasar plugins and add here
+  plugins: { Notify },
 })
 app.use(vueKeycloak, async () => {
   const silentCheckSsoRedirectUri = `${location.origin}/silent-check-sso.html`
