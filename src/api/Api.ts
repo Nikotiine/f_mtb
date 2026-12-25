@@ -10,6 +10,20 @@
  * ---------------------------------------------------------------
  */
 
+export interface AmmunitionReferenceDto {
+  id: number;
+}
+
+export interface CreateAmmunitionDto {
+  name: string;
+  description?: string | null;
+  initialSpeed: number;
+  caliber: AmmunitionReferenceDto;
+  factory: AmmunitionReferenceDto;
+  weight: number;
+  ballisticCoefficient: number;
+}
+
 export interface CaliberDto {
   id: number;
   name: string;
@@ -21,24 +35,26 @@ export interface FactoryDto {
   name: string;
 }
 
-export interface CreateAmmunitionDto {
-  name: string;
-  description?: string;
-  initialSpeed: number;
-  caliber: CaliberDto;
-  factory: FactoryDto;
-  weight: number;
-  ballisticCoefficient: number;
-}
-
 export interface AmmunitionDto {
   name: string;
-  description?: string;
+  description?: string | null;
   initialSpeed: number;
   caliber: CaliberDto;
   factory: FactoryDto;
   weight: number;
   ballisticCoefficient: number;
+  id: number;
+}
+
+export interface UpdateAmmunitionDto {
+  initialSpeed?: number;
+  weight?: number;
+  ballisticCoefficient?: number;
+  description?: string | null;
+}
+
+export interface DeleteResultDto {
+  deleted: boolean;
   id: number;
 }
 
@@ -101,18 +117,13 @@ export interface AmmunitionStockCreateDto {
   quantityOutOfBox: number;
 }
 
-export interface DeleteResultDto {
-  deleted: boolean;
-  id: number;
-}
-
 export interface WeaponDto {
+  id: number;
   name: string;
   barrelLength: number;
   strips: string;
   caliber: CaliberDto;
   factory: FactoryDto;
-  id: number;
 }
 
 export interface OpticDto {
@@ -180,6 +191,28 @@ export interface UpdateShotCountDto {
 export interface ShotCountDto {
   recordedShots: number;
   totalShots: number;
+}
+
+export interface WeaponReferenceDto {
+  id: number;
+}
+
+export interface WeaponCreateDto {
+  /** Nom du model de l arme */
+  name: string;
+  /** Longeur du canon en pouce */
+  barrelLength: number;
+  /** Pas de rayure du canon */
+  strips: string;
+  caliber: WeaponReferenceDto;
+  factory: WeaponReferenceDto;
+}
+
+export interface WeaponUpdateDto {
+  /** Longueur du canon en pouces */
+  barrelLength?: number;
+  /** Pas de rayure du canon */
+  strips?: string;
 }
 
 export interface ShootingPracticeCreateDto {
@@ -443,6 +476,7 @@ export class ApiService<
      * @name AmmunitionControllerCreate
      * @summary Creation
      * @request POST:/api/ammunition
+     * @secure
      */
     ammunitionControllerCreate: (
       data: CreateAmmunitionDto,
@@ -452,7 +486,50 @@ export class ApiService<
         path: `/api/ammunition`,
         method: "POST",
         body: data,
+        secure: true,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Ammunition
+     * @name AmmunitionControllerUpdate
+     * @summary Modifier une munition
+     * @request PATCH:/api/ammunition/{id}
+     * @secure
+     */
+    ammunitionControllerUpdate: (
+      id: number,
+      data: UpdateAmmunitionDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<AmmunitionDto, any>({
+        path: `/api/ammunition/${id}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Ammunition
+     * @name AmmunitionControllerDelete
+     * @summary Supprimer une munition non utilisee
+     * @request DELETE:/api/ammunition/{id}
+     * @secure
+     */
+    ammunitionControllerDelete: (id: number, params: RequestParams = {}) =>
+      this.request<DeleteResultDto, any>({
+        path: `/api/ammunition/${id}`,
+        method: "DELETE",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -668,7 +745,7 @@ export class ApiService<
       }),
 
     /**
-     * @description Retourne la liste de tous les calibres disponible
+     * @description Retourne la liste des modeles d armes
      *
      * @tags weapon
      * @name WeaponControllerFindAll
@@ -679,6 +756,71 @@ export class ApiService<
       this.request<WeaponDto[], any>({
         path: `/api/weapon/all`,
         method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags weapon
+     * @name WeaponControllerCreate
+     * @summary Creer un modele d arme
+     * @request POST:/api/weapon
+     * @secure
+     */
+    weaponControllerCreate: (
+      data: WeaponCreateDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<WeaponDto, any>({
+        path: `/api/weapon`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags weapon
+     * @name WeaponControllerUpdate
+     * @summary Modifier les caracteristiques d une arme
+     * @request PATCH:/api/weapon/{id}
+     * @secure
+     */
+    weaponControllerUpdate: (
+      id: number,
+      data: WeaponUpdateDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<WeaponDto, any>({
+        path: `/api/weapon/${id}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags weapon
+     * @name WeaponControllerDelete
+     * @summary Supprimer un modele d arme non utilise
+     * @request DELETE:/api/weapon/{id}
+     * @secure
+     */
+    weaponControllerDelete: (id: number, params: RequestParams = {}) =>
+      this.request<DeleteResultDto, any>({
+        path: `/api/weapon/${id}`,
+        method: "DELETE",
+        secure: true,
         format: "json",
         ...params,
       }),

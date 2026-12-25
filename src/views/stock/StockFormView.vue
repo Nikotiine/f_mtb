@@ -20,6 +20,9 @@
           map-options
           :loading="isLoading"
         >
+          <template v-slot:selected-item="scope">
+            {{ scope.opt.label }} - {{ scope.opt.initialSpeed }} m/s
+          </template>
           <!-- Personnalisation du rendu des options dans le menu -->
           <template v-slot:option="scope">
             <!-- Cas 1 : C'est un en-tête de calibre -->
@@ -100,9 +103,9 @@ import { useI18n } from 'vue-i18n'
 
 const formRef = ref<QForm | null>(null)
 const { t } = useI18n()
-const { data: ammunitions, isError, isLoading } = useAmmunitionsQuery()
+const { data: ammunitions, isLoading } = useAmmunitionsQuery()
 const { mutate } = useCreateStockMutation()
-const selectedAmmunition = ref<AmmunitionDto | null>(null)
+const selectedAmmunition = ref<number | null>(null)
 const boxQuantity = ref<number>(0)
 const boxPackaging = ref<number>(50)
 const quantityOutOfBox = ref<number>(0)
@@ -144,18 +147,19 @@ async function onSubmit() {
   sanitizeNonNegativeInt('boxPackaging')
   sanitizeNonNegativeInt('quantityOutOfBox')
 
-  if (!selectedAmmunition.value) {
+  const ammunition = ammunitions.value?.find((item) => item.id === selectedAmmunition.value)
+  if (!ammunition) {
     return
   }
 
   const payload: AmmunitionStockCreateDto = {
-    ammunition: selectedAmmunition.value,
+    ammunition,
     boxQuantity: boxQuantity.value,
     boxPackaging: boxPackaging.value,
     quantityOutOfBox: quantityOutOfBox.value,
   }
   mutate(payload, {
-    onSuccess: (data) => {
+    onSuccess: () => {
       emit('onSubmitSuccess', true)
       onReset()
     },

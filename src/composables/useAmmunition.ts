@@ -1,8 +1,12 @@
-import type { AmmunitionDto, AmmunitionFilter } from '@/api/Api.ts'
+import type { AmmunitionDto, AmmunitionFilter, UpdateAmmunitionDto } from '@/api/Api.ts'
 import type { Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { createAmmunition, fetchAllAmmunitions } from '@/services/ammunition.service.ts'
-import { createStock } from '@/services/stock.service.ts'
+import {
+  createAmmunition,
+  deleteAmmunition,
+  fetchAllAmmunitions,
+  updateAmmunition,
+} from '@/services/ammunition.service.ts'
 
 export function useAmmunitionsQuery(filters?: Ref<AmmunitionFilter | undefined>) {
   return useQuery<AmmunitionDto[], Error>({
@@ -19,4 +23,22 @@ export function useCreateAmmunitionMutation() {
       queryClient.invalidateQueries({ queryKey: ['ammunitions'] })
     },
   })
+}
+
+export function useAmmunitionMutations() {
+  const queryClient = useQueryClient()
+  const invalidate = () =>
+    Promise.all(
+      ['ammunitions', 'stocks', 'setup', 'userSetups'].map((key) =>
+        queryClient.invalidateQueries({ queryKey: [key] }),
+      ),
+    )
+  return {
+    update: useMutation({
+      mutationFn: ({ id, ammunition }: { id: number; ammunition: UpdateAmmunitionDto }) =>
+        updateAmmunition(id, ammunition),
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({ mutationFn: deleteAmmunition, onSuccess: invalidate }),
+  }
 }

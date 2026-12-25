@@ -37,19 +37,25 @@ axiosInstance.interceptors.response.use(
   (error) => {
     const isHandledDelete =
       error.config?.method?.toLowerCase() === 'delete' &&
-      /^\/api\/(?:shooting-practice|ammunition-stock)\/\d+$/.test(error.config?.url ?? '')
+      /^\/api\/(?:shooting-practice|ammunition-stock|ammunition|weapon)\/\d+$/.test(
+        error.config?.url ?? '',
+      )
     const isHandledPracticeUpdate =
       error.config?.method?.toLowerCase() === 'put' &&
       /^\/api\/shooting-practice\/\d+$/.test(error.config?.url ?? '')
     const isHandledShotCountUpdate =
       error.config?.method?.toLowerCase() === 'patch' &&
       /^\/api\/user-setup\/\d+\/shot-count$/.test(error.config?.url ?? '')
+    const isHandledCatalogUpdate =
+      error.config?.method?.toLowerCase() === 'patch' &&
+      /^\/api\/(?:weapon|ammunition)\/\d+$/.test(error.config?.url ?? '')
     if (
       error.response &&
       error.response.status === 404 &&
       !isHandledDelete &&
       !isHandledPracticeUpdate &&
-      !isHandledShotCountUpdate
+      !isHandledShotCountUpdate &&
+      !isHandledCatalogUpdate
     ) {
       window.location.href = '/error/404'
     }

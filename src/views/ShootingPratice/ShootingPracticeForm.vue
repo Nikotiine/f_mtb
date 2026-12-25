@@ -11,7 +11,7 @@
             <q-select
               v-model="form.ammunition"
               :options="ammunitions"
-              option-label="name"
+              :option-label="ammunitionLabel"
               label="Munition"
               outlined
               clearable
@@ -217,6 +217,7 @@ import { useAmmunitionsQuery } from '@/composables/useAmmunition.ts'
 import { useCreateShootingPracticeMutation } from '@/composables/useShootingPractice.ts'
 import { useI18n } from 'vue-i18n'
 import { getWindDirectionOptions } from '@/services/shootingPractice.service.ts'
+import { ammunitionLabel } from '@/utils/ammunition.utils.ts'
 const { t } = useI18n()
 const props = defineProps<{
   weaponId: number

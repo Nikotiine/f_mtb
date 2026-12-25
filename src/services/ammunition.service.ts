@@ -3,11 +3,22 @@ import type {
   AmmunitionFilter,
   CreateAmmunitionDto,
   PaginatedResponseDto,
+  UpdateAmmunitionDto,
 } from '@/api/Api.ts'
 import { apiClient } from '@/services/apiClient.servicc.ts'
 
 export async function createAmmunition(payload: CreateAmmunitionDto): Promise<AmmunitionDto> {
   const { data } = await apiClient.api.ammunitionControllerCreate(payload)
+  return data
+}
+
+export async function updateAmmunition(id: number, payload: UpdateAmmunitionDto) {
+  const { data } = await apiClient.api.ammunitionControllerUpdate(id, payload)
+  return data
+}
+
+export async function deleteAmmunition(id: number) {
+  const { data } = await apiClient.api.ammunitionControllerDelete(id)
   return data
 }
 
