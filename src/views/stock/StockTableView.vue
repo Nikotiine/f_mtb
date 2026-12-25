@@ -174,6 +174,7 @@ import StockFormView from '@/views/stock/StockFormView.vue'
 import type { AmmunitionStockDto } from '@/api/Api.ts'
 import StockAmmoWidget, { type StockAmmoWidgetProps } from '@/components/stock/StockAmmoWidget.vue'
 import RemoveConfirmDialog from '@/components/dialog/RemoveConfirmDialog.vue'
+import { ammunitionLabel } from '@/utils/ammunition.utils.ts'
 
 const { t } = useI18n()
 const $q = useQuasar()
@@ -183,7 +184,7 @@ const selected = ref<AmmunitionStockDto[]>([])
 const { data, isLoading, isSuccess } = useStocks()
 const { mutate: deleteStock, isPending: isDeleting } = useDeleteStockMutation()
 const normalizedAmmunitionField = (row: AmmunitionStockDto) => {
-  return `${row.ammunition.factory.name} - ${row.ammunition.name}`
+  return ammunitionLabel(row.ammunition)
 }
 const totalField = (row: AmmunitionStockDto) => {
   return row.boxQuantity * row.boxPackaging + row.quantityOutOfBox
@@ -306,7 +307,9 @@ const stockWidgets = computed<StockAmmoWidgetProps[]>(() => {
     const lineTotal = getStockTotal(stock)
     const factoryName = stock.ammunition?.factory?.name ?? 'Manufacture inconnue'
     const ammoName = stock.ammunition?.name ?? 'Munition inconnue'
-    const ammoLabel = `${factoryName} - ${ammoName}`
+    const ammoLabel = stock.ammunition
+      ? ammunitionLabel(stock.ammunition)
+      : `${factoryName} - ${ammoName}`
     const ammoKey = stock.ammunition?.id !== undefined ? String(stock.ammunition.id) : ammoLabel
 
     let caliberGroup = byCaliber.get(caliberKey)

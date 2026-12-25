@@ -15,7 +15,13 @@ vi.mock('@/composables/useStock.ts', () => ({
         boxQuantity: 2,
         boxPackaging: 50,
         quantityOutOfBox: 5,
-        ammunition: { id: 1, name: 'Ammo', factory: { name: 'Factory' }, caliber: { name: 'C' } },
+        ammunition: {
+          id: 1,
+          name: 'Ammo',
+          initialSpeed: 320,
+          factory: { name: 'Factory' },
+          caliber: { name: 'C' },
+        },
       },
     ]),
     isLoading: ref(false),
@@ -97,7 +103,7 @@ describe('stock deletion', () => {
   it('names the selection control with its ammunition', () => {
     const wrapper = render()
     expect(wrapper.find('[role="checkbox"]').attributes('aria-label')).toBe(
-      'Sélectionner Factory - Ammo',
+      'Sélectionner Factory - Ammo - 320 m/s',
     )
     wrapper.unmount()
   })

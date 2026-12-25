@@ -1,81 +1,222 @@
 <template>
   <div class="q-pa-md">
-    <div>
-      <q-table
-        :title="t('ammunition.tableTitle')"
-        :rows="data ?? []"
-        :columns="columns"
-        row-key="name"
-        :loading="isLoading"
-        :rows-per-page-options="[10, 20, 50]"
-      >
-        <template #top-left>
-          <h1 class="text-h6">{{ t('ammunition.tableTitle') }}</h1>
+    <q-table
+      :title="t('ammunition.tableTitle')"
+      :rows="data ?? []"
+      :columns="columns"
+      row-key="id"
+      :loading="isLoading"
+      :selection="isAdmin ? 'single' : 'none'"
+      v-model:selected="selected"
+      :rows-per-page-options="[10, 20, 50]"
+    >
+      <template #top-left>
+        <h1 class="text-h6">{{ t('ammunition.tableTitle') }}</h1>
+      </template>
+      <template #top-right>
+        <template v-if="isAdmin">
+          <q-btn
+            v-if="selected.length"
+            class="mr-1r"
+            color="negative"
+            :label="t('remove')"
+            :disable="remove.isPending.value || update.isPending.value"
+            @click="removeDialog = true"
+          />
+          <q-btn :label="t('add')" color="primary" @click="addDialog = true" />
         </template>
-        <template #top-right>
-          <q-btn :label="t('add')" @click="addRawDialog = true" color="primary" />
-        </template>
-      </q-table>
-    </div>
+      </template>
+      <template #header="props">
+        <q-tr :props="props">
+          <q-th v-for="col in props.cols" :key="col.name" :props="props">
+            {{ col.name === 'expand' ? t('ammunition.details') : col.label }}
+          </q-th>
+          <q-th v-if="isAdmin" auto-width
+            ><span class="sr-only">{{ t('select') }}</span></q-th
+          >
+        </q-tr>
+      </template>
+      <template #body="props">
+        <q-tr :props="props">
+          <q-td v-for="col in props.cols" :key="col.name" :props="props">
+            <q-btn
+              v-if="col.name === 'expand'"
+              size="sm"
+              color="primary"
+              round
+              dense
+              :icon="props.expand ? 'remove' : 'add'"
+              :aria-expanded="props.expand"
+              :aria-label="
+                t(props.expand ? 'hideDetails' : 'showDetails', {
+                  name: ammunitionLabel(props.row),
+                })
+              "
+              @click="props.expand = !props.expand"
+            />
+            <template v-else>{{ col.value }}</template>
+          </q-td>
+          <q-td v-if="isAdmin" auto-width>
+            <q-checkbox
+              v-model="props.selected"
+              :disable="remove.isPending.value"
+              :aria-label="t('ammunition.selectRow', { name: ammunitionLabel(props.row) })"
+            />
+          </q-td>
+        </q-tr>
+        <q-tr v-show="props.expand" :props="props">
+          <q-td colspan="100%">
+            <div v-if="props.expand" class="row q-col-gutter-md">
+              <div v-for="field in editableFields" :key="field" class="col-12 col-sm-6">
+                <span class="text-primary">{{ t(`ammunition.${field}`) }} : </span>
+                <template v-if="isAdmin">
+                  <q-btn
+                    flat
+                    no-caps
+                    :label="String(props.row[field] ?? '') || t('ammunition.empty')"
+                    :aria-label="`${t(`ammunition.${field}`)} : ${props.row[field] ?? ''}`"
+                    :disable="update.isPending.value || remove.isPending.value"
+                  />
+                  <q-popup-edit
+                    :model-value="props.row[field] ?? ''"
+                    :title="t(`ammunition.${field}`)"
+                    :label-cancel="t('cancel')"
+                    :label-set="t('validate')"
+                    buttons
+                    @save="(value) => onSave(props.row.id, field, value)"
+                    v-slot="scope"
+                  >
+                    <q-input
+                      v-model="scope.value"
+                      dense
+                      autofocus
+                      :type="field === 'description' ? 'text' : 'number'"
+                      :step="
+                        field === 'initialSpeed'
+                          ? 0.1
+                          : field === 'weight'
+                            ? 1
+                            : field === 'ballisticCoefficient'
+                              ? 0.001
+                              : undefined
+                      "
+                      :aria-label="t(`ammunition.${field}`)"
+                    />
+                  </q-popup-edit>
+                </template>
+                <template v-else>{{ props.row[field] ?? '' }}</template>
+              </div>
+            </div>
+          </q-td>
+        </q-tr>
+      </template>
+    </q-table>
   </div>
-  <q-dialog v-model="addRawDialog" persistent :aria-label="t('ammunition.create')">
+  <q-dialog v-model="addDialog" persistent :aria-label="t('ammunition.create')">
     <q-card style="width: 700px; max-width: calc(100vw - 48px)">
       <q-card-section class="row items-center q-pb-none">
         <q-space />
         <q-btn icon="close" flat round dense :aria-label="t('close')" v-close-popup />
       </q-card-section>
-
       <q-card-section>
-        <ammunition-form-view @on-submit-success="(val) => (addRawDialog = false)" />
+        <ammunition-form-view v-if="addDialog && isAdmin" @on-submit-success="addDialog = false" />
       </q-card-section>
     </q-card>
   </q-dialog>
+  <q-dialog v-model="removeDialog" persistent :aria-label="t('ammunition.removeDialog')">
+    <remove-confirm-dialog message="ammunition.removeDialog" @on-confirm="onRemove" />
+  </q-dialog>
 </template>
+
 <script setup lang="ts">
-import AmmunitionFormView from '@/views/ammunition/AmmunitionFormView.vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ref } from 'vue'
-import { useAmmunitionsQuery } from '@/composables/useAmmunition.ts'
-import type { QTableColumn } from 'quasar'
+import { useKeycloak } from '@josempgon/vue-keycloak'
+import { isAxiosError } from 'axios'
+import { useQuasar, type QTableColumn } from 'quasar'
+import type { AmmunitionDto, UpdateAmmunitionDto } from '@/api/Api.ts'
+import { useAmmunitionMutations, useAmmunitionsQuery } from '@/composables/useAmmunition.ts'
+import { ammunitionLabel, validAmmunitionNumber } from '@/utils/ammunition.utils.ts'
+import RemoveConfirmDialog from '@/components/dialog/RemoveConfirmDialog.vue'
+import AmmunitionFormView from './AmmunitionFormView.vue'
+
 const { t } = useI18n()
-const addRawDialog = ref(false)
-const { data, isLoading, isError, isSuccess } = useAmmunitionsQuery()
+const $q = useQuasar()
+const { isAuthenticated, roles } = useKeycloak()
+const isAdmin = computed(() => isAuthenticated.value && roles.value.includes('MTB_ADMIN'))
+const { data, isLoading } = useAmmunitionsQuery()
+const { update, remove } = useAmmunitionMutations()
+const selected = ref<AmmunitionDto[]>([])
+const addDialog = ref(false)
+const removeDialog = ref(false)
+const editableFields = ['weight', 'ballisticCoefficient', 'initialSpeed', 'description'] as const
+type EditableField = (typeof editableFields)[number]
+
+watch(isAdmin, (admin) => {
+  if (!admin) {
+    selected.value = []
+    addDialog.value = false
+    removeDialog.value = false
+  }
+})
+
+async function onSave(id: number, field: EditableField, input: string | number) {
+  if (!isAdmin.value || update.isPending.value || remove.isPending.value) return
+  const value = String(input).trim()
+  if (field !== 'description' && !validAmmunitionNumber(field, value)) {
+    const message = {
+      initialSpeed: 'ammunition.invalidSpeed',
+      weight: 'ammunition.invalidWeight',
+      ballisticCoefficient: 'ammunition.invalidCoefficient',
+    }[field]
+    $q.notify({ type: 'negative', message: t(message) })
+    return
+  }
+  const ammunition: UpdateAmmunitionDto =
+    field === 'description' ? { description: value } : { [field]: Number(value) }
+  try {
+    await update.mutateAsync({ id, ammunition })
+    $q.notify({ type: 'positive', message: t('ammunition.updateSuccess') })
+  } catch (error) {
+    const duplicate =
+      isAxiosError(error) && error.response?.data?.message === 'error.ammunition.exist'
+    $q.notify({
+      type: 'negative',
+      message: t(duplicate ? 'ammunition.duplicate' : 'ammunition.updateError'),
+    })
+  }
+}
+
+async function onRemove() {
+  const ammunition = selected.value[0]
+  if (!isAdmin.value || !ammunition || remove.isPending.value || update.isPending.value) return
+  try {
+    await remove.mutateAsync(ammunition.id)
+    selected.value = []
+    $q.notify({ type: 'positive', message: t('ammunition.removeSuccess') })
+  } catch (error) {
+    const inUse = isAxiosError(error) && error.response?.data?.message === 'error.ammunition.inUse'
+    $q.notify({
+      type: 'negative',
+      message: t(inUse ? 'ammunition.inUse' : 'ammunition.removeError'),
+    })
+  }
+}
+
 const columns: QTableColumn[] = [
+  { name: 'expand', label: '', field: 'id', align: 'left' },
   {
-    name: 'factory.name',
+    name: 'factory',
     label: t('ammunition.factory'),
     align: 'center',
-    headerClasses: 'text-primary',
-    field: (row) => row?.factory?.name ?? '',
+    field: (row: AmmunitionDto) => row.factory?.name ?? '',
   },
+  { name: 'name', label: t('ammunition.name'), align: 'center', field: 'name' },
   {
-    name: 'name',
-    label: t('ammunition.name'),
-    align: 'center',
-    headerClasses: 'text-primary',
-    field: 'name',
-  },
-  {
-    name: 'caliber.name',
+    name: 'caliber',
     label: t('ammunition.caliber'),
     align: 'center',
-    headerClasses: 'text-primary',
-    field: (row) => row?.caliber?.name ?? '',
-  },
-  {
-    name: 'initialSpeed',
-    label: t('ammunition.initialSpeed'),
-    align: 'center',
-    headerClasses: 'text-primary',
-    field: 'initialSpeed',
-  },
-  {
-    name: 'description',
-    label: t('ammunition.description'),
-    align: 'center',
-    headerClasses: 'text-primary',
-    field: 'description',
+    field: (row: AmmunitionDto) => row.caliber?.name ?? '',
   },
 ]
 </script>
-<style scoped></style>

@@ -1,12 +1,26 @@
-import { mount } from '@vue/test-utils'
-import { Quasar } from 'quasar'
+import { flushPromises, mount } from '@vue/test-utils'
+import { QSelect, Quasar } from 'quasar'
 import { createI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import ShootingPracticeForm from '../ShootingPracticeForm.vue'
 
 vi.mock('@/composables/useAmmunition.ts', () => ({
-  useAmmunitionsQuery: () => ({ data: ref([]), isError: ref(false), isLoading: ref(false) }),
+  useAmmunitionsQuery: () => ({
+    data: ref(
+      [320, 321].map((initialSpeed) => ({
+        id: initialSpeed,
+        name: 'Model',
+        initialSpeed,
+        factory: { id: 1, name: 'Factory' },
+        caliber: { id: 2, name: 'Caliber', reference: 'C' },
+        weight: 40,
+        ballisticCoefficient: 0.123,
+      })),
+    ),
+    isError: ref(false),
+    isLoading: ref(false),
+  }),
 }))
 vi.mock('@/composables/useShootingPractice.ts', () => ({
   useCreateShootingPracticeMutation: () => ({ mutate: vi.fn() }),
@@ -25,6 +39,19 @@ const i18n = createI18n({
 })
 
 describe('shooting practice creation precision', () => {
+  it('distinguishes ammunition variants by speed', async () => {
+    const wrapper = mount(ShootingPracticeForm, {
+      attachTo: document.body,
+      props: { caliberId: 1, userSetupId: 1, weaponId: 1, userSubId: 'owner' },
+      global: { plugins: [Quasar, i18n] },
+    })
+    await wrapper.findComponent(QSelect).find('.q-field__control').trigger('click')
+    await flushPromises()
+    expect(document.body.textContent).toContain('Factory - Model - 320 m/s')
+    expect(document.body.textContent).toContain('Factory - Model - 321 m/s')
+    wrapper.unmount()
+  })
+
   it.each([
     ['Température (°C)', '20.25', true],
     ['Température (°C)', '20.255', false],

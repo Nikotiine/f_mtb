@@ -10,7 +10,7 @@
       <q-select
         v-model="selectedWeapon"
         :options="weapons"
-        option-label="name"
+        :option-label="weaponLabel"
         option-value="id"
         label-slot
         :loading="isLoadingWeapons"
@@ -58,6 +58,10 @@ import { useUserSetupMutation } from '@/composables/useUserSetup.ts'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const weaponLabel = (weapon: WeaponDto | null) =>
+  weapon
+    ? `${weapon.factory.name} - ${weapon.name} - ${weapon.caliber.name} - ${weapon.barrelLength}″`
+    : ''
 const formRef = ref<QForm | null>(null)
 const selectedWeapon = ref<WeaponDto | null>(null)
 const selectedOptic = ref<OpticDto | null>(null)
