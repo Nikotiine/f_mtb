@@ -1,13 +1,28 @@
 <template>
   <q-table
-    :title="t('stock.history')"
     :rows="data ?? []"
     :columns="columns"
     :loading="isLoading"
     row-key="id"
     flat
     :no-data-label="t('stock.historyEmpty')"
-  />
+    hide-pagination
+    @fullscreen="onFullscreen"
+    :pagination="{ rowsPerPage: 0 }"
+  >
+    <template #top="props">
+      <div class="row full-width justify-between items-center">
+        <div class="q-table__title">{{ t('stock.history') }}</div>
+        <q-btn
+          flat
+          round
+          dense
+          :icon="props.inFullscreen ? 'fullscreen_exit' : 'fullscreen'"
+          @click="props.toggleFullscreen"
+        />
+      </div>
+    </template>
+  </q-table>
   <div v-if="isError" role="alert" class="text-negative">{{ t('stock.historyError') }}</div>
 </template>
 
@@ -16,10 +31,23 @@ import { useI18n } from 'vue-i18n'
 import type { QTableColumn } from 'quasar'
 import { useStockPractices } from '@/composables/useStock.ts'
 import { DateFormatter } from '@/utils/formatter.utils.ts'
+import type { StockByPracticeFilter } from '@/api/Api.ts'
+import { computed, ref } from 'vue'
 
 const props = defineProps<{ stockId: number }>()
 const { t } = useI18n()
-const { data, isLoading, isError } = useStockPractices(props.stockId)
+const isFullscreen = ref(false)
+
+const filters = computed<StockByPracticeFilter>(() => ({
+  practiceId: props.stockId,
+  limit: isFullscreen.value ? 0 : 5,
+  offset: 0,
+}))
+
+const onFullscreen = (fullscreen: boolean) => {
+  isFullscreen.value = fullscreen
+}
+const { data, isLoading, isError } = useStockPractices(filters)
 const columns: QTableColumn[] = [
   {
     name: 'shootingAt',
@@ -38,3 +66,15 @@ const columns: QTableColumn[] = [
   { name: 'setup', label: t('stock.historySetup'), field: 'setup', align: 'left' },
 ]
 </script>
+<style scoped lang="sass">
+.example-row-equal-width
+  .row > div
+    padding: 10px 15px
+    background: #fff
+    border: 1px solid rgba(#999,.2)
+    &:focus-visible
+      outline: 2px solid #1976d2
+      outline-offset: -2px
+  .row + .row
+    margin-top: 1rem
+</style>

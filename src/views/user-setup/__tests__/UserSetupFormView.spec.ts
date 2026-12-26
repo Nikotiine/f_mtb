@@ -4,6 +4,7 @@ import { createI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import fr from '@/i18n/locale/fr.json'
+import en from '@/i18n/locale/en.json'
 import UserSetupFormView from '../UserSetupFormView.vue'
 
 vi.mock('@/composables/useWeapons.ts', () => ({
@@ -30,6 +31,23 @@ vi.mock('@/composables/useUserSetup.ts', () => ({
 }))
 
 describe('setup weapon selection', () => {
+  it.each([
+    ['fr', fr],
+    ['en', en],
+  ])('shows translated validation messages in %s', async (locale, messages) => {
+    const i18n = createI18n({ legacy: false, locale, messages: { fr, en }, missingWarn: false })
+    const wrapper = mount(UserSetupFormView, {
+      global: { plugins: [Quasar, i18n] },
+    })
+    for (const select of wrapper.findAllComponents(QSelect)) {
+      await select.vm.validate()
+    }
+    await flushPromises()
+    expect(wrapper.text()).toContain(messages.setup.weaponRequired)
+    expect(wrapper.text()).toContain(messages.setup.opticRequired)
+    wrapper.unmount()
+  })
+
   it('distinguishes models with the same name and different lengths', async () => {
     const i18n = createI18n({ legacy: false, locale: 'fr', messages: { fr } })
     const wrapper = mount(UserSetupFormView, {

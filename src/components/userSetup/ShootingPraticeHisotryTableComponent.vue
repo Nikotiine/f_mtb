@@ -30,7 +30,7 @@
         <template #header="props">
           <q-tr :props="props">
             <q-th v-for="col in props.cols" :key="col.name" :props="props">
-              {{ col.name === 'expand' ? t('practice.details') : col.label }}
+              {{ col.name === 'expand' ? '' : col.label }}
             </q-th>
             <q-th auto-width
               ><span class="sr-only">{{ t('select') }}</span></q-th

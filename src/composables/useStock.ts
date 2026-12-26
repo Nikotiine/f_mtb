@@ -6,7 +6,8 @@ import {
   getStocks,
   updateStock,
 } from '@/services/stock.service.ts'
-import type { AmmunitionStockDto } from '@/api/Api.ts'
+import type { AmmunitionStockDto, StockByPracticeFilter } from '@/api/Api.ts'
+import type { Ref } from 'vue'
 
 export function useStocks() {
   return useQuery({
@@ -14,10 +15,10 @@ export function useStocks() {
     queryFn: getStocks,
   })
 }
-export function useStockPractices(id: number) {
+export function useStockPractices(filters: Ref<StockByPracticeFilter>) {
   return useQuery({
-    queryKey: ['stockPractices', id],
-    queryFn: () => getStockPractices(id),
+    queryKey: ['stockPractices', filters],
+    queryFn: () => getStockPractices(filters.value),
   })
 }
 export function useCreateStockMutation() {

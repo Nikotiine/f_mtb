@@ -8,16 +8,22 @@
       <q-card-section class="">
         <div class="row">
           <div class="col">
-            <h2 class="text-primary text-h6">Arme</h2>
-            <span class="text-primary">Marque :</span>{{ data?.weapon?.factory?.name }} <br />
-            <span class="text-primary">Modele:</span> {{ data?.weapon?.name }} <br />
-            <span class="text-primary">Calibre:</span> {{ data?.weapon?.caliber?.name }} <br />
+            <h2 class="text-primary text-h6">{{ t('setup.weapon') }}</h2>
+            <span class="text-primary">{{ t('setup.detailLabels.brand') }} :</span>
+            {{ data?.weapon?.factory?.name }} <br />
+            <span class="text-primary">{{ t('setup.detailLabels.model') }} :</span>
+            {{ data?.weapon?.name }} <br />
+            <span class="text-primary">{{ t('ammunition.caliber') }} :</span>
+            {{ data?.weapon?.caliber?.name }} <br />
           </div>
           <div class="col">
-            <h2 class="text-primary text-h6">Caracteristique</h2>
-            Canon :{{ data?.weapon?.barrelLength }} pouces<br />
-            Pas de rayure: {{ data?.weapon?.strips }} <br />
-            Coup tirés: <span class="text-negative">{{ data?.totalShots }}</span> <br />
+            <h2 class="text-primary text-h6">{{ t('setup.detailLabels.characteristics') }}</h2>
+            <span class="text-primary"> {{ t('setup.detailLabels.barrel') }}</span> :
+            {{ data?.weapon?.barrelLength }} {{ t('setup.detailLabels.inches') }}<br />
+            <span class="text-primary"> {{ t('weapon.strips') }} :</span> {{ data?.weapon?.strips }}
+            <br />
+            <span class="text-primary">{{ t('setup.detailLabels.shotsFired') }} : </span>
+            <span class="text-negative">{{ data?.totalShots }}</span> <br />
           </div>
         </div>
       </q-card-section>
@@ -27,17 +33,23 @@
       <q-card-section class="q-pt-none mt-2r">
         <div class="row">
           <div class="col">
-            <h2 class="text-primary text-h6">Optique</h2>
-            <span class="text-primary">Marque :</span>{{ data?.optic?.factory?.name }}
+            <h2 class="text-primary text-h6">{{ t('setup.optic') }}</h2>
+            <span class="text-primary">{{ t('setup.detailLabels.brand') }} :</span>
+            {{ data?.optic?.factory?.name }}
             <br />
-            <span class="text-primary">Modele:</span> {{ data?.optic?.name }}
+            <span class="text-primary">{{ t('setup.detailLabels.model') }} :</span>
+            {{ data?.optic?.name }}
           </div>
           <div class="col">
-            <h2 class="text-primary text-h6">Caracteristique</h2>
-            Lunette :{{ data?.optic?.minZoom }} - {{ data?.optic?.minZoom }} X
+            <h2 class="text-primary text-h6">{{ t('setup.detailLabels.characteristics') }}</h2>
+            <span class="text-primary"> {{ t('setup.detailLabels.scope') }}</span> :
+            {{ data?.optic?.minZoom }} - {{ data?.optic?.minZoom }} X
             {{ data?.optic?.lensDiameter }} <br />
-            Plan focal: {{ data?.optic?.focalPlan }}<br />
-            Gradution: {{ data?.optic?.opticUnit }} - Valeur du clic {{ data?.optic?.clickValue }}
+            <span class="text-primary"> {{ t('setup.detailLabels.focalPlane') }}</span> :
+            {{ data?.optic?.focalPlan }}<br />
+            <span class="text-primary">{{ t('setup.detailLabels.graduation') }}</span> :
+            {{ data?.optic?.opticUnit }} - {{ t('setup.detailLabels.clickValue') }}
+            {{ data?.optic?.clickValue }}
           </div>
         </div>
       </q-card-section>

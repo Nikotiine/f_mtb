@@ -12,7 +12,7 @@
               v-model="form.ammunition"
               :options="ammunitions"
               :option-label="ammunitionLabel"
-              label="Munition"
+              :label="t('practice.formLabels.ammunition')"
               outlined
               clearable
               :rules="[requiredRule]"
@@ -24,7 +24,13 @@
               v-model="onlyInStock"
               checked-icon="inventory_2"
               unchecked-icon="public"
-              :label="onlyInStock ? 'Uniquement mon stock' : 'Toutes les munitions'"
+              :label="
+                t(
+                  onlyInStock
+                    ? 'practice.formLabels.onlyInStock'
+                    : 'practice.formLabels.allAmmunition',
+                )
+              "
               color="primary"
             />
           </div>
@@ -35,7 +41,7 @@
             <q-select
               v-model="form.range"
               :options="rangeOptions"
-              label="Pas de tir / Stand (range)"
+              :label="t('practice.formLabels.range')"
               outlined
               :rules="[requiredRule]"
             />
@@ -44,7 +50,7 @@
             <q-input
               v-model.number="form.distance"
               type="number"
-              label="Distance (m)"
+              :label="t('practice.formLabels.distance')"
               outlined
               step="1"
               :rules="[positiveNumberRule]"
@@ -56,7 +62,7 @@
             <q-input
               v-model.number="form.numberOfShots"
               type="number"
-              label="Nombre de coups"
+              :label="t('practice.formLabels.numberOfShots')"
               outlined
               :rules="[shotsRule]"
             />
@@ -66,7 +72,7 @@
             <q-input
               v-model="form.shootingAt"
               type="datetime-local"
-              label="Date et heure de tir"
+              :label="t('practice.formLabels.shootingAt')"
               outlined
               stack-label
               :rules="[requiredRule]"
@@ -80,7 +86,7 @@
               v-model.number="form.temperature"
               type="number"
               step="0.01"
-              label="Température (°C)"
+              :label="t('practice.formLabels.temperature')"
               outlined
               :rules="[decimalRule]"
             />
@@ -91,7 +97,7 @@
               v-model.number="form.humidity"
               type="number"
               step="1"
-              label="Humidité (%)"
+              :label="t('practice.formLabels.humidity')"
               outlined
               :rules="[integerRule]"
             />
@@ -101,7 +107,7 @@
               v-model.number="form.pressure"
               type="number"
               step="0.01"
-              label="Pression (hPa)"
+              :label="t('practice.formLabels.pressure')"
               outlined
               :rules="[decimalRule]"
             />
@@ -113,7 +119,7 @@
             <q-select
               v-model="form.windDirection"
               :options="windDirectionOptions"
-              label="Direction du vent"
+              :label="t('practice.windDirection')"
               outlined
               :rules="[requiredRule]"
             />
@@ -123,7 +129,7 @@
               v-model.number="form.windSpeed"
               type="number"
               step="0.01"
-              label="Vitesse du vent"
+              :label="t('practice.windSpeed')"
               outlined
               :rules="[positiveNumberRule, decimalRule]"
             />
@@ -136,7 +142,7 @@
               v-model.number="form.elevationCorrection"
               type="number"
               step="1"
-              label="Correction elevation en clic"
+              :label="t('practice.formLabels.elevationCorrection')"
               outlined
               :rules="[positiveNumberRule]"
             />
@@ -146,7 +152,7 @@
               v-model.number="form.driftCorrection"
               type="number"
               step="1"
-              label="Correction derive en clic"
+              :label="t('practice.formLabels.driftCorrection')"
               outlined
               :rules="[positiveNumberRule]"
             />
@@ -159,7 +165,7 @@
               v-model.number="form.spread"
               type="number"
               step="1"
-              label="Spread"
+              :label="t('practice.spread')"
               outlined
               :rules="[positiveNumberRule]"
             />
@@ -169,7 +175,7 @@
               v-model.number="form.standardDeviation"
               type="number"
               step="1"
-              label="Ecart type"
+              :label="t('practice.standardDeviation')"
               outlined
               :rules="[positiveNumberRule]"
             />
@@ -179,7 +185,7 @@
               v-model.number="form.minAmmoSpeed"
               type="number"
               step="1"
-              label="Vitesse mini"
+              :label="t('practice.minAmmoSpeed')"
               outlined
               :rules="[positiveNumberRule]"
             />
@@ -189,7 +195,7 @@
               v-model.number="form.maxAmmoSpeed"
               type="number"
               step="1"
-              label="Vitesse maxi"
+              :label="t('practice.maxAmmoSpeed')"
               outlined
               :rules="[positiveNumberRule]"
             />
@@ -198,7 +204,13 @@
 
         <div class="row q-col-gutter-md">
           <div class="col-12 col-md-12">
-            <q-input v-model="form.notes" type="textarea" label="Notes" outlined autogrow />
+            <q-input
+              v-model="form.notes"
+              type="textarea"
+              :label="t('practice.notes')"
+              outlined
+              autogrow
+            />
           </div>
         </div>
         <div class="row justify-end q-gutter-sm">

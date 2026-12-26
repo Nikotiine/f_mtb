@@ -10,12 +10,7 @@ export async function getStocks() {
   return data
 }
 
-export async function getStockPractices(id: number) {
-  const filters: StockByPracticeFilter = {
-    practiceId: id,
-    limit: 5,
-    offset: 0,
-  }
+export async function getStockPractices(filters: StockByPracticeFilter) {
   const { data } = await apiClient.api.ammunitionStockControllerPractices({
     filters,
   })
