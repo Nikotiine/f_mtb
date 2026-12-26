@@ -37,6 +37,22 @@
         </template>
         <template #body="props">
           <q-tr :props="props">
+            <q-td auto-width>
+              <q-btn
+                size="sm"
+                round
+                dense
+                color="primary"
+                :icon="props.expand ? 'remove' : 'add'"
+                :aria-expanded="props.expand"
+                :aria-label="
+                  t(props.expand ? 'hideDetails' : 'showDetails', {
+                    name: normalizedAmmunitionField(props.row),
+                  })
+                "
+                @click="props.expand = !props.expand"
+              />
+            </q-td>
             <q-td col-name="ammunition.name" :props="props">{{
               normalizedAmmunitionField(props.row)
             }}</q-td>
@@ -128,6 +144,11 @@
               />
             </q-td>
           </q-tr>
+          <q-tr v-if="props.expand" :props="props">
+            <q-td colspan="100%">
+              <StockPracticeTable :stock-id="props.row.id" />
+            </q-td>
+          </q-tr>
         </template>
       </q-table>
     </div>
@@ -173,6 +194,7 @@ import { computed, ref } from 'vue'
 import StockFormView from '@/views/stock/StockFormView.vue'
 import type { AmmunitionStockDto } from '@/api/Api.ts'
 import StockAmmoWidget, { type StockAmmoWidgetProps } from '@/components/stock/StockAmmoWidget.vue'
+import StockPracticeTable from '@/components/stock/StockPracticeTable.vue'
 import RemoveConfirmDialog from '@/components/dialog/RemoveConfirmDialog.vue'
 import { ammunitionLabel } from '@/utils/ammunition.utils.ts'
 
@@ -212,7 +234,12 @@ const onUpdateQuantityOutOfBox = (newQuantity: number, row: AmmunitionStockDto) 
   onSaveEdit(updatedPayload)
 }
 const onSaveEdit = (row: AmmunitionStockDto) => {
-  mutate({ id: row.id, stock: row })
+  mutate(
+    { id: row.id, stock: row },
+    {
+      onError: () => $q.notify({ type: 'negative', message: t('stock.updateError') }),
+    },
+  )
 }
 const onConfirmRemoveRaw = () => {
   const stock = selected.value[0]
@@ -223,14 +250,17 @@ const onConfirmRemoveRaw = () => {
       selected.value = []
       $q.notify({ type: 'positive', message: t('stock.removeSuccess') })
     },
-    onError: () => {
-      $q.notify({ type: 'negative', message: t('stock.removeError') })
+    onError: (error) => {
+      const conflict =
+        (error as { response?: { status?: number } } | undefined)?.response?.status === 409
+      $q.notify({ type: 'negative', message: t(conflict ? 'stock.inUse' : 'stock.removeError') })
     },
   })
 }
 
 const { mutate } = useUpdateStockMutation()
 const columns: QTableColumn[] = [
+  { name: 'expand', label: '', field: 'expand' },
   {
     name: 'ammunition.name',
     label: t('stock.tableAmmunition'),

@@ -1,9 +1,25 @@
 import { apiClient } from '@/services/apiClient.servicc.ts'
-import type { AmmunitionStockCreateDto, AmmunitionStockDto } from '@/api/Api.ts'
+import type {
+  AmmunitionStockCreateDto,
+  AmmunitionStockDto,
+  StockByPracticeFilter,
+} from '@/api/Api.ts'
 
 export async function getStocks() {
   const { data } = await apiClient.api.ammunitionStockControllerFindAll()
   return data
+}
+
+export async function getStockPractices(id: number) {
+  const filters: StockByPracticeFilter = {
+    practiceId: id,
+    limit: 5,
+    offset: 0,
+  }
+  const { data } = await apiClient.api.ammunitionStockControllerPractices({
+    filters,
+  })
+  return data.data
 }
 
 export async function createStock(payload: AmmunitionStockCreateDto): Promise<AmmunitionStockDto> {

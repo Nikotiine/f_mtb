@@ -100,9 +100,11 @@ import type { AmmunitionDto, AmmunitionStockCreateDto } from '@/api/Api.ts'
 import { useAmmunitionsQuery } from '@/composables/useAmmunition.ts'
 import { useCreateStockMutation } from '@/composables/useStock.ts'
 import { useI18n } from 'vue-i18n'
+import { useQuasar } from 'quasar'
 
 const formRef = ref<QForm | null>(null)
 const { t } = useI18n()
+const $q = useQuasar()
 const { data: ammunitions, isLoading } = useAmmunitionsQuery()
 const { mutate } = useCreateStockMutation()
 const selectedAmmunition = ref<number | null>(null)
@@ -163,10 +165,7 @@ async function onSubmit() {
       emit('onSubmitSuccess', true)
       onReset()
     },
-    onError: (error) => {
-      console.error('Error creating ammunition:', error)
-      // Handle error (e.g., show a notification)
-    },
+    onError: () => $q.notify({ type: 'negative', message: t('stock.createError') }),
   })
 }
 

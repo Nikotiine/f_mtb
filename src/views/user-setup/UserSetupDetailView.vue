@@ -16,7 +16,8 @@
           <div class="col">
             <h2 class="text-primary text-h6">Caracteristique</h2>
             Canon :{{ data?.weapon?.barrelLength }} pouces<br />
-            Pas de rayure: {{ data?.weapon?.strips }}
+            Pas de rayure: {{ data?.weapon?.strips }} <br />
+            Coup tirés: <span class="text-negative">{{ data?.totalShots }}</span> <br />
           </div>
         </div>
       </q-card-section>

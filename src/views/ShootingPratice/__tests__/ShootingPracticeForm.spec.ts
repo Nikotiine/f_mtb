@@ -25,6 +25,9 @@ vi.mock('@/composables/useAmmunition.ts', () => ({
 vi.mock('@/composables/useShootingPractice.ts', () => ({
   useCreateShootingPracticeMutation: () => ({ mutate: vi.fn() }),
 }))
+vi.mock('@/composables/useStock.ts', () => ({
+  useStocks: () => ({ data: ref([]) }),
+}))
 
 const i18n = createI18n({
   legacy: false,

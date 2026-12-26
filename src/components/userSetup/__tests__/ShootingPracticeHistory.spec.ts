@@ -24,6 +24,7 @@ const i18n = createI18n({
       remove: 'Supprimer',
       cancel: 'Annuler',
       confirm: 'Confirmer',
+      validate: 'Valider',
       practice: {
         selectRow: 'Sélectionner {range} du {date}',
         showDetails: 'Afficher les détails',
@@ -31,6 +32,9 @@ const i18n = createI18n({
         removeDialog: 'Confirmer suppression',
         removeError: 'Erreur suppression',
         removeSuccess: 'Séance supprimée',
+        removeStockQuestion: 'Restituer le stock ?',
+        removeWithRestore: 'Supprimer et restituer',
+        removeWithoutRestore: 'Supprimer sans restituer',
         updateError: 'Erreur : {field}',
         temperature: 'Température',
         pressure: 'Pression',
@@ -129,6 +133,36 @@ afterEach(() => {
 })
 
 describe('shooting practice deletion', () => {
+  it('edits the session round count through the existing mutation', async () => {
+    const wrapper = render()
+    button('10 tirs')!.click()
+    await flushPromises()
+    const input = document.body.querySelector<HTMLInputElement>('.q-menu input')!
+    input.value = '12'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await flushPromises()
+    button('Valider')!.click()
+    await flushPromises()
+    expect(mocks.update).toHaveBeenCalledWith({ ...practices[0], numberOfShots: 12 })
+    wrapper.unmount()
+  })
+
+  it.each([
+    ['Supprimer et restituer', true],
+    ['Supprimer sans restituer', false],
+  ])('passes the chosen restoration option: %s', async (label, restore) => {
+    const wrapper = render()
+    await wrapper.setProps({ shootingPractices: [{ ...practices[0]!, stockId: 7 }] as never })
+    await wrapper.find('.q-checkbox').trigger('click')
+    button('Supprimer')!.click()
+    await flushPromises()
+    expect(document.body.textContent).toContain('Restituer le stock ?')
+    button(label)!.click()
+    await flushPromises()
+    expect(mocks.mutate).toHaveBeenCalledWith({ id: 1, restore }, expect.any(Object))
+    wrapper.unmount()
+  })
+
   it('names each selection and expansion control', () => {
     const wrapper = render()
     expect(wrapper.findAll('[role="checkbox"]')[0]!.attributes('aria-label')).toContain(

@@ -63,6 +63,30 @@
                   @click="props.expand = !props.expand"
                 />
               </template>
+              <template v-else-if="col.name === 'numberOfShots'">
+                <q-btn
+                  flat
+                  no-caps
+                  :label="String(col.value)"
+                  :disable="isDeleting || updatingIds.has(props.row.id)"
+                />
+                <q-popup-edit
+                  :model-value="props.row.numberOfShots"
+                  buttons
+                  :label-cancel="t('cancel')"
+                  :label-set="t('validate')"
+                  @save="(value) => onSaveShots(props.row.id, value)"
+                  v-slot="scope"
+                >
+                  <q-input
+                    v-model.number="scope.value"
+                    type="number"
+                    min="1"
+                    step="1"
+                    :aria-label="t('practice.numberOfShots')"
+                  />
+                </q-popup-edit>
+              </template>
               <template v-else>
                 {{ col.value }}
               </template>
@@ -118,7 +142,29 @@
     </q-card>
   </q-dialog>
   <q-dialog v-model="removeRawDialog" persistent :aria-label="t('practice.removeDialog')">
-    <remove-confirm-dialog message="practice.removeDialog" @on-confirm="onConfirmRemove" />
+    <q-card v-if="selected[0]?.stockId != null">
+      <q-card-section>{{ t('practice.removeStockQuestion') }}</q-card-section>
+      <q-card-actions align="right">
+        <q-btn flat :label="t('cancel')" v-close-popup />
+        <q-btn
+          flat
+          :label="t('practice.removeWithoutRestore')"
+          :disable="isDeleting"
+          @click="onConfirmRemove(false)"
+        />
+        <q-btn
+          color="primary"
+          :label="t('practice.removeWithRestore')"
+          :disable="isDeleting"
+          @click="onConfirmRemove(true)"
+        />
+      </q-card-actions>
+    </q-card>
+    <remove-confirm-dialog
+      v-else
+      message="practice.removeDialog"
+      @on-confirm="() => onConfirmRemove()"
+    />
   </q-dialog>
 </template>
 <script setup lang="ts">
@@ -237,7 +283,6 @@ async function onSave(id: number, field: EditablePracticeField, input: string | 
 
   updatingIds.value.add(id)
   try {
-    // shortcut: the full-row PUT can overwrite another client's edit; add versioning for concurrent editing.
     await updatePractice({ ...practice, [field]: value })
   } catch {
     error()
@@ -245,12 +290,30 @@ async function onSave(id: number, field: EditablePracticeField, input: string | 
     updatingIds.value.delete(id)
   }
 }
-const onConfirmRemove = () => {
+async function onSaveShots(id: number, input: number) {
+  const practice = props.shootingPractices?.find((row) => row.id === id)
+  if (!practice || isDeleting.value || updatingIds.value.has(id)) return
+  if (!Number.isInteger(input) || input < 1 || input > 2147483647) {
+    $q.notify({ type: 'negative', message: t('practice.shotsInvalid') })
+    return
+  }
+  updatingIds.value.add(id)
+  try {
+    await updatePractice({ ...practice, numberOfShots: input })
+  } catch {
+    $q.notify({ type: 'negative', message: t('practice.stockUpdateError') })
+  } finally {
+    updatingIds.value.delete(id)
+  }
+}
+const onConfirmRemove = (restore?: boolean) => {
   const practice = selected.value[0]
   if (!practice || isDeleting.value || updatingIds.value.has(practice.id)) return
 
-  deletePractice(practice.id, {
+  const request = practice.stockId == null ? practice.id : { id: practice.id, restore }
+  deletePractice(request, {
     onSuccess: () => {
+      removeRawDialog.value = false
       selected.value = []
       $q.notify({ type: 'positive', message: t('practice.removeSuccess') })
     },

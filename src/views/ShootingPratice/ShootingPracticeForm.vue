@@ -58,7 +58,7 @@
               type="number"
               label="Nombre de coups"
               outlined
-              :rules="[positiveNumberRule]"
+              :rules="[shotsRule]"
             />
           </div>
 
@@ -203,22 +203,52 @@
         </div>
         <div class="row justify-end q-gutter-sm">
           <q-btn label="Réinitialiser" type="reset" flat color="grey-7" />
-          <q-btn label="Enregistrer" type="submit" color="primary" />
+          <q-btn label="Enregistrer" type="submit" color="primary" :disable="isPending" />
         </div>
       </q-form>
     </q-card-section>
   </q-card>
+  <q-dialog v-model="stockDialog" persistent :aria-label="t('practice.stockDialog')">
+    <q-card style="width: 500px; max-width: calc(100vw - 48px)">
+      <q-card-section>
+        <h2 class="text-h6">{{ t('practice.stockDialog') }}</h2>
+        <p>{{ t('practice.stockAvailable', { count: stockAvailable }) }}</p>
+        <q-input
+          v-model.number="stockBoxes"
+          type="number"
+          min="0"
+          step="1"
+          :label="t('practice.stockBoxesOpened')"
+        />
+        <q-input
+          v-model.number="stockLoose"
+          type="number"
+          min="0"
+          step="1"
+          :label="t('practice.stockLooseUsed')"
+        />
+        <p>{{ t('practice.stockUsed', { count: stockTotal }) }}</p>
+        <p>{{ t('practice.stockBoxRemainder') }}</p>
+      </q-card-section>
+      <q-card-actions align="right">
+        <q-btn flat :label="t('cancel')" v-close-popup :disable="isPending" />
+        <q-btn :label="t('confirm')" color="primary" :disable="isPending" @click="confirmStock" />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
 </template>
 <script setup lang="ts">
 import type { AmmunitionDto, AmmunitionFilter, ShootingPracticeCreateDto } from '@/api/Api.ts'
-import type { QForm } from 'quasar'
+import { useQuasar, type QForm } from 'quasar'
 import { computed, reactive, ref, watch } from 'vue'
 import { useAmmunitionsQuery } from '@/composables/useAmmunition.ts'
 import { useCreateShootingPracticeMutation } from '@/composables/useShootingPractice.ts'
 import { useI18n } from 'vue-i18n'
 import { getWindDirectionOptions } from '@/services/shootingPractice.service.ts'
 import { ammunitionLabel } from '@/utils/ammunition.utils.ts'
+import { useStocks } from '@/composables/useStock.ts'
 const { t } = useI18n()
+const $q = useQuasar()
 const props = defineProps<{
   weaponId: number
   caliberId: number
@@ -242,6 +272,7 @@ const filters = computed<AmmunitionFilter>(() => ({
 }))
 // À alimenter de votre côté (ex. via defineModel / props / query)
 const { data: ammunitions, isLoading } = useAmmunitionsQuery(filters)
+const { data: stocks } = useStocks()
 
 const rangeOptions: string[] = ['STG Grenoble', 'TOV 200M', 'TOV Vienne', 'USA Aubenas', 'Macaire']
 
@@ -251,7 +282,23 @@ const formRef = ref<QForm | null>(null)
 
 const getNowDateTimeLocal = () => new Date().toISOString().slice(0, 16)
 
-const { mutate } = useCreateShootingPracticeMutation()
+const { mutate, isPending } = useCreateShootingPracticeMutation()
+const stockDialog = ref(false)
+const stockBoxes = ref(0)
+const stockLoose = ref(0)
+const pendingPayload = ref<ShootingPracticeCreateDto | null>(null)
+const selectedStock = computed(() =>
+  stocks.value?.find((stock) => stock.ammunition.id === form.ammunition?.id),
+)
+const stockAvailable = computed(() =>
+  selectedStock.value
+    ? selectedStock.value.boxQuantity * selectedStock.value.boxPackaging +
+      selectedStock.value.quantityOutOfBox
+    : 0,
+)
+const stockTotal = computed(
+  () => stockBoxes.value * (selectedStock.value?.boxPackaging ?? 0) + stockLoose.value,
+)
 interface ShootingPracticeFormState {
   shootingAt: string
   distance: number | null
@@ -310,6 +357,10 @@ const positiveNumberRule = (val: number | null) =>
   (val !== null && !Number.isNaN(Number(val)) && Number(val) >= 0) ||
   'Valeur numérique valide requise'
 
+const shotsRule = (val: number | null) =>
+  (val !== null && Number.isInteger(val) && val > 0 && val <= 2147483647) ||
+  t('practice.shotsInvalid')
+
 const onSubmit = async () => {
   const isValid = await formRef.value?.validate()
   if (!isValid || !form.ammunition || !form.range || !props.userSetupId) return
@@ -335,11 +386,55 @@ const onSubmit = async () => {
     maxAmmoSpeed: Number(form.maxAmmoSpeed ?? 0),
   }
 
+  if (onlyInStock.value) {
+    if (!selectedStock.value || selectedStock.value.boxPackaging < 1) {
+      $q.notify({ type: 'negative', message: t('practice.stockInvalid') })
+      return
+    }
+    pendingPayload.value = payload
+    stockBoxes.value = 0
+    stockLoose.value = 0
+    stockDialog.value = true
+    return
+  }
+  submit(payload)
+}
+
+function confirmStock() {
+  const stock = selectedStock.value
+  const payload = pendingPayload.value
+  if (
+    !stock ||
+    !payload ||
+    !Number.isInteger(stockBoxes.value) ||
+    stockBoxes.value < 0 ||
+    stockBoxes.value > stock.boxQuantity ||
+    !Number.isInteger(stockLoose.value) ||
+    stockLoose.value < 0 ||
+    stockLoose.value > payload.numberOfShots ||
+    (stockBoxes.value > 0 && stockLoose.value === payload.numberOfShots) ||
+    stockTotal.value < payload.numberOfShots ||
+    stockTotal.value > stockAvailable.value
+  ) {
+    $q.notify({ type: 'negative', message: t('practice.stockInvalid') })
+    return
+  }
+  submit({
+    ...payload,
+    stockId: stock.id,
+    stockBoxes: stockBoxes.value,
+    stockLoose: stockLoose.value,
+  })
+}
+
+function submit(payload: ShootingPracticeCreateDto) {
   mutate(payload, {
     onSuccess: () => {
+      stockDialog.value = false
       emit('onSubmitSuccess', true)
       onReset()
     },
+    onError: () => $q.notify({ type: 'negative', message: t('practice.createError') }),
   })
 }
 

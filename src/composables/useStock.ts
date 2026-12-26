@@ -1,11 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { createStock, deleteStock, getStocks, updateStock } from '@/services/stock.service.ts'
+import {
+  createStock,
+  deleteStock,
+  getStockPractices,
+  getStocks,
+  updateStock,
+} from '@/services/stock.service.ts'
 import type { AmmunitionStockDto } from '@/api/Api.ts'
 
 export function useStocks() {
   return useQuery({
     queryKey: ['stocks'],
     queryFn: getStocks,
+  })
+}
+export function useStockPractices(id: number) {
+  return useQuery({
+    queryKey: ['stockPractices', id],
+    queryFn: () => getStockPractices(id),
   })
 }
 export function useCreateStockMutation() {
@@ -26,6 +38,9 @@ export function useUpdateStockMutation() {
     mutationFn: (payload: { id: number; stock: AmmunitionStockDto }) =>
       updateStock(payload.id, payload.stock),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['stocks'] })
+    },
+    onError: () => {
       queryClient.invalidateQueries({ queryKey: ['stocks'] })
     },
   })
