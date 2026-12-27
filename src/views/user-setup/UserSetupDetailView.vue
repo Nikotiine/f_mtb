@@ -1,6 +1,7 @@
 <template>
   <form-drawer-layout :open="drawerOpen" :label="t('practice.formTitle')">
     <div class="q-pa-md">
+      <route-breadcrumbs :current-label="isSuccess ? data?.weapon?.name : undefined" />
       <q-card flat bordered class="my-card" v-if="isSuccess">
         <q-card-section>
           <h1 class="text-h6 text-primary text-center">{{ t('setup.detail') }}</h1>
@@ -87,6 +88,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 import FormDrawerLayout from '@/components/layout/FormDrawerLayout.vue'
+import RouteBreadcrumbs from '@/components/navigation/RouteBreadcrumbs.vue'
 import ShootingPraticeHisotryTableComponent from '@/components/userSetup/ShootingPraticeHisotryTableComponent.vue'
 import ShootingPracticeForm from '@/views/ShootingPratice/ShootingPracticeForm.vue'
 

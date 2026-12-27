@@ -13,6 +13,7 @@
   "rows-per-page-label": "Lignes par page",
   "navigation": {
     "menu": "Menu principal",
+    "breadcrumb": "Fil d’Ariane",
     "title": "Ma table balistique",
     "convert": "Convertisseur MRAD/MOA",
     "optic": "Ma lunette",

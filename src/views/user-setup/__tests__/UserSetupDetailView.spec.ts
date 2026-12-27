@@ -5,6 +5,7 @@ import { createI18n } from 'vue-i18n'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import en from '@/i18n/locale/en.json'
 import fr from '@/i18n/locale/fr.json'
+import RouteBreadcrumbs from '@/components/navigation/RouteBreadcrumbs.vue'
 import UserSetupDetailView from '../UserSetupDetailView.vue'
 
 vi.mock('@/composables/useUserSetup.ts', () => ({
@@ -95,11 +96,12 @@ describe('setup detail translations', () => {
       props: { id: '1' },
       global: {
         plugins: [Quasar, i18n],
-        stubs: { ShootingPraticeHisotryTableComponent: true },
+        stubs: { ShootingPraticeHisotryTableComponent: true, RouteBreadcrumbs: true },
       },
     })
 
     for (const label of labels) expect(wrapper.text()).toContain(label)
+    expect(wrapper.getComponent(RouteBreadcrumbs).props('currentLabel')).toBe('Model A')
     for (const value of [
       'Factory A',
       'Model A',

@@ -7,9 +7,16 @@
   "showDetails": "Show details: {name}",
   "hideDetails": "Hide details: {name}",
   "navigation": {
-    "menu": "Main menu"
+    "menu": "Main menu",
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "stock": "My stock",
+    "ammunition": "Ammunition",
+    "weapons": "Weapons",
+    "setups": "My setups"
   },
   "converter": {
+    "title": "Unit converter",
     "swap": "Swap units"
   },
   "ammunition": {

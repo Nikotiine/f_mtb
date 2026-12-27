@@ -45,7 +45,7 @@ const i18n = createI18n({
 function render() {
   return mount(UserSetupTableView, {
     attachTo: document.body,
-    global: { plugins: [Quasar, i18n], stubs: { UserSetupFormView: true } },
+    global: { plugins: [Quasar, i18n], stubs: { UserSetupFormView: true, RouteBreadcrumbs: true } },
   })
 }
 

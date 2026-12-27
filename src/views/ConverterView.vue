@@ -1,4 +1,7 @@
 <template>
+  <div class="q-pa-md q-pb-none">
+    <route-breadcrumbs />
+  </div>
   <h1 class="text-h4 text-center page-heading">{{ t('converter.title') }}</h1>
   <div class="q-pa-md">
     <ConverterChoiceButtonComponent @on-click-action="onChooseConverter" />
@@ -7,6 +10,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import RouteBreadcrumbs from '@/components/navigation/RouteBreadcrumbs.vue'
 import { useI18n } from 'vue-i18n'
 import UnitConverterComponent from '@/components/converter/UnitConverterComponent.vue'
 import ConverterChoiceButtonComponent, {

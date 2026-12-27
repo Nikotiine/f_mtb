@@ -1,5 +1,6 @@
 <template>
   <div class="q-pa-md">
+    <route-breadcrumbs />
     <div>
       <q-table
         :title="t('stock.tableTitle')"
@@ -182,6 +183,7 @@
   </q-dialog>
 </template>
 <script setup lang="ts">
+import RouteBreadcrumbs from '@/components/navigation/RouteBreadcrumbs.vue'
 import {
   useDeleteStockMutation,
   useStocks,

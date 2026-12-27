@@ -75,7 +75,7 @@ function render() {
     attachTo: document.body,
     global: {
       plugins: [Quasar, i18n],
-      stubs: { StockFormView: true, StockAmmoWidget: true },
+      stubs: { StockFormView: true, StockAmmoWidget: true, RouteBreadcrumbs: true },
     },
   })
 }
