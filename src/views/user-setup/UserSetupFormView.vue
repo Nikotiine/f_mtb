@@ -17,7 +17,7 @@
         :disable="isLoadingWeapons || isErrorWeapons"
         outlined
         clearable
-        :rules="[(val) => Boolean(val) || 'Veuillez sélectionner une arme']"
+        :rules="[(val) => Boolean(val) || t('setup.weaponRequired')]"
       >
         <template #label>
           {{ t('setup.weapon') }} <span class="text-weight-bold text-red-10">*</span>
@@ -34,7 +34,7 @@
         :disable="isLoadingOptics || isErrorOptics"
         outlined
         clearable
-        :rules="[(val) => Boolean(val) || 'Veuillez sélectionner une optique']"
+        :rules="[(val) => Boolean(val) || t('setup.opticRequired')]"
       >
         <template #label>
           {{ t('setup.optic') }} <span class="text-weight-bold text-red-10">*</span>

@@ -1,8 +1,10 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { QSelect, Quasar } from 'quasar'
+import { QInput, QSelect, QToggle, Quasar } from 'quasar'
 import { createI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
+import fr from '@/i18n/locale/fr.json'
+import en from '@/i18n/locale/en.json'
 import ShootingPracticeForm from '../ShootingPracticeForm.vue'
 
 vi.mock('@/composables/useAmmunition.ts', () => ({
@@ -23,22 +25,119 @@ vi.mock('@/composables/useAmmunition.ts', () => ({
   }),
 }))
 vi.mock('@/composables/useShootingPractice.ts', () => ({
-  useCreateShootingPracticeMutation: () => ({ mutate: vi.fn() }),
+  useCreateShootingPracticeMutation: () => ({ mutate: vi.fn(), isPending: ref(false) }),
+}))
+vi.mock('@/composables/useStock.ts', () => ({
+  useStocks: () => ({ data: ref([]), isLoading: ref(false), isError: ref(false) }),
 }))
 
 const i18n = createI18n({
   legacy: false,
   locale: 'fr',
-  messages: {
-    fr: {
-      practice: { decimalRequired: 'Deux décimales maximum', integerRequired: 'Entier requis' },
-    },
-  },
+  messages: { fr, en },
   missingWarn: false,
   fallbackWarn: false,
 })
 
 describe('shooting practice creation precision', () => {
+  it.each([fr, en])('groups the session fields with translated legends', (locale) => {
+    i18n.global.locale.value = locale === fr ? 'fr' : 'en'
+    const wrapper = mount(ShootingPracticeForm, {
+      props: { caliberId: 1, userSetupId: 1, weaponId: 1, userSubId: 'owner' },
+      global: { plugins: [Quasar, i18n] },
+    })
+    const sections = wrapper.findAll('fieldset')
+    const fields = (index: number) => [
+      ...wrapper
+        .findAllComponents(QInput)
+        .filter((field) => sections[index]!.element.contains(field.element))
+        .map((field) => field.props('label')),
+      ...wrapper
+        .findAllComponents(QSelect)
+        .filter((field) => sections[index]!.element.contains(field.element))
+        .map((field) => field.props('label')),
+    ]
+    expect(sections.map((section) => section.get('legend').text())).toEqual([
+      locale.practice.ammunitionSection,
+      locale.practice.sessionSection,
+      locale.practice.weatherSection,
+      locale.practice.windSection,
+      locale.practice.correctionsSection,
+      locale.practice.resultsSection,
+    ])
+    expect(fields(1)).toEqual(
+      expect.arrayContaining([
+        locale.practice.formLabels.shootingAt,
+        locale.practice.formLabels.range,
+        locale.practice.formLabels.distance,
+      ]),
+    )
+    expect(fields(2)).toEqual([
+      locale.practice.formLabels.temperature,
+      locale.practice.formLabels.humidity,
+      locale.practice.formLabels.pressure,
+    ])
+    expect(fields(3)).toEqual(
+      expect.arrayContaining([locale.practice.windDirection, locale.practice.windSpeed]),
+    )
+    expect(fields(4)).toEqual([
+      locale.practice.formLabels.elevationCorrection,
+      locale.practice.formLabels.driftCorrection,
+    ])
+    expect(fields(5)).toEqual([
+      locale.practice.spread,
+      locale.practice.standardDeviation,
+      locale.practice.minAmmoSpeed,
+      locale.practice.maxAmmoSpeed,
+    ])
+    wrapper.unmount()
+    i18n.global.locale.value = 'fr'
+  })
+
+  it('updates input labels and stock toggle when the language changes', async () => {
+    i18n.global.locale.value = 'fr'
+    const wrapper = mount(ShootingPracticeForm, {
+      props: { caliberId: 1, userSetupId: 1, weaponId: 1, userSubId: 'owner' },
+      global: { plugins: [Quasar, i18n] },
+    })
+    const labels = () => [
+      ...wrapper.findAllComponents(QInput).map((field) => field.props('label')),
+      ...wrapper.findAllComponents(QSelect).map((field) => field.props('label')),
+    ]
+    const expectedLabels = (locale: typeof fr | typeof en) => [
+      locale.practice.formLabels.ammunition,
+      locale.practice.formLabels.range,
+      locale.practice.formLabels.distance,
+      locale.practice.formLabels.numberOfShots,
+      locale.practice.formLabels.shootingAt,
+      locale.practice.formLabels.temperature,
+      locale.practice.formLabels.humidity,
+      locale.practice.formLabels.pressure,
+      locale.practice.windDirection,
+      locale.practice.windSpeed,
+      locale.practice.formLabels.elevationCorrection,
+      locale.practice.formLabels.driftCorrection,
+      locale.practice.spread,
+      locale.practice.standardDeviation,
+      locale.practice.minAmmoSpeed,
+      locale.practice.maxAmmoSpeed,
+      locale.practice.notes,
+    ]
+
+    expect(labels()).toEqual(expect.arrayContaining(expectedLabels(fr)))
+    expect(wrapper.findComponent(QToggle).props('label')).toBe(fr.practice.formLabels.onlyInStock)
+    i18n.global.locale.value = 'en'
+    await wrapper.vm.$nextTick()
+    expect(labels()).toEqual(expect.arrayContaining(expectedLabels(en)))
+    expect(wrapper.findComponent(QToggle).props('label')).toBe(en.practice.formLabels.onlyInStock)
+    await wrapper.findComponent(QToggle).trigger('click')
+    expect(wrapper.findComponent(QToggle).props('label')).toBe(en.practice.formLabels.allAmmunition)
+    i18n.global.locale.value = 'fr'
+    await wrapper.vm.$nextTick()
+    expect(wrapper.findComponent(QToggle).props('label')).toBe(fr.practice.formLabels.allAmmunition)
+    wrapper.unmount()
+  })
+
   it('distinguishes ammunition variants by speed', async () => {
     const wrapper = mount(ShootingPracticeForm, {
       attachTo: document.body,

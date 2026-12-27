@@ -58,26 +58,6 @@ export interface DeleteResultDto {
   id: number;
 }
 
-export interface PaginatedResponseDto {
-  /** Résultats paginés */
-  data: any[][];
-  /**
-   * Nombre total d’éléments disponibles
-   * @example 42
-   */
-  total: number;
-  /**
-   * Nombre maximum de résultats renvoyés
-   * @example 10
-   */
-  limit: number;
-  /**
-   * Décalage utilisé pour la pagination
-   * @example 0
-   */
-  offset: number;
-}
-
 export interface AmmunitionFilter {
   /**
    * Nombre maximum de résultats à renvoyer
@@ -101,6 +81,26 @@ export interface AmmunitionFilter {
   userSubId?: string;
 }
 
+export interface PaginatedResponseDto {
+  /** Résultats paginés */
+  data: any[][];
+  /**
+   * Nombre total d’éléments disponibles
+   * @example 42
+   */
+  total: number;
+  /**
+   * Nombre maximum de résultats renvoyés
+   * @example 10
+   */
+  limit: number;
+  /**
+   * Décalage utilisé pour la pagination
+   * @example 0
+   */
+  offset: number;
+}
+
 export interface AmmunitionStockDto {
   ammunition: AmmunitionDto;
   boxQuantity: number;
@@ -108,6 +108,7 @@ export interface AmmunitionStockDto {
   quantityOutOfBox: number;
   id: number;
   userSubId: string;
+  version: number;
 }
 
 export interface AmmunitionStockCreateDto {
@@ -115,6 +116,32 @@ export interface AmmunitionStockCreateDto {
   boxQuantity: number;
   boxPackaging: number;
   quantityOutOfBox: number;
+}
+
+export interface StockByPracticeFilter {
+  /**
+   * Nombre maximum de résultats à renvoyer
+   * @example 10
+   */
+  limit?: number;
+  /**
+   * Décalage pour la pagination
+   * @example 0
+   */
+  offset?: number;
+  /** @example "Reference interne de l objet" */
+  reference?: string;
+  /** Id de la seance */
+  practiceId?: number;
+}
+
+export interface StockPracticeDto {
+  id: number;
+  /** @format date-time */
+  shootingAt: string;
+  numberOfShots: number;
+  range: string;
+  setup: string;
 }
 
 export interface WeaponDto {
@@ -148,6 +175,8 @@ export interface ShootingPracticeTableDto {
   ammunition: string;
   pressure: number;
   id: number;
+  version: number;
+  stockId?: number | null;
   temperature: number;
   humidity: number;
   windSpeed: number;
@@ -229,6 +258,12 @@ export interface ShootingPracticeCreateDto {
   numberOfShots: number;
   ammunition: AmmunitionDto;
   userSetupId: number;
+  /** Stock utilise pour la seance */
+  stockId?: number | null;
+  /** Boites ouvertes pour la seance */
+  stockBoxes?: number;
+  /** Munitions utilisees hors boite */
+  stockLoose?: number;
   elevationCorrection: number;
   driftCorrection: number;
   standardDeviation: number;
@@ -258,6 +293,12 @@ export interface ShootingPracticeDto {
   numberOfShots: number;
   ammunition: AmmunitionDto;
   userSetupId: number;
+  /** Stock utilise pour la seance */
+  stockId?: number | null;
+  /** Boites ouvertes pour la seance */
+  stockBoxes?: number;
+  /** Munitions utilisees hors boite */
+  stockLoose?: number;
   elevationCorrection: number;
   driftCorrection: number;
   standardDeviation: number;
@@ -445,7 +486,7 @@ export class HttpClient<SecurityDataType = unknown> {
 
 /**
  * @title Ma table ballistique
- * @version 0.1.0
+ * @version 0.1.2
  * @contact
  *
  * Ma table ballistique API
@@ -627,6 +668,34 @@ export class ApiService<
         method: "POST",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags ammunition-stock
+     * @name AmmunitionStockControllerPractices
+     * @summary Seances ayant utilise le stock
+     * @request GET:/api/ammunition-stock/practices
+     */
+    ammunitionStockControllerPractices: (
+      query?: {
+        /** Filtre de recherche pour reponse paginé */
+        filters?: StockByPracticeFilter;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        PaginatedResponseDto & {
+          data?: StockPracticeDto[];
+        },
+        any
+      >({
+        path: `/api/ammunition-stock/practices`,
+        method: "GET",
+        query: query,
         format: "json",
         ...params,
       }),
@@ -913,11 +982,15 @@ export class ApiService<
      */
     shootingPracticeControllerDelete: (
       id: number,
+      query?: {
+        restore?: boolean;
+      },
       params: RequestParams = {},
     ) =>
       this.request<DeleteResultDto, any>({
         path: `/api/shooting-practice/${id}`,
         method: "DELETE",
+        query: query,
         format: "json",
         ...params,
       }),

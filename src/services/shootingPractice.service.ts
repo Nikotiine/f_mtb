@@ -12,8 +12,13 @@ export async function createNewTraining(
   return data
 }
 
-export async function deleteShootingPractice(id: number) {
-  const { data } = await apiClient.api.shootingPracticeControllerDelete(id)
+export async function deleteShootingPractice(payload: number | { id: number; restore?: boolean }) {
+  const { data } =
+    typeof payload === 'number'
+      ? await apiClient.api.shootingPracticeControllerDelete(payload)
+      : await apiClient.api.shootingPracticeControllerDelete(payload.id, {
+          restore: payload.restore,
+        })
   return data
 }
 

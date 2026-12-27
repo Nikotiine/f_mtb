@@ -24,13 +24,13 @@
             :disable="isDeleting || isUpdatingSelection"
             @click="removeRawDialog = true"
           />
-          <q-btn :label="t('add')" color="primary" @click="addRawDialog = true" />
+          <q-btn :label="t('add')" color="primary" @click="emit('add', $event)" />
         </template>
 
         <template #header="props">
           <q-tr :props="props">
             <q-th v-for="col in props.cols" :key="col.name" :props="props">
-              {{ col.name === 'expand' ? t('practice.details') : col.label }}
+              {{ col.name === 'expand' ? '' : col.label }}
             </q-th>
             <q-th auto-width
               ><span class="sr-only">{{ t('select') }}</span></q-th
@@ -62,6 +62,30 @@
                   "
                   @click="props.expand = !props.expand"
                 />
+              </template>
+              <template v-else-if="col.name === 'numberOfShots'">
+                <q-btn
+                  flat
+                  no-caps
+                  :label="String(col.value)"
+                  :disable="isDeleting || updatingIds.has(props.row.id)"
+                />
+                <q-popup-edit
+                  :model-value="props.row.numberOfShots"
+                  buttons
+                  :label-cancel="t('cancel')"
+                  :label-set="t('validate')"
+                  @save="(value) => onSaveShots(props.row.id, value)"
+                  v-slot="scope"
+                >
+                  <q-input
+                    v-model.number="scope.value"
+                    type="number"
+                    min="1"
+                    step="1"
+                    :aria-label="t('practice.numberOfShots')"
+                  />
+                </q-popup-edit>
               </template>
               <template v-else>
                 {{ col.value }}
@@ -99,26 +123,30 @@
       </q-table>
     </div>
   </div>
-  <q-dialog v-model="addRawDialog" persistent :aria-label="t('practice.formTitle')">
-    <q-card style="width: 700px; max-width: calc(100vw - 48px)">
-      <q-card-section class="row items-center q-pb-none">
-        <q-space />
-        <q-btn icon="close" flat round dense :aria-label="t('close')" v-close-popup />
-      </q-card-section>
-
-      <q-card-section>
-        <shooting-practice-form
-          @on-submit-success="(val) => (addRawDialog = false)"
-          :caliber-id="props.caliberId"
-          :user-setup-id="props.userSetupId"
-          :weapon-id="props.weaponId"
-          :user-sub-id="props.userSubId"
-        />
-      </q-card-section>
-    </q-card>
-  </q-dialog>
   <q-dialog v-model="removeRawDialog" persistent :aria-label="t('practice.removeDialog')">
-    <remove-confirm-dialog message="practice.removeDialog" @on-confirm="onConfirmRemove" />
+    <q-card v-if="selected[0]?.stockId != null">
+      <q-card-section>{{ t('practice.removeStockQuestion') }}</q-card-section>
+      <q-card-actions align="right">
+        <q-btn flat :label="t('cancel')" v-close-popup />
+        <q-btn
+          flat
+          :label="t('practice.removeWithoutRestore')"
+          :disable="isDeleting"
+          @click="onConfirmRemove(false)"
+        />
+        <q-btn
+          color="primary"
+          :label="t('practice.removeWithRestore')"
+          :disable="isDeleting"
+          @click="onConfirmRemove(true)"
+        />
+      </q-card-actions>
+    </q-card>
+    <remove-confirm-dialog
+      v-else
+      message="practice.removeDialog"
+      @on-confirm="() => onConfirmRemove()"
+    />
   </q-dialog>
 </template>
 <script setup lang="ts">
@@ -132,7 +160,6 @@ import {
 } from '@/composables/useShootingPractice.ts'
 import { dateTimeLocal } from '@/utils/formatter.utils.ts'
 import RemoveConfirmDialog from '@/components/dialog/RemoveConfirmDialog.vue'
-import ShootingPracticeForm from '@/views/ShootingPratice/ShootingPracticeForm.vue'
 import ShootinPracticeExpandComposant, {
   type ShootingPracticeExpandProps,
   type EditablePracticeField,
@@ -143,11 +170,8 @@ const $q = useQuasar()
 const props = defineProps<{
   shootingPractices: ShootingPracticeTableDto[] | undefined
   isLoading: boolean
-  caliberId: number
-  userSetupId: number
-  weaponId: number
-  userSubId: string
 }>()
+const emit = defineEmits<{ add: [event: Event] }>()
 
 const expandPropsById = computed<Record<number, ShootingPracticeExpandProps>>(() => {
   const result: Record<number, ShootingPracticeExpandProps> = {}
@@ -181,7 +205,6 @@ const normalizedDistanceField = (row: ShootingPracticeTableDto) => {
 const normalizedNumberOfShotsField = (row: ShootingPracticeTableDto) => {
   return `${row.numberOfShots} tirs`
 }
-const addRawDialog = ref(false)
 const removeRawDialog = ref(false)
 const selected = ref<ShootingPracticeTableDto[]>([])
 const updatingIds = ref(new Set<number>())
@@ -237,7 +260,6 @@ async function onSave(id: number, field: EditablePracticeField, input: string | 
 
   updatingIds.value.add(id)
   try {
-    // shortcut: the full-row PUT can overwrite another client's edit; add versioning for concurrent editing.
     await updatePractice({ ...practice, [field]: value })
   } catch {
     error()
@@ -245,12 +267,30 @@ async function onSave(id: number, field: EditablePracticeField, input: string | 
     updatingIds.value.delete(id)
   }
 }
-const onConfirmRemove = () => {
+async function onSaveShots(id: number, input: number) {
+  const practice = props.shootingPractices?.find((row) => row.id === id)
+  if (!practice || isDeleting.value || updatingIds.value.has(id)) return
+  if (!Number.isInteger(input) || input < 1 || input > 2147483647) {
+    $q.notify({ type: 'negative', message: t('practice.shotsInvalid') })
+    return
+  }
+  updatingIds.value.add(id)
+  try {
+    await updatePractice({ ...practice, numberOfShots: input })
+  } catch {
+    $q.notify({ type: 'negative', message: t('practice.stockUpdateError') })
+  } finally {
+    updatingIds.value.delete(id)
+  }
+}
+const onConfirmRemove = (restore?: boolean) => {
   const practice = selected.value[0]
   if (!practice || isDeleting.value || updatingIds.value.has(practice.id)) return
 
-  deletePractice(practice.id, {
+  const request = practice.stockId == null ? practice.id : { id: practice.id, restore }
+  deletePractice(request, {
     onSuccess: () => {
+      removeRawDialog.value = false
       selected.value = []
       $q.notify({ type: 'positive', message: t('practice.removeSuccess') })
     },

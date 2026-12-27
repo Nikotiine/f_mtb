@@ -30,6 +30,19 @@ vi.mock('@/composables/useStock.ts', () => ({
   }),
   useUpdateStockMutation: () => ({ mutate: vi.fn() }),
   useDeleteStockMutation: () => ({ mutate: mocks.mutate, isPending: pending }),
+  useStockPractices: () => ({
+    data: ref([
+      {
+        id: 3,
+        shootingAt: '2026-01-01T10:00:00Z',
+        numberOfShots: 10,
+        range: 'Stand',
+        setup: 'Factory / Weapon / Optic',
+      },
+    ]),
+    isLoading: ref(false),
+    isError: ref(false),
+  }),
 }))
 vi.mock('quasar', async (importOriginal) => ({
   ...(await importOriginal<typeof import('quasar')>()),
@@ -82,6 +95,15 @@ describe('stock deletion', () => {
 
   afterEach(() => {
     document.body.innerHTML = ''
+  })
+
+  it('shows linked sessions in the expanded stock row', async () => {
+    const wrapper = render()
+    await wrapper.find('button[aria-expanded]').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Factory / Weapon / Optic')
+    expect(wrapper.text()).toContain('Stand')
+    wrapper.unmount()
   })
 
   it('keeps the existing table and cancels without deleting', async () => {

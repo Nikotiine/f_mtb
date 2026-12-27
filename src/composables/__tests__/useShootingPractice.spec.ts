@@ -38,6 +38,8 @@ describe('useCreateShootingPracticeMutation', () => {
     expect(createNewTraining).toHaveBeenCalledWith(practice, expect.any(Object))
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['setup'] })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['userSetups'] })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['stocks'] })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['stockPractices'] })
     wrapper.unmount()
   })
 })
@@ -63,6 +65,8 @@ describe('useDeleteShootingPracticeMutation', () => {
     expect(deleteShootingPractice).toHaveBeenCalledWith(2, expect.any(Object))
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['setup'] })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['userSetups'] })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['stocks'] })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['stockPractices'] })
     wrapper.unmount()
   })
 
@@ -109,6 +113,8 @@ describe('useUpdateShootingPracticeMutation', () => {
         await mutation.mutateAsync(practice)
         expect(invalidate).toHaveBeenCalledWith({ queryKey: ['setup'] })
         expect(invalidate).toHaveBeenCalledWith({ queryKey: ['userSetups'] })
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: ['stocks'] })
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: ['stockPractices'] })
       } else {
         await expect(mutation.mutateAsync(practice)).rejects.toThrow('network')
         expect(invalidate).not.toHaveBeenCalled()
