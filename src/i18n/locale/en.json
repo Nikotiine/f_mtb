@@ -100,6 +100,7 @@
     "shotCountError": "Unable to update the round count."
   },
   "practice": {
+    "formTitle": "New shooting session",
     "formLabels": {
       "ammunition": "Ammunition",
       "onlyInStock": "Only my stock",
@@ -134,6 +135,20 @@
     "updateError": "Unable to update the {field} field.",
     "createError": "Unable to save the session. Check available stock.",
     "stockDialog": "Ammunition used from stock",
+    "ammunitionSection": "Ammunition and shots",
+    "sessionSection": "Shooting session",
+    "weatherSection": "Atmospheric conditions",
+    "windSection": "Wind",
+    "correctionsSection": "Scope corrections",
+    "resultsSection": "Shooting results",
+    "stockLoading": "Loading stock…",
+    "stockLoadError": "Unable to load stock.",
+    "stockSelectAmmunition": "Select ammunition to see its stock.",
+    "stockCurrent": "Current stock: {boxes} box(es) of {packaging}, {loose} loose ({total} total).",
+    "stockForecast": "Estimated stock after the session: {boxes} box(es), {loose} loose ({total} total).",
+    "stockForecastUnavailable": "Enter valid consumption to estimate the remaining stock.",
+    "discardQuestion": "Discard the form? Your changes will be lost.",
+    "discard": "Discard",
     "stockAvailable": "Available rounds: {count}",
     "stockUsed": "Selected capacity: {count}",
     "stockBoxesOpened": "Opened boxes",

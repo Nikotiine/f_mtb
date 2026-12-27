@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { Quasar } from 'quasar'
 import { ref } from 'vue'
 import { createI18n } from 'vue-i18n'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import en from '@/i18n/locale/en.json'
 import fr from '@/i18n/locale/fr.json'
 import UserSetupDetailView from '../UserSetupDetailView.vue'
@@ -36,6 +36,18 @@ vi.mock('@/composables/useUserSetup.ts', () => ({
     isSuccess: ref(true),
   }),
 }))
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+})
+afterEach(() => vi.unstubAllGlobals())
 
 describe('setup detail translations', () => {
   it.each([

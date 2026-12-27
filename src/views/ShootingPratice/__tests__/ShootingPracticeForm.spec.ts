@@ -25,10 +25,10 @@ vi.mock('@/composables/useAmmunition.ts', () => ({
   }),
 }))
 vi.mock('@/composables/useShootingPractice.ts', () => ({
-  useCreateShootingPracticeMutation: () => ({ mutate: vi.fn() }),
+  useCreateShootingPracticeMutation: () => ({ mutate: vi.fn(), isPending: ref(false) }),
 }))
 vi.mock('@/composables/useStock.ts', () => ({
-  useStocks: () => ({ data: ref([]) }),
+  useStocks: () => ({ data: ref([]), isLoading: ref(false), isError: ref(false) }),
 }))
 
 const i18n = createI18n({
@@ -40,6 +40,60 @@ const i18n = createI18n({
 })
 
 describe('shooting practice creation precision', () => {
+  it.each([fr, en])('groups the session fields with translated legends', (locale) => {
+    i18n.global.locale.value = locale === fr ? 'fr' : 'en'
+    const wrapper = mount(ShootingPracticeForm, {
+      props: { caliberId: 1, userSetupId: 1, weaponId: 1, userSubId: 'owner' },
+      global: { plugins: [Quasar, i18n] },
+    })
+    const sections = wrapper.findAll('fieldset')
+    const fields = (index: number) => [
+      ...wrapper
+        .findAllComponents(QInput)
+        .filter((field) => sections[index]!.element.contains(field.element))
+        .map((field) => field.props('label')),
+      ...wrapper
+        .findAllComponents(QSelect)
+        .filter((field) => sections[index]!.element.contains(field.element))
+        .map((field) => field.props('label')),
+    ]
+    expect(sections.map((section) => section.get('legend').text())).toEqual([
+      locale.practice.ammunitionSection,
+      locale.practice.sessionSection,
+      locale.practice.weatherSection,
+      locale.practice.windSection,
+      locale.practice.correctionsSection,
+      locale.practice.resultsSection,
+    ])
+    expect(fields(1)).toEqual(
+      expect.arrayContaining([
+        locale.practice.formLabels.shootingAt,
+        locale.practice.formLabels.range,
+        locale.practice.formLabels.distance,
+      ]),
+    )
+    expect(fields(2)).toEqual([
+      locale.practice.formLabels.temperature,
+      locale.practice.formLabels.humidity,
+      locale.practice.formLabels.pressure,
+    ])
+    expect(fields(3)).toEqual(
+      expect.arrayContaining([locale.practice.windDirection, locale.practice.windSpeed]),
+    )
+    expect(fields(4)).toEqual([
+      locale.practice.formLabels.elevationCorrection,
+      locale.practice.formLabels.driftCorrection,
+    ])
+    expect(fields(5)).toEqual([
+      locale.practice.spread,
+      locale.practice.standardDeviation,
+      locale.practice.minAmmoSpeed,
+      locale.practice.maxAmmoSpeed,
+    ])
+    wrapper.unmount()
+    i18n.global.locale.value = 'fr'
+  })
+
   it('updates input labels and stock toggle when the language changes', async () => {
     i18n.global.locale.value = 'fr'
     const wrapper = mount(ShootingPracticeForm, {

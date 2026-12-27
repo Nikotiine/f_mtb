@@ -104,14 +104,10 @@ function render() {
     props: {
       shootingPractices: practices as never,
       isLoading: false,
-      caliberId: 1,
-      userSetupId: 1,
-      weaponId: 1,
-      userSubId: 'owner',
     },
     global: {
       plugins: [Quasar, i18n],
-      stubs: { ShootingPracticeForm: true, ShootinPracticeExpandComposant: true },
+      stubs: { ShootinPracticeExpandComposant: true },
     },
   })
 }
@@ -133,6 +129,14 @@ afterEach(() => {
 })
 
 describe('shooting practice deletion', () => {
+  it('requests opening the creation panel', async () => {
+    const wrapper = render()
+    button('Ajouter')!.click()
+    await flushPromises()
+    expect(wrapper.emitted('add')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
   it('edits the session round count through the existing mutation', async () => {
     const wrapper = render()
     button('10 tirs')!.click()

@@ -24,7 +24,7 @@
             :disable="isDeleting || isUpdatingSelection"
             @click="removeRawDialog = true"
           />
-          <q-btn :label="t('add')" color="primary" @click="addRawDialog = true" />
+          <q-btn :label="t('add')" color="primary" @click="emit('add', $event)" />
         </template>
 
         <template #header="props">
@@ -123,24 +123,6 @@
       </q-table>
     </div>
   </div>
-  <q-dialog v-model="addRawDialog" persistent :aria-label="t('practice.formTitle')">
-    <q-card style="width: 700px; max-width: calc(100vw - 48px)">
-      <q-card-section class="row items-center q-pb-none">
-        <q-space />
-        <q-btn icon="close" flat round dense :aria-label="t('close')" v-close-popup />
-      </q-card-section>
-
-      <q-card-section>
-        <shooting-practice-form
-          @on-submit-success="(val) => (addRawDialog = false)"
-          :caliber-id="props.caliberId"
-          :user-setup-id="props.userSetupId"
-          :weapon-id="props.weaponId"
-          :user-sub-id="props.userSubId"
-        />
-      </q-card-section>
-    </q-card>
-  </q-dialog>
   <q-dialog v-model="removeRawDialog" persistent :aria-label="t('practice.removeDialog')">
     <q-card v-if="selected[0]?.stockId != null">
       <q-card-section>{{ t('practice.removeStockQuestion') }}</q-card-section>
@@ -178,7 +160,6 @@ import {
 } from '@/composables/useShootingPractice.ts'
 import { dateTimeLocal } from '@/utils/formatter.utils.ts'
 import RemoveConfirmDialog from '@/components/dialog/RemoveConfirmDialog.vue'
-import ShootingPracticeForm from '@/views/ShootingPratice/ShootingPracticeForm.vue'
 import ShootinPracticeExpandComposant, {
   type ShootingPracticeExpandProps,
   type EditablePracticeField,
@@ -189,11 +170,8 @@ const $q = useQuasar()
 const props = defineProps<{
   shootingPractices: ShootingPracticeTableDto[] | undefined
   isLoading: boolean
-  caliberId: number
-  userSetupId: number
-  weaponId: number
-  userSubId: string
 }>()
+const emit = defineEmits<{ add: [event: Event] }>()
 
 const expandPropsById = computed<Record<number, ShootingPracticeExpandProps>>(() => {
   const result: Record<number, ShootingPracticeExpandProps> = {}
@@ -227,7 +205,6 @@ const normalizedDistanceField = (row: ShootingPracticeTableDto) => {
 const normalizedNumberOfShotsField = (row: ShootingPracticeTableDto) => {
   return `${row.numberOfShots} tirs`
 }
-const addRawDialog = ref(false)
 const removeRawDialog = ref(false)
 const selected = ref<ShootingPracticeTableDto[]>([])
 const updatingIds = ref(new Set<number>())
