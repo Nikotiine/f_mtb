@@ -1,5 +1,6 @@
 <template>
   <div class="q-pa-md">
+    <route-breadcrumbs />
     <q-table
       :title="t('weapon.tableTitle')"
       :rows="data ?? []"
@@ -121,6 +122,7 @@
 </template>
 
 <script setup lang="ts">
+import RouteBreadcrumbs from '@/components/navigation/RouteBreadcrumbs.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useKeycloak } from '@josempgon/vue-keycloak'

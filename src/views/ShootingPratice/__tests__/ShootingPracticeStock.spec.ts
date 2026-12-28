@@ -5,6 +5,7 @@ import { reactive, ref } from 'vue'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import fr from '@/i18n/locale/fr.json'
+import appRouter from '@/router'
 import UserSetupDetailView from '@/views/user-setup/UserSetupDetailView.vue'
 import ShootingPracticeForm from '../ShootingPracticeForm.vue'
 
@@ -233,7 +234,7 @@ describe('practice drawer close', () => {
     const wrapper = mount(UserSetupDetailView, {
       attachTo: document.body,
       props: { id: '1' },
-      global: { plugins: [Quasar, i18n] },
+      global: { plugins: [Quasar, i18n], stubs: { RouteBreadcrumbs: true } },
     })
     const layout = wrapper.getComponent(QLayout).element as HTMLElement
     const bounds = vi.spyOn(layout, 'getBoundingClientRect')
@@ -252,7 +253,7 @@ describe('practice drawer close', () => {
     const wrapper = mount(UserSetupDetailView, {
       attachTo: document.body,
       props: { id: '1' },
-      global: { plugins: [Quasar, i18n] },
+      global: { plugins: [Quasar, i18n], stubs: { RouteBreadcrumbs: true } },
     })
     const panel = () => wrapper.getComponent(QDrawer)
     button(fr.add).click()
@@ -326,7 +327,15 @@ describe('practice drawer close', () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
-        { path: '/setup/:id', component: UserSetupDetailView, props: true },
+        {
+          path: '/setup/:id',
+          name: 'setup-detail',
+          component: UserSetupDetailView,
+          props: true,
+          meta: appRouter.options.routes.find((route) => route.name === 'setup-detail')!.meta,
+        },
+        { path: '/', name: 'home', component: { template: '<div>Home</div>' } },
+        { path: '/setups', name: 'setups', component: { template: '<div>Setups</div>' } },
         { path: '/other', component: { template: '<div>Other</div>' } },
       ],
     })
@@ -357,11 +366,11 @@ describe('practice drawer close', () => {
     expect(document.body.textContent).not.toContain(fr.practice.discardQuestion)
     pending.value = false
 
-    const cancelled = router.push('/other')
+    await wrapper.get('nav[aria-label="Fil d’Ariane"] a[href="/setups"]').trigger('click')
     await flushPromises()
     expect(document.body.textContent).toContain(fr.practice.discardQuestion)
     button(fr.cancel).click()
-    await cancelled
+    await flushPromises()
     expect(router.currentRoute.value.path).toBe('/setup/1')
     expect(form.text()).toContain(fr.practice.formLabels.numberOfShots)
 
@@ -381,12 +390,11 @@ describe('practice drawer close', () => {
       .find((input) => input.props('label') === fr.practice.formLabels.numberOfShots)!
       .find('input')
       .setValue('10')
-    const accepted = router.push('/other')
+    await wrapper.get('nav[aria-label="Fil d’Ariane"] a[href="/setups"]').trigger('click')
     await flushPromises()
     button(fr.practice.discard).click()
-    await accepted
     await flushPromises()
-    expect(router.currentRoute.value.path).toBe('/other')
+    expect(router.currentRoute.value.path).toBe('/setups')
     const afterLeave = new Event('beforeunload', { cancelable: true })
     window.dispatchEvent(afterLeave)
     expect(afterLeave.defaultPrevented).toBe(false)

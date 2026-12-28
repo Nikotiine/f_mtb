@@ -38,7 +38,7 @@ const i18n = createI18n({ legacy: false, locale: 'fr', messages: { fr } })
 function render() {
   return mount(WeaponsTableView, {
     attachTo: document.body,
-    global: { plugins: [Quasar, i18n], stubs: { WeaponFormView: true } },
+    global: { plugins: [Quasar, i18n], stubs: { WeaponFormView: true, RouteBreadcrumbs: true } },
   })
 }
 function button(text: string) {

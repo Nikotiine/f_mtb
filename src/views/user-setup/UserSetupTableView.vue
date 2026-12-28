@@ -1,5 +1,6 @@
 <template>
   <div class="q-pa-md">
+    <route-breadcrumbs />
     <div>
       <q-table
         :title="t('setup.tableTitle')"
@@ -74,6 +75,7 @@
   </q-dialog>
 </template>
 <script setup lang="ts">
+import RouteBreadcrumbs from '@/components/navigation/RouteBreadcrumbs.vue'
 import UserSetupFormView from '@/views/user-setup/UserSetupFormView.vue'
 import { ref } from 'vue'
 import { useUpdateSetupShotCountMutation, useUserSetupQuery } from '@/composables/useUserSetup.ts'

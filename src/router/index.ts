@@ -2,6 +2,14 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import { useKeycloak } from '@josempgon/vue-keycloak'
 import { watch } from 'vue'
+import type { Breadcrumb } from './breadcrumb'
+
+const homeBreadcrumb: Breadcrumb = { label: 'navigation.home', icon: 'home', to: { name: 'home' } }
+const setupBreadcrumbs: Breadcrumb[] = [
+  homeBreadcrumb,
+  { label: 'navigation.setups', icon: 'list', to: { name: 'setups' } },
+]
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -15,6 +23,7 @@ const router = createRouter({
       name: 'convert',
       meta: {
         requiresAuth: false,
+        breadcrumbs: [homeBreadcrumb, { label: 'converter.title', icon: 'swap_horiz' }],
       },
       component: () => import('../views/ConverterView.vue'),
     },
@@ -23,6 +32,7 @@ const router = createRouter({
       name: 'stocks',
       meta: {
         requiresAuth: true,
+        breadcrumbs: [homeBreadcrumb, { label: 'navigation.stock', icon: 'list' }],
       },
       component: () => import('../views/stock/StockTableView.vue'),
     },
@@ -31,6 +41,7 @@ const router = createRouter({
       name: 'setups',
       meta: {
         requiresAuth: true,
+        breadcrumbs: setupBreadcrumbs,
       },
       component: () => import('../views/user-setup/UserSetupTableView.vue'),
     },
@@ -40,6 +51,7 @@ const router = createRouter({
       props: true,
       meta: {
         requiresAuth: true,
+        breadcrumbs: [...setupBreadcrumbs, { label: 'setup.detail', icon: 'description' }],
       },
       component: () => import('../views/user-setup/UserSetupDetailView.vue'),
     },
@@ -48,6 +60,7 @@ const router = createRouter({
       name: 'ammunitions',
       meta: {
         requiresAuth: false,
+        breadcrumbs: [homeBreadcrumb, { label: 'navigation.ammunition', icon: 'list' }],
       },
       component: () => import('../views/ammunition/AmmunitionTableView.vue'),
     },
@@ -56,6 +69,7 @@ const router = createRouter({
       name: 'weapons',
       meta: {
         requiresAuth: false,
+        breadcrumbs: [homeBreadcrumb, { label: 'navigation.weapons', icon: 'list' }],
       },
       component: () => import('../views/weapons/WeaponsTableView.vue'),
     },
