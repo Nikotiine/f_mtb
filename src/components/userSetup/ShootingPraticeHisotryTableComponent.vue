@@ -116,7 +116,7 @@
                     :disabled="updatingIds.has(props.row.id)"
                     @save="(field, value) => onSave(props.row.id, field, value)"
                     @import="(session) => onImport(props.row.id, session)"
-                    @chart="chartPracticeId = props.row.id"
+                    :chart-to="chartRoute(props.row.id)"
                   />
                 </div>
               </q-slide-transition>
@@ -151,39 +151,12 @@
       @on-confirm="() => onConfirmRemove()"
     />
   </q-dialog>
-  <q-dialog
-    :model-value="chartPracticeId !== null"
-    position="bottom"
-    full-width
-    :aria-label="t('practice.speedChart')"
-    @update:model-value="
-      (open) => {
-        if (!open) chartPracticeId = null
-      }
-    "
-  >
-    <q-card class="speed-chart-dialog">
-      <q-card-section class="row items-center">
-        <h2 class="text-h6 q-my-none">{{ t('practice.speedChart') }}</h2>
-        <q-space />
-        <q-btn flat round dense icon="close" :aria-label="t('close')" v-close-popup />
-      </q-card-section>
-      <q-card-section v-if="chartPractice" class="q-pt-none">
-        <shot-speed-chart
-          :key="chartPractice.id"
-          :practice-id="chartPractice.id"
-          :average-speed="chartPractice.averageSpeed"
-          :standard-deviation="chartPractice.standardDeviation"
-        />
-      </q-card-section>
-    </q-card>
-  </q-dialog>
 </template>
 <script setup lang="ts">
 import type { ShootingPracticeTableDto } from '@/api/Api.ts'
 import { useQuasar, type QTableColumn } from 'quasar'
 import { useI18n } from 'vue-i18n'
-import { computed, defineAsyncComponent, ref } from 'vue'
+import { computed, ref } from 'vue'
 import {
   useDeleteShootingPracticeMutation,
   useImportShootingShotsMutation,
@@ -202,13 +175,13 @@ const $q = useQuasar()
 const props = defineProps<{
   shootingPractices: ShootingPracticeTableDto[] | undefined
   isLoading: boolean
+  setupId: number
 }>()
 const emit = defineEmits<{ add: [event: Event] }>()
-const ShotSpeedChart = defineAsyncComponent(() => import('./ShotSpeedChart.vue'))
-const chartPracticeId = ref<number | null>(null)
-const chartPractice = computed(() =>
-  props.shootingPractices?.find((practice) => practice.id === chartPracticeId.value),
-)
+const chartRoute = (practiceId: number) => ({
+  name: 'shooting-practice-speed-chart',
+  params: { id: props.setupId, practiceId },
+})
 
 const expandPropsById = computed<Record<number, ShootingPracticeExpandProps>>(() => {
   const result: Record<number, ShootingPracticeExpandProps> = {}
@@ -420,11 +393,3 @@ const columns: QTableColumn[] = [
   },
 ]
 </script>
-
-<style scoped>
-.speed-chart-dialog {
-  width: 100%;
-  max-width: 100%;
-  max-height: 90vh;
-}
-</style>

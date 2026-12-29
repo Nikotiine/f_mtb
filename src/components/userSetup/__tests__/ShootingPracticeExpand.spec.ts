@@ -1,6 +1,7 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { Quasar } from 'quasar'
 import { createI18n } from 'vue-i18n'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it } from 'vitest'
 import ShootingPracticeExpand from '../ShootinPracticeExpandComposant.vue'
 
@@ -30,11 +31,16 @@ const practice = {
   averageSpeed: 555,
 }
 
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [{ path: '/:pathMatch(.*)*', component: {} }],
+})
+
 function render() {
   return mount(ShootingPracticeExpand, {
     attachTo: document.body,
     props: practice,
-    global: { plugins: [Quasar, i18n] },
+    global: { plugins: [Quasar, i18n, router] },
   })
 }
 
@@ -43,14 +49,12 @@ afterEach(() => {
 })
 
 describe('shooting practice detail editors', () => {
-  it('only offers the chart when recorded shots exist', async () => {
+  it('only links to the chart when recorded shots exist', async () => {
     const wrapper = render()
-    expect(wrapper.find('[aria-haspopup="dialog"]').exists()).toBe(false)
+    await wrapper.setProps({ chartTo: '/setup/42/practice/1/chart' })
+    expect(wrapper.find('a').exists()).toBe(false)
     await wrapper.setProps({ shotCount: 2 })
-    const button = wrapper.find('[aria-haspopup="dialog"]')
-    expect(button.exists()).toBe(true)
-    await button.trigger('click')
-    expect(wrapper.emitted('chart')).toHaveLength(1)
+    expect(wrapper.get('a').attributes('href')).toBe('/setup/42/practice/1/chart')
     wrapper.unmount()
   })
 

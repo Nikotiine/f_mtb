@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isOutsideSd2, speedAxisBounds, speedBands } from '../shotSpeedChart'
+import { isOutsideSd2, speedAxisBounds, speedBand, speedBands } from '../shotSpeedChart'
 
 describe('speed chart bands', () => {
   it('uses the average and standard deviation for SD1 and SD2', () => {
@@ -22,6 +22,14 @@ describe('speed chart bands', () => {
     expect(isOutsideSd2(0.3, 0.1, 0.1)).toBe(false)
     expect(isOutsideSd2(310, 310, 0)).toBe(false)
     expect(isOutsideSd2(310.01, 310, 0)).toBe(true)
+  })
+
+  it('classifies SD1, the non-cumulative SD2 band, and outliers at exact boundaries', () => {
+    expect(
+      [306.5, 306.49, 313.5, 313.51, 303, 317, 302.99, 317.01].map((speed) =>
+        speedBand(speed, 310, 3.5),
+      ),
+    ).toEqual(['sd1', 'sd2', 'sd1', 'sd2', 'sd2', 'sd2', 'outside', 'outside'])
   })
 
   it('includes both the full SD2 zone and all speeds in the axis', () => {

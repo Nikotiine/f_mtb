@@ -9,21 +9,33 @@
     <div class="chart-container">
       <canvas ref="canvas" role="img" :aria-label="t('practice.speedChartDescription')" />
     </div>
-    <div class="row q-gutter-md q-my-sm" aria-label="SD">
+    <div class="row q-gutter-md q-my-sm" role="group" :aria-label="t('practice.chartBands')">
       <span>{{ t('practice.chartAverage', { value: averageSpeed }) }}</span>
       <span
-        ><i class="swatch sd1" aria-hidden="true" />{{
-          t('practice.chartSd1', { min: bands.sd1Low, max: bands.sd1High })
-        }}</span
+        ><i class="swatch sd1" aria-hidden="true" /><i
+          class="point-marker"
+          :style="{ backgroundColor: pointColors.sd1 }"
+          aria-hidden="true"
+        />{{ t('practice.chartSd1', { min: bands.sd1Low, max: bands.sd1High }) }}</span
       >
       <span
-        ><i class="swatch sd2" aria-hidden="true" />{{
-          t('practice.chartSd2', { min: bands.sd2Low, max: bands.sd2High })
-        }}</span
+        ><i class="swatch sd2" aria-hidden="true" /><i
+          class="point-marker"
+          :style="{ backgroundColor: pointColors.sd2 }"
+          aria-hidden="true"
+        />{{ t('practice.chartSd2', { min: bands.sd2Low, max: bands.sd2High }) }}</span
       >
       <span
         ><i class="swatch outside" aria-hidden="true" />{{ t('practice.chartOutsideSd2') }}</span
       >
+    </div>
+    <div class="column q-mb-sm" role="group" :aria-label="t('practice.chartShotCounts')">
+      <span>
+        <span class="text-primary">{{ t('practice.chartCountSd1') }}</span> {{ shotCounts.sd1 }}
+      </span>
+      <span>
+        <span class="text-primary">{{ t('practice.chartCountSd2') }}</span> {{ shotCounts.sd2 }}
+      </span>
     </div>
     <q-expansion-item :label="t('practice.chartData')">
       <div class="chart-table">
@@ -44,7 +56,9 @@
             <tr v-for="shot in shots" :key="shot.number">
               <td>{{ shot.number }}</td>
               <td>{{ shot.speed }} m/s</td>
-              <td>{{ outside(shot.speed) ? t('practice.chartOutsideSd2') : '' }}</td>
+              <td class="text-weight-bold" :style="{ color: pointColors[zone(shot.speed)] }">
+                {{ zoneLabel(shot.speed) }}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -68,7 +82,12 @@ import { computed, onBeforeUnmount, ref, toRef, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { useShootingShotsQuery } from '@/composables/useShootingPractice'
-import { isOutsideSd2, speedAxisBounds, speedBands } from '@/utils/shotSpeedChart'
+import {
+  SHOT_SPEED_CHART_COLORS,
+  speedAxisBounds,
+  speedBand,
+  speedBands,
+} from '@/utils/shotSpeedChart'
 
 Chart.register(CategoryScale, LinearScale, LineController, LineElement, PointElement, Tooltip)
 
@@ -83,7 +102,28 @@ const {
 } = useShootingShotsQuery(toRef(props, 'practiceId'))
 const canvas = ref<HTMLCanvasElement>()
 const bands = computed(() => speedBands(props.averageSpeed, props.standardDeviation))
-const outside = (speed: number) => isOutsideSd2(speed, props.averageSpeed, props.standardDeviation)
+const zone = (speed: number) => speedBand(speed, props.averageSpeed, props.standardDeviation)
+const zoneLabel = (speed: number) => {
+  const band = zone(speed)
+  return band === 'outside' ? t('practice.chartOutsideSd2') : band.toUpperCase()
+}
+const shotCounts = computed(() => {
+  const counts = { sd1: 0, sd2: 0 }
+  for (const shot of shots.value ?? []) {
+    const band = zone(shot.speed)
+    if (band !== 'outside') counts[band] += 1
+  }
+  return counts
+})
+const pointColors = computed(() => ({
+  sd1: $q.dark.isActive
+    ? SHOT_SPEED_CHART_COLORS.sd1Point.dark
+    : SHOT_SPEED_CHART_COLORS.sd1Point.light,
+  sd2: SHOT_SPEED_CHART_COLORS.sd2Point,
+  outside: $q.dark.isActive
+    ? SHOT_SPEED_CHART_COLORS.outsideSd2Point.dark
+    : SHOT_SPEED_CHART_COLORS.outsideSd2Point.light,
+}))
 let chart: Chart | undefined
 
 watch(
@@ -121,17 +161,17 @@ watch(
           chartArea.bottom - chartArea.top,
         )
         ctx.clip()
-        fill(sd2Low, sd1Low, 'rgba(255, 213, 79, 0.25)')
-        fill(sd1High, sd2High, 'rgba(255, 213, 79, 0.25)')
-        fill(sd1Low, sd1High, 'rgba(129, 199, 132, 0.28)')
+        fill(sd2Low, sd1Low, SHOT_SPEED_CHART_COLORS.sd2Band)
+        fill(sd1High, sd2High, SHOT_SPEED_CHART_COLORS.sd2Band)
+        fill(sd1Low, sd1High, SHOT_SPEED_CHART_COLORS.sd1Band)
         ctx.restore()
       },
     }
     const textColor = $q.dark.isActive ? '#eee' : '#333'
-    const lineColor = $q.dark.isActive ? '#90caf9' : '#1565c0'
-    const pointColors = data.map((shot) =>
-      outside(shot.speed) ? ($q.dark.isActive ? '#ff6b6b' : '#d32f2f') : lineColor,
-    )
+    const lineColor = $q.dark.isActive
+      ? SHOT_SPEED_CHART_COLORS.speedLine.dark
+      : SHOT_SPEED_CHART_COLORS.speedLine.light
+    const colors = data.map((shot) => pointColors.value[zone(shot.speed)])
     const gridColor = $q.dark.isActive ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.1)'
     const bounds = speedAxisBounds(
       data.map((shot) => shot.speed),
@@ -148,8 +188,8 @@ watch(
             label: t('practice.chartSpeed'),
             data: data.map((shot) => shot.speed),
             borderColor: lineColor,
-            backgroundColor: pointColors,
-            pointBorderColor: pointColors,
+            backgroundColor: colors,
+            pointBorderColor: colors,
             pointRadius: 4,
             pointHoverRadius: 6,
             borderWidth: 2,
@@ -217,14 +257,22 @@ onBeforeUnmount(() => chart?.destroy())
   vertical-align: middle;
 }
 .sd1 {
-  background: rgba(129, 199, 132, 0.7);
+  background: v-bind('SHOT_SPEED_CHART_COLORS.sd1Swatch');
 }
 .sd2 {
-  background: rgba(255, 213, 79, 0.7);
+  background: v-bind('SHOT_SPEED_CHART_COLORS.sd2Swatch');
 }
 .outside {
   border-radius: 50%;
-  background: #e85a5a;
+  background: v-bind('SHOT_SPEED_CHART_COLORS.outsideSd2Swatch');
+}
+.point-marker {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin: 0 0.4em;
+  border-radius: 50%;
+  vertical-align: middle;
 }
 .visually-hidden {
   position: absolute;

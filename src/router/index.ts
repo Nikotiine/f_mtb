@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import { useKeycloak } from '@josempgon/vue-keycloak'
-import { watch } from 'vue'
 import type { Breadcrumb } from './breadcrumb'
 
 const homeBreadcrumb: Breadcrumb = { label: 'navigation.home', icon: 'home', to: { name: 'home' } }
@@ -54,6 +53,24 @@ const router = createRouter({
         breadcrumbs: [...setupBreadcrumbs, { label: 'setup.detail', icon: 'description' }],
       },
       component: () => import('../views/user-setup/UserSetupDetailView.vue'),
+    },
+    {
+      path: '/setup/:id/practice/:practiceId/chart',
+      name: 'shooting-practice-speed-chart',
+      props: true,
+      meta: {
+        requiresAuth: true,
+        breadcrumbs: [
+          ...setupBreadcrumbs,
+          {
+            label: 'setup.detail',
+            icon: 'description',
+            to: (route) => ({ name: 'setup-detail', params: { id: route.params.id } }),
+          },
+          { label: 'practice.speedChart', icon: 'show_chart' },
+        ],
+      },
+      component: () => import('../views/user-setup/ShootingPracticeChartView.vue'),
     },
     {
       path: '/ammunitions',

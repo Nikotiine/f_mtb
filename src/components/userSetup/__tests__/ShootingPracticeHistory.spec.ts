@@ -6,11 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ShootingPracticeHistory from '../ShootingPraticeHisotryTableComponent.vue'
 
 const mocks = vi.hoisted(() => ({
-  mutate: vi.fn(),
-  update: vi.fn(),
-  notify: vi.fn(),
-  importShots: vi.fn(),
-  dialog: vi.fn(() => ({ onOk: vi.fn() })),
+  mutate:
+    vi.fn<(variables: unknown, options: { onSuccess: () => void; onError: () => void }) => void>(),
+  update: vi.fn<(practice: unknown) => Promise<unknown>>(),
+  notify: vi.fn<(options: unknown) => void>(),
+  importShots: vi.fn<(payload: unknown) => Promise<unknown>>(),
+  dialog: vi.fn<(options: unknown) => { onOk: (callback: () => Promise<void>) => void }>(() => ({
+    onOk: vi.fn<(callback: () => Promise<void>) => void>(),
+  })),
 }))
 vi.mock('@/composables/useShootingPractice.ts', () => ({
   useDeleteShootingPracticeMutation: () => ({ mutate: mocks.mutate, isPending: ref(false) }),
@@ -113,6 +116,7 @@ function render() {
     props: {
       shootingPractices: practices as never,
       isLoading: false,
+      setupId: 42,
     },
     global: {
       plugins: [Quasar, i18n],
@@ -138,6 +142,18 @@ afterEach(() => {
 })
 
 describe('shooting practice deletion', () => {
+  it('links the selected session chart to a setup-scoped route', async () => {
+    const wrapper = render()
+    await wrapper.find('button[aria-expanded]').trigger('click')
+    expect(
+      wrapper.findComponent({ name: 'ShootinPracticeExpandComposant' }).props('chartTo'),
+    ).toEqual({
+      name: 'shooting-practice-speed-chart',
+      params: { id: 42, practiceId: 1 },
+    })
+    wrapper.unmount()
+  })
+
   it('requests opening the creation panel', async () => {
     const wrapper = render()
     button('Ajouter')!.click()
@@ -333,7 +349,11 @@ describe('shooting practice deletion', () => {
 
   it('asks before replacing recorded values with an imported file', async () => {
     let confirm!: () => Promise<void>
-    mocks.dialog.mockReturnValueOnce({ onOk: vi.fn((callback) => (confirm = callback)) })
+    mocks.dialog.mockReturnValueOnce({
+      onOk: vi.fn<(callback: () => Promise<void>) => void>((callback) => {
+        confirm = callback
+      }),
+    })
     mocks.importShots.mockResolvedValue({})
     const wrapper = render()
     await wrapper.find('button[aria-expanded]').trigger('click')

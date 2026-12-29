@@ -331,14 +331,13 @@
     </div>
     <div class="flex justify-end q-gutter-sm q-mt-md">
       <q-btn
-        v-if="shotCount"
+        v-if="shotCount && chartTo"
         outline
         color="primary"
         icon="show_chart"
         :label="t('practice.showSpeedChart')"
-        aria-haspopup="dialog"
         :disable="disabled"
-        @click="emit('chart')"
+        :to="chartTo"
       />
       <xero-import-button :disabled="disabled" @imported="emit('import', $event)" />
     </div>
@@ -347,6 +346,7 @@
 <script setup lang="ts">
 import { DateFormatter, dateTimeLocal } from '@/utils/formatter.utils.ts'
 import { useI18n } from 'vue-i18n'
+import type { RouteLocationRaw } from 'vue-router'
 import { getWindDirectionOptions } from '@/services/shootingPractice.service.ts'
 import XeroImportButton from '@/components/userSetup/XeroImportButton.vue'
 import type { XeroSession } from '@/utils/xeroCsv.utils.ts'
@@ -370,7 +370,11 @@ export interface ShootingPracticeExpandProps {
 }
 export type EditablePracticeField = Exclude<keyof ShootingPracticeExpandProps, 'zeroingDistance'>
 const props = defineProps<
-  ShootingPracticeExpandProps & { disabled?: boolean; shotCount?: number }
+  ShootingPracticeExpandProps & {
+    disabled?: boolean
+    shotCount?: number
+    chartTo?: RouteLocationRaw
+  }
 >()
 const openKeyboardEditor = (event: KeyboardEvent) => {
   const target = event.target as HTMLElement
@@ -386,7 +390,6 @@ const openKeyboardEditor = (event: KeyboardEvent) => {
 const emit = defineEmits<{
   save: [field: EditablePracticeField, value: string | number]
   import: [session: XeroSession]
-  chart: []
 }>()
 const windDirectionOptions: string[] = getWindDirectionOptions()
 </script>

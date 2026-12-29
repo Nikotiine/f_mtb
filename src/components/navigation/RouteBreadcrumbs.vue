@@ -8,7 +8,13 @@
           index === breadcrumbs.length - 1 && currentLabel ? currentLabel : t(breadcrumb.label)
         "
         :icon="breadcrumb.icon"
-        :to="index === breadcrumbs.length - 1 ? undefined : breadcrumb.to"
+        :to="
+          index === breadcrumbs.length - 1
+            ? undefined
+            : typeof breadcrumb.to === 'function'
+              ? breadcrumb.to(route)
+              : breadcrumb.to
+        "
         :aria-current="index === breadcrumbs.length - 1 ? 'page' : undefined"
       />
     </q-breadcrumbs>
