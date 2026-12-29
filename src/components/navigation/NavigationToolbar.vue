@@ -18,9 +18,6 @@
               </q-item>
               <q-separator />
               <!--              <q-item clickable v-close-popup>
-                <q-item-section>{{ t('navigation.optic') }}</q-item-section>
-              </q-item>
-              <q-item clickable v-close-popup>
                 <q-item-section>{{ t('navigation.weapon') }}</q-item-section>
               </q-item>
               <q-item clickable v-close-popup>
@@ -41,6 +38,11 @@
               <q-item clickable v-close-popup>
                 <q-item-section>
                   <router-link :to="{ name: 'weapons' }">{{ t('navigation.weapons') }}</router-link>
+                </q-item-section>
+              </q-item>
+              <q-item clickable v-close-popup>
+                <q-item-section>
+                  <router-link :to="{ name: 'optics' }">{{ t('navigation.optic') }}</router-link>
                 </q-item-section>
               </q-item>
 

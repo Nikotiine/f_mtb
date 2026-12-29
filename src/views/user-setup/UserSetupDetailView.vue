@@ -72,7 +72,7 @@
             <div class="col">
               <h2 class="text-primary text-h6">{{ t('setup.detailLabels.characteristics') }}</h2>
               <span class="text-primary"> {{ t('setup.detailLabels.scope') }}</span> :
-              {{ data?.optic?.minZoom }} - {{ data?.optic?.minZoom }} X
+              {{ data?.optic?.minZoom }} - {{ data?.optic?.maxZoom }} X
               {{ data?.optic?.lensDiameter }} <br />
               <span class="text-primary"> {{ t('setup.detailLabels.focalPlane') }}</span> :
               {{ data?.optic?.focalPlan }}<br />
