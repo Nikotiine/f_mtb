@@ -53,6 +53,7 @@ vi.mock('@/composables/useShootingPractice.ts', () => ({
   useCreateShootingPracticeMutation: () => ({ mutate: mocks.mutate, isPending: pending }),
   useDeleteShootingPracticeMutation: () => ({ mutate: vi.fn(), isPending: ref(false) }),
   useUpdateShootingPracticeMutation: () => ({ mutateAsync: vi.fn() }),
+  useImportShootingShotsMutation: () => ({ mutateAsync: vi.fn() }),
 }))
 vi.mock('quasar', async (importOriginal) => ({
   ...(await importOriginal<typeof import('quasar')>()),

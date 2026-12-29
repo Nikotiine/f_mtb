@@ -2,7 +2,7 @@ import './assets/main.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-import { Notify, Quasar } from 'quasar'
+import { Dialog, Notify, Quasar } from 'quasar'
 import fr from 'quasar/lang/fr'
 import App from './App.vue'
 import axiosInstance from '../axios.interceptor'
@@ -21,7 +21,7 @@ const app = createApp(App)
 app.use(createPinia())
 
 app.use(Quasar, {
-  plugins: { Notify },
+  plugins: { Dialog, Notify },
   lang: fr,
 })
 app.use(vueKeycloak, async () => {

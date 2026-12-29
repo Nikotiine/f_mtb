@@ -158,6 +158,7 @@
             dense
             autofocus
             type="number"
+            step="0.01"
             :aria-label="t('practice.spread')"
           />
         </q-popup-edit>
@@ -180,6 +181,7 @@
             dense
             autofocus
             type="number"
+            step="0.01"
             :aria-label="t('practice.standardDeviation')"
           />
         </q-popup-edit>
@@ -202,6 +204,7 @@
             dense
             autofocus
             type="number"
+            step="0.01"
             :aria-label="t('practice.minAmmoSpeed')"
           />
         </q-popup-edit>
@@ -224,7 +227,31 @@
             dense
             autofocus
             type="number"
+            step="0.01"
             :aria-label="t('practice.maxAmmoSpeed')"
+          />
+        </q-popup-edit>
+      </div>
+      <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
+        <span class="text-primary">{{ t('practice.averageSpeed') }}:</span>
+        {{ props.averageSpeed }} m/s
+        <q-popup-edit
+          :model-value="props.averageSpeed"
+          :disable="disabled"
+          #default="scope"
+          buttons
+          :label-cancel="t('cancel')"
+          :label-set="t('validate')"
+          :title="t('practice.updateAverageSpeed')"
+          @save="emit('save', 'averageSpeed', $event)"
+        >
+          <q-input
+            v-model="scope.value"
+            dense
+            autofocus
+            type="number"
+            step="0.01"
+            :aria-label="t('practice.averageSpeed')"
           />
         </q-popup-edit>
       </div>
@@ -302,12 +329,27 @@
         </q-popup-edit>
       </div>
     </div>
+    <div class="flex justify-end q-gutter-sm q-mt-md">
+      <q-btn
+        v-if="shotCount"
+        outline
+        color="primary"
+        icon="show_chart"
+        :label="t('practice.showSpeedChart')"
+        aria-haspopup="dialog"
+        :disable="disabled"
+        @click="emit('chart')"
+      />
+      <xero-import-button :disabled="disabled" @imported="emit('import', $event)" />
+    </div>
   </div>
 </template>
 <script setup lang="ts">
 import { DateFormatter, dateTimeLocal } from '@/utils/formatter.utils.ts'
 import { useI18n } from 'vue-i18n'
 import { getWindDirectionOptions } from '@/services/shootingPractice.service.ts'
+import XeroImportButton from '@/components/userSetup/XeroImportButton.vue'
+import type { XeroSession } from '@/utils/xeroCsv.utils.ts'
 const { t } = useI18n()
 export interface ShootingPracticeExpandProps {
   pressure: number
@@ -324,9 +366,12 @@ export interface ShootingPracticeExpandProps {
   spread: number
   minAmmoSpeed: number
   maxAmmoSpeed: number
+  averageSpeed: number
 }
 export type EditablePracticeField = Exclude<keyof ShootingPracticeExpandProps, 'zeroingDistance'>
-const props = defineProps<ShootingPracticeExpandProps & { disabled?: boolean }>()
+const props = defineProps<
+  ShootingPracticeExpandProps & { disabled?: boolean; shotCount?: number }
+>()
 const openKeyboardEditor = (event: KeyboardEvent) => {
   const target = event.target as HTMLElement
   if (
@@ -340,6 +385,8 @@ const openKeyboardEditor = (event: KeyboardEvent) => {
 }
 const emit = defineEmits<{
   save: [field: EditablePracticeField, value: string | number]
+  import: [session: XeroSession]
+  chart: []
 }>()
 const windDirectionOptions: string[] = getWindDirectionOptions()
 </script>

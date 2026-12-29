@@ -1,9 +1,33 @@
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { type Ref } from 'vue'
 import {
   createNewTraining,
   deleteShootingPractice,
+  fetchShootingShots,
+  importShootingShots,
   updateShootingPractice,
 } from '@/services/shootingPractice.service.ts'
+
+export function useShootingShotsQuery(id: Ref<number>) {
+  return useQuery({
+    queryKey: ['shootingShots', id],
+    queryFn: () => fetchShootingShots(id.value),
+  })
+}
+
+export function useImportShootingShotsMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: importShootingShots,
+    onSuccess: (_data, variables) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['shootingShots', variables.id] }),
+        queryClient.invalidateQueries({ queryKey: ['setup'] }),
+        queryClient.invalidateQueries({ queryKey: ['userSetups'] }),
+      ]),
+  })
+}
 
 export function useCreateShootingPracticeMutation() {
   const queryClient = useQueryClient()

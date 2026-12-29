@@ -27,6 +27,7 @@ const practice = {
   spread: 5,
   minAmmoSpeed: 500,
   maxAmmoSpeed: 600,
+  averageSpeed: 555,
 }
 
 function render() {
@@ -42,6 +43,17 @@ afterEach(() => {
 })
 
 describe('shooting practice detail editors', () => {
+  it('only offers the chart when recorded shots exist', async () => {
+    const wrapper = render()
+    expect(wrapper.find('[aria-haspopup="dialog"]').exists()).toBe(false)
+    await wrapper.setProps({ shotCount: 2 })
+    const button = wrapper.find('[aria-haspopup="dialog"]')
+    expect(button.exists()).toBe(true)
+    await button.trigger('click')
+    expect(wrapper.emitted('chart')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
   it('shows the saved distance without an editor', () => {
     const wrapper = render()
     const distance = wrapper.findAll('.col').find((field) => field.text().includes('50 m'))!
@@ -63,6 +75,7 @@ describe('shooting practice detail editors', () => {
       'standardDeviation',
       'minAmmoSpeed',
       'maxAmmoSpeed',
+      'averageSpeed',
       'elevationCorrection',
       'driftCorrection',
       'notes',

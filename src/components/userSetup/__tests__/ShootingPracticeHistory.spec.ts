@@ -5,14 +5,21 @@ import { ref } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ShootingPracticeHistory from '../ShootingPraticeHisotryTableComponent.vue'
 
-const mocks = vi.hoisted(() => ({ mutate: vi.fn(), update: vi.fn(), notify: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+  mutate: vi.fn(),
+  update: vi.fn(),
+  notify: vi.fn(),
+  importShots: vi.fn(),
+  dialog: vi.fn(() => ({ onOk: vi.fn() })),
+}))
 vi.mock('@/composables/useShootingPractice.ts', () => ({
   useDeleteShootingPracticeMutation: () => ({ mutate: mocks.mutate, isPending: ref(false) }),
   useUpdateShootingPracticeMutation: () => ({ mutateAsync: mocks.update }),
+  useImportShootingShotsMutation: () => ({ mutateAsync: mocks.importShots }),
 }))
 vi.mock('quasar', async (importOriginal) => ({
   ...(await importOriginal<typeof import('quasar')>()),
-  useQuasar: () => ({ notify: mocks.notify }),
+  useQuasar: () => ({ notify: mocks.notify, dialog: mocks.dialog }),
 }))
 
 const i18n = createI18n({
@@ -321,6 +328,29 @@ describe('shooting practice deletion', () => {
       message: 'Erreur suppression',
     })
     expect(button('Supprimer')).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('asks before replacing recorded values with an imported file', async () => {
+    let confirm!: () => Promise<void>
+    mocks.dialog.mockReturnValueOnce({ onOk: vi.fn((callback) => (confirm = callback)) })
+    mocks.importShots.mockResolvedValue({})
+    const wrapper = render()
+    await wrapper.find('button[aria-expanded]').trigger('click')
+    const data = {
+      averageSpeed: 330.5,
+      standardDeviation: 3.4,
+      spread: 17.5,
+      minAmmoSpeed: 323.5,
+      maxAmmoSpeed: 341,
+      shots: [],
+    }
+    wrapper
+      .findComponent({ name: 'ShootinPracticeExpandComposant' })
+      .vm.$emit('import', { ...data, shootingAt: '2026-12-19T15:39' })
+    expect(mocks.importShots).not.toHaveBeenCalled()
+    await confirm()
+    expect(mocks.importShots).toHaveBeenCalledWith({ ...data, id: 1, version: undefined })
     wrapper.unmount()
   })
 

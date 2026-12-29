@@ -112,8 +112,11 @@
                   <shootin-practice-expand-composant
                     v-if="getExpandProps(props.row.id)"
                     v-bind="getExpandProps(props.row.id)!"
+                    :shot-count="props.row.shotCount"
                     :disabled="updatingIds.has(props.row.id)"
                     @save="(field, value) => onSave(props.row.id, field, value)"
+                    @import="(session) => onImport(props.row.id, session)"
+                    @chart="chartPracticeId = props.row.id"
                   />
                 </div>
               </q-slide-transition>
@@ -148,16 +151,45 @@
       @on-confirm="() => onConfirmRemove()"
     />
   </q-dialog>
+  <q-dialog
+    :model-value="chartPracticeId !== null"
+    position="bottom"
+    full-width
+    :aria-label="t('practice.speedChart')"
+    @update:model-value="
+      (open) => {
+        if (!open) chartPracticeId = null
+      }
+    "
+  >
+    <q-card class="speed-chart-dialog">
+      <q-card-section class="row items-center">
+        <h2 class="text-h6 q-my-none">{{ t('practice.speedChart') }}</h2>
+        <q-space />
+        <q-btn flat round dense icon="close" :aria-label="t('close')" v-close-popup />
+      </q-card-section>
+      <q-card-section v-if="chartPractice" class="q-pt-none">
+        <shot-speed-chart
+          :key="chartPractice.id"
+          :practice-id="chartPractice.id"
+          :average-speed="chartPractice.averageSpeed"
+          :standard-deviation="chartPractice.standardDeviation"
+        />
+      </q-card-section>
+    </q-card>
+  </q-dialog>
 </template>
 <script setup lang="ts">
 import type { ShootingPracticeTableDto } from '@/api/Api.ts'
 import { useQuasar, type QTableColumn } from 'quasar'
 import { useI18n } from 'vue-i18n'
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import {
   useDeleteShootingPracticeMutation,
+  useImportShootingShotsMutation,
   useUpdateShootingPracticeMutation,
 } from '@/composables/useShootingPractice.ts'
+import type { XeroSession } from '@/utils/xeroCsv.utils.ts'
 import { dateTimeLocal } from '@/utils/formatter.utils.ts'
 import RemoveConfirmDialog from '@/components/dialog/RemoveConfirmDialog.vue'
 import ShootinPracticeExpandComposant, {
@@ -172,6 +204,11 @@ const props = defineProps<{
   isLoading: boolean
 }>()
 const emit = defineEmits<{ add: [event: Event] }>()
+const ShotSpeedChart = defineAsyncComponent(() => import('./ShotSpeedChart.vue'))
+const chartPracticeId = ref<number | null>(null)
+const chartPractice = computed(() =>
+  props.shootingPractices?.find((practice) => practice.id === chartPracticeId.value),
+)
 
 const expandPropsById = computed<Record<number, ShootingPracticeExpandProps>>(() => {
   const result: Record<number, ShootingPracticeExpandProps> = {}
@@ -192,6 +229,7 @@ const expandPropsById = computed<Record<number, ShootingPracticeExpandProps>>(()
       minAmmoSpeed: practice.minAmmoSpeed,
       spread: practice.spread,
       standardDeviation: practice.standardDeviation,
+      averageSpeed: practice.averageSpeed,
     }
   }
 
@@ -214,15 +252,67 @@ const isUpdatingSelection = computed(() =>
 )
 const { mutate: deletePractice, isPending: isDeleting } = useDeleteShootingPracticeMutation()
 const { mutateAsync: updatePractice } = useUpdateShootingPracticeMutation()
+const { mutateAsync: importShots } = useImportShootingShotsMutation()
 
-const decimalFields = new Set<EditablePracticeField>(['temperature', 'pressure', 'windSpeed'])
-const nonNegativeFields = new Set<EditablePracticeField>([
-  'windSpeed',
+const speedFields: EditablePracticeField[] = [
   'spread',
   'standardDeviation',
   'minAmmoSpeed',
   'maxAmmoSpeed',
+  'averageSpeed',
+]
+const decimalFields = new Set<EditablePracticeField>([
+  'temperature',
+  'pressure',
+  'windSpeed',
+  ...speedFields,
 ])
+const nonNegativeFields = new Set<EditablePracticeField>(['windSpeed', ...speedFields])
+
+function onImport(id: number, session: XeroSession) {
+  const practice = props.shootingPractices?.find((row) => row.id === id)
+  if (!practice || updatingIds.value.has(id) || isDeleting.value) return
+
+  const { shootingAt, ...data } = session
+  const warnings: string[] = []
+  if (data.shots.length !== practice.numberOfShots)
+    warnings.push(
+      t('practice.importCountMismatch', {
+        file: data.shots.length,
+        session: practice.numberOfShots,
+      }),
+    )
+  if (shootingAt && shootingAt.slice(0, 10) !== dateTimeLocal(practice.shootingAt).slice(0, 10))
+    warnings.push(t('practice.importDateMismatch'))
+  // les tirs ne sont importés qu'avec leurs vitesses : des vitesses à zéro signifient rien à écraser
+  if (speedFields.some((field) => Number(practice[field as keyof typeof practice])))
+    warnings.push(t('practice.importReplace'))
+
+  const save = async () => {
+    if (updatingIds.value.has(id)) return
+    updatingIds.value.add(id)
+    try {
+      await importShots({ ...data, id, version: practice.version })
+      $q.notify({
+        type: 'positive',
+        message: t('practice.importedShots', { count: data.shots.length }),
+      })
+    } catch {
+      $q.notify({ type: 'negative', message: t('practice.importError') })
+    } finally {
+      updatingIds.value.delete(id)
+    }
+  }
+
+  if (!warnings.length) return save()
+  $q.dialog({
+    title: t('practice.importCsv'),
+    message: warnings.join(' '),
+    cancel: { flat: true, label: t('cancel') },
+    ok: { color: 'primary', label: t('validate') },
+    persistent: true,
+  }).onOk(save)
+}
 async function onSave(id: number, field: EditablePracticeField, input: string | number) {
   const practice = props.shootingPractices?.find((row) => row.id === id)
   if (!practice || updatingIds.value.has(id) || isDeleting.value) return
@@ -331,4 +421,10 @@ const columns: QTableColumn[] = [
 ]
 </script>
 
-<style scoped></style>
+<style scoped>
+.speed-chart-dialog {
+  width: 100%;
+  max-width: 100%;
+  max-height: 90vh;
+}
+</style>

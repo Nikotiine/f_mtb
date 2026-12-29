@@ -171,6 +171,8 @@ export interface OpticDto {
 export interface ShootingPracticeTableDto {
   range: string;
   numberOfShots: number;
+  /** Nombre de tirs chronographies */
+  shotCount?: number;
   distance: number;
   /** Distance de zerotage en metres */
   zeroingDistance: number;
@@ -192,6 +194,7 @@ export interface ShootingPracticeTableDto {
   spread: number;
   minAmmoSpeed: number;
   maxAmmoSpeed: number;
+  averageSpeed: number;
 }
 
 export interface UserSetupDto {
@@ -378,6 +381,23 @@ export interface UpdateOpticDto {
   factory?: OpticReferenceDto;
 }
 
+export interface ShootingShotDto {
+  /** Numero du tir */
+  number: number;
+  /** Vitesse en m/s */
+  speed: number;
+  /** Ecart a la vitesse moyenne en m/s */
+  deviation: number;
+  /** Heure du tir */
+  time: string;
+  /** Ame nettoyee */
+  cleanBore: string;
+  /** Ame froide */
+  coldBore: string;
+  /** Notes de tir */
+  note: string;
+}
+
 export interface ShootingPracticeCreateDto {
   /** @format date-time */
   shootingAt: string;
@@ -410,6 +430,10 @@ export interface ShootingPracticeCreateDto {
   spread: number;
   minAmmoSpeed: number;
   maxAmmoSpeed: number;
+  /** Vitesse moyenne en m/s */
+  averageSpeed?: number;
+  /** Tirs importes du chronographe */
+  shots?: ShootingShotDto[];
 }
 
 export interface UserSetupLightDto {
@@ -451,8 +475,27 @@ export interface ShootingPracticeDto {
   spread: number;
   minAmmoSpeed: number;
   maxAmmoSpeed: number;
+  /** Vitesse moyenne en m/s */
+  averageSpeed?: number;
+  /** Tirs importes du chronographe */
+  shots?: ShootingShotDto[];
   id: number;
   setup: UserSetupLightDto;
+}
+
+export interface ShootingShotsImportDto {
+  /** Version de la seance */
+  version: number;
+  /** Vitesse moyenne en m/s */
+  averageSpeed: number;
+  /** Ecart type */
+  standardDeviation: number;
+  spread: number;
+  /** Vitesse mini */
+  minAmmoSpeed: number;
+  /** Vitesse maxi */
+  maxAmmoSpeed: number;
+  shots: ShootingShotDto[];
 }
 
 /**
@@ -668,7 +711,7 @@ export class HttpClient<SecurityDataType = unknown> {
 
 /**
  * @title Ma table ballistique
- * @version 0.2.0
+ * @version 0.3.0
  * @contact
  *
  * Ma table ballistique API
@@ -1257,6 +1300,47 @@ export class ApiService<
         path: `/api/shooting-practice/${id}`,
         method: "DELETE",
         query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags shooting-practice
+     * @name ShootingPracticeControllerFindShots
+     * @summary Liste les tirs chronographies de la seance
+     * @request GET:/api/shooting-practice/{id}/shots
+     */
+    shootingPracticeControllerFindShots: (
+      id: number,
+      params: RequestParams = {},
+    ) =>
+      this.request<ShootingShotDto[], any>({
+        path: `/api/shooting-practice/${id}/shots`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Remplace les tirs chronographies d une seance
+     *
+     * @tags shooting-practice
+     * @name ShootingPracticeControllerReplaceShots
+     * @summary Edition
+     * @request PUT:/api/shooting-practice/{id}/shots
+     */
+    shootingPracticeControllerReplaceShots: (
+      id: number,
+      data: ShootingShotsImportDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<ShootingPracticeTableDto, any>({
+        path: `/api/shooting-practice/${id}/shots`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),

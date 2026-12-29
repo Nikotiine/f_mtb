@@ -22,6 +22,13 @@
         @submit.prevent="onSubmit"
         @reset="onReset"
       >
+        <div class="row items-center q-gutter-sm">
+          <xero-import-button :disabled="isBusy" @imported="onImport" />
+          <span v-if="importedShots.length" aria-live="polite">
+            {{ t('practice.importedShots', { count: importedShots.length }) }}
+          </span>
+        </div>
+
         <fieldset class="practice-fields">
           <legend>{{ t('practice.ammunitionSection') }}</legend>
           <div class="row q-col-gutter-md">
@@ -252,44 +259,54 @@
         <fieldset class="practice-fields">
           <legend>{{ t('practice.resultsSection') }}</legend>
           <div class="row q-col-gutter-md">
-            <div class="col-12 col-md-3">
+            <div class="col-12 col-md-4">
               <q-input
                 v-model.number="form.spread"
                 type="number"
-                step="1"
+                step="0.01"
                 :label="t('practice.spread')"
                 outlined
-                :rules="[positiveNumberRule]"
+                :rules="[positiveNumberRule, decimalRule]"
               />
             </div>
-            <div class="col-12 col-md-3">
+            <div class="col-12 col-md-4">
               <q-input
                 v-model.number="form.standardDeviation"
                 type="number"
-                step="1"
+                step="0.01"
                 :label="t('practice.standardDeviation')"
                 outlined
-                :rules="[positiveNumberRule]"
+                :rules="[positiveNumberRule, decimalRule]"
               />
             </div>
-            <div class="col-12 col-md-3">
+            <div class="col-12 col-md-4">
               <q-input
                 v-model.number="form.minAmmoSpeed"
                 type="number"
-                step="1"
+                step="0.01"
                 :label="t('practice.minAmmoSpeed')"
                 outlined
-                :rules="[positiveNumberRule]"
+                :rules="[positiveNumberRule, decimalRule]"
               />
             </div>
-            <div class="col-12 col-md-3">
+            <div class="col-12 col-md-4">
               <q-input
                 v-model.number="form.maxAmmoSpeed"
                 type="number"
-                step="1"
+                step="0.01"
                 :label="t('practice.maxAmmoSpeed')"
                 outlined
-                :rules="[positiveNumberRule]"
+                :rules="[positiveNumberRule, decimalRule]"
+              />
+            </div>
+            <div class="col-12 col-md-4">
+              <q-input
+                v-model.number="form.averageSpeed"
+                type="number"
+                step="0.01"
+                :label="t('practice.averageSpeed')"
+                outlined
+                :rules="[positiveNumberRule, decimalRule]"
               />
             </div>
           </div>
@@ -327,7 +344,14 @@
   </q-dialog>
 </template>
 <script setup lang="ts">
-import type { AmmunitionDto, AmmunitionFilter, ShootingPracticeCreateDto } from '@/api/Api.ts'
+import type {
+  AmmunitionDto,
+  AmmunitionFilter,
+  ShootingPracticeCreateDto,
+  ShootingShotDto,
+} from '@/api/Api.ts'
+import XeroImportButton from '@/components/userSetup/XeroImportButton.vue'
+import type { XeroSession } from '@/utils/xeroCsv.utils.ts'
 import { useQuasar, type QForm } from 'quasar'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useAmmunitionsQuery } from '@/composables/useAmmunition.ts'
@@ -414,6 +438,7 @@ interface ShootingPracticeFormState {
   spread: number | null
   minAmmoSpeed: number | null
   maxAmmoSpeed: number | null
+  averageSpeed: number | null
 }
 
 const form = reactive<ShootingPracticeFormState>({
@@ -435,10 +460,20 @@ const form = reactive<ShootingPracticeFormState>({
   spread: 0,
   minAmmoSpeed: 0,
   maxAmmoSpeed: 0,
+  averageSpeed: 0,
 })
+const importedShots = ref<ShootingShotDto[]>([])
+function onImport({ shots, shootingAt, ...speeds }: XeroSession) {
+  Object.assign(form, speeds, { numberOfShots: shots.length })
+  if (shootingAt) form.shootingAt = shootingAt
+  importedShots.value = shots
+  const note = t('practice.importNote')
+  if (!form.notes.includes(note)) form.notes = form.notes ? `${note}\n${form.notes}` : note
+}
 const snapshot = () =>
   JSON.stringify({
     form,
+    importedShots: importedShots.value,
     onlyInStock: onlyInStock.value,
     stockBoxes: stockBoxes.value,
     stockLoose: stockLoose.value,
@@ -580,7 +615,9 @@ const onSubmit = async () => {
       spread: Number(form.spread ?? 0),
       minAmmoSpeed: Number(form.minAmmoSpeed ?? 0),
       maxAmmoSpeed: Number(form.maxAmmoSpeed ?? 0),
+      averageSpeed: Number(form.averageSpeed ?? 0),
     }
+    if (importedShots.value.length) payload.shots = importedShots.value
 
     if (onlyInStock.value) {
       if (!selectedStock.value || !stockForecast.value) {
@@ -627,6 +664,12 @@ const onReset = () => {
   form.numberOfShots = null
   form.ammunition = null
   form.notes = ''
+  form.standardDeviation = 0
+  form.spread = 0
+  form.minAmmoSpeed = 0
+  form.maxAmmoSpeed = 0
+  form.averageSpeed = 0
+  importedShots.value = []
   stockBoxes.value = 0
   stockLoose.value = 0
 }

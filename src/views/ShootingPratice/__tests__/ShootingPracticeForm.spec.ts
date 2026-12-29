@@ -26,6 +26,8 @@ vi.mock('@/composables/useAmmunition.ts', () => ({
 }))
 vi.mock('@/composables/useShootingPractice.ts', () => ({
   useCreateShootingPracticeMutation: () => ({ mutate: vi.fn(), isPending: ref(false) }),
+  useImportShootingShotsMutation: () => ({ mutateAsync: vi.fn() }),
+  useDeleteShootingPracticeMutation: () => ({ mutate: vi.fn(), isPending: ref(false) }),
 }))
 vi.mock('@/composables/useStock.ts', () => ({
   useStocks: () => ({ data: ref([]), isLoading: ref(false), isError: ref(false) }),
@@ -91,10 +93,45 @@ describe('shooting practice creation precision', () => {
       locale.practice.standardDeviation,
       locale.practice.minAmmoSpeed,
       locale.practice.maxAmmoSpeed,
+      locale.practice.averageSpeed,
     ])
     expect(fields(6)).toEqual([locale.practice.notes])
     wrapper.unmount()
     i18n.global.locale.value = 'fr'
+  })
+
+  it('prefills the session from an imported file and clears it on reset', async () => {
+    const wrapper = mount(ShootingPracticeForm, {
+      props: { caliberId: 1, userSetupId: 1, weaponId: 1, userSubId: 'owner' },
+      global: { plugins: [Quasar, i18n] },
+    })
+    const value = (label: string) =>
+      wrapper
+        .findAllComponents(QInput)
+        .find((field) => field.props('label') === label)!
+        .props('modelValue')
+    const shot = { number: 1, speed: 341, deviation: 0, time: '', cleanBore: '' }
+    wrapper.findComponent({ name: 'XeroImportButton' }).vm.$emit('imported', {
+      shootingAt: '2026-12-19T15:39',
+      averageSpeed: 330.5,
+      standardDeviation: 3.4,
+      spread: 17.5,
+      minAmmoSpeed: 323.5,
+      maxAmmoSpeed: 341,
+      shots: [{ ...shot, coldBore: '', note: '' }],
+    })
+    await flushPromises()
+    expect(value(fr.practice.averageSpeed)).toBe(330.5)
+    expect(value(fr.practice.formLabels.numberOfShots)).toBe(1)
+    expect(value(fr.practice.formLabels.shootingAt)).toBe('2026-12-19T15:39')
+    expect(wrapper.text()).toContain('1 tirs importés')
+    expect(value(fr.practice.notes)).toBe(fr.practice.importNote)
+
+    await wrapper.find('form').trigger('reset')
+    await flushPromises()
+    expect(value(fr.practice.averageSpeed)).toBe(0)
+    expect(wrapper.text()).not.toContain('tirs importés')
+    wrapper.unmount()
   })
 
   it('updates input labels and stock toggle when the language changes', async () => {
