@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { QSelect, Quasar } from 'quasar'
+import { QInput, QSelect, Quasar } from 'quasar'
 import { createI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
@@ -7,6 +7,7 @@ import fr from '@/i18n/locale/fr.json'
 import en from '@/i18n/locale/en.json'
 import UserSetupFormView from '../UserSetupFormView.vue'
 
+const mocks = vi.hoisted(() => ({ mutate: vi.fn() }))
 vi.mock('@/composables/useWeapons.ts', () => ({
   useWeaponsQuery: () => ({
     data: ref(
@@ -27,10 +28,51 @@ vi.mock('@/composables/useOptics.ts', () => ({
   useOpticsQuery: () => ({ data: ref([]), isLoading: ref(false), isError: ref(false) }),
 }))
 vi.mock('@/composables/useUserSetup.ts', () => ({
-  useUserSetupMutation: () => ({ mutate: vi.fn() }),
+  useUserSetupMutation: () => ({ mutate: mocks.mutate }),
 }))
 
 describe('setup weapon selection', () => {
+  it('sends the entered distance when creating a setup', async () => {
+    mocks.mutate.mockReset()
+    const i18n = createI18n({ legacy: false, locale: 'fr', messages: { fr } })
+    const wrapper = mount(UserSetupFormView, {
+      global: { plugins: [Quasar, i18n] },
+    })
+    const selects = wrapper.findAllComponents(QSelect)
+    selects[0]!.vm.$emit('update:modelValue', {
+      id: 20,
+      name: 'Model',
+      barrelLength: 20,
+      factory: { name: 'Factory' },
+      caliber: { name: 'Caliber' },
+    })
+    selects[1]!.vm.$emit('update:modelValue', { id: 1, name: 'Optic' })
+    await wrapper.getComponent(QInput).find('input').setValue('100')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(mocks.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ zeroingDistance: 100 }),
+      expect.any(Object),
+    )
+    wrapper.unmount()
+  })
+
+  it('defaults the distance to 50, validates it and resets it', async () => {
+    const i18n = createI18n({ legacy: false, locale: 'fr', messages: { fr } })
+    const wrapper = mount(UserSetupFormView, {
+      global: { plugins: [Quasar, i18n] },
+    })
+    const input = wrapper.getComponent(QInput)
+    expect(input.props('modelValue')).toBe(50)
+    await input.find('input').setValue('0')
+    expect(await input.vm.validate()).toBe(false)
+    await input.find('input').setValue('100')
+    expect(await input.vm.validate()).toBe(true)
+    await wrapper.get('form').trigger('reset')
+    expect(input.props('modelValue')).toBe(50)
+    wrapper.unmount()
+  })
+
   it.each([
     ['fr', fr],
     ['en', en],

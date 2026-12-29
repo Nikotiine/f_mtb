@@ -42,6 +42,32 @@
               <br />
               <span class="text-primary">{{ t('setup.detailLabels.model') }} :</span>
               {{ data?.optic?.name }}
+              <br />
+              <span class="text-primary">{{ t('setup.zeroingDistance') }} :</span>
+              <q-btn
+                flat
+                no-caps
+                :label="`${data?.zeroingDistance} m`"
+                :disable="isUpdatingZeroingDistance"
+                :aria-label="t('setup.updateZeroingDistance')"
+              >
+                <q-popup-edit
+                  :model-value="data?.zeroingDistance"
+                  buttons
+                  :label-cancel="t('cancel')"
+                  :label-set="t('validate')"
+                  @save="saveZeroingDistance"
+                  v-slot="scope"
+                >
+                  <q-input
+                    v-model.number="scope.value"
+                    type="number"
+                    min="1"
+                    step="1"
+                    :aria-label="t('setup.zeroingDistance')"
+                  />
+                </q-popup-edit>
+              </q-btn>
             </div>
             <div class="col">
               <h2 class="text-primary text-h6">{{ t('setup.detailLabels.characteristics') }}</h2>
@@ -75,6 +101,7 @@
           :user-setup-id="numericId"
           :weapon-id="data.weapon.id"
           :user-sub-id="data.userSubId"
+          :zeroing-distance="data.zeroingDistance"
           @on-submit-success="closeDrawer"
           @close="closeDrawer"
         />
@@ -83,9 +110,13 @@
   </form-drawer-layout>
 </template>
 <script setup lang="ts">
-import { useUserSetupQueryById } from '@/composables/useUserSetup.ts'
+import {
+  useUpdateSetupZeroingDistanceMutation,
+  useUserSetupQueryById,
+} from '@/composables/useUserSetup.ts'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useQuasar } from 'quasar'
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 import FormDrawerLayout from '@/components/layout/FormDrawerLayout.vue'
 import RouteBreadcrumbs from '@/components/navigation/RouteBreadcrumbs.vue'
@@ -93,6 +124,7 @@ import ShootingPraticeHisotryTableComponent from '@/components/userSetup/Shootin
 import ShootingPracticeForm from '@/views/ShootingPratice/ShootingPracticeForm.vue'
 
 const { t } = useI18n()
+const $q = useQuasar()
 const { id } = defineProps<{
   id: string
 }>()
@@ -101,10 +133,25 @@ const numericId = computed<number>(() => {
   return Number.isNaN(parsed) ? 0 : parsed
 })
 const { data, isLoading, isSuccess } = useUserSetupQueryById(numericId)
+const { mutateAsync: updateZeroingDistance, isPending: isUpdatingZeroingDistance } =
+  useUpdateSetupZeroingDistanceMutation()
 const drawerOpen = ref(false)
 const practiceForm = ref<InstanceType<typeof ShootingPracticeForm> | null>(null)
 const drawerContent = ref<HTMLElement | null>(null)
 let opener: HTMLElement | null = null
+
+async function saveZeroingDistance(input: number | string) {
+  const zeroingDistance = Number(input)
+  if (!Number.isInteger(zeroingDistance) || zeroingDistance < 1 || zeroingDistance > 2147483647) {
+    $q.notify({ type: 'negative', message: t('setup.zeroingDistanceInvalid') })
+    return
+  }
+  try {
+    await updateZeroingDistance({ id: numericId.value, zeroingDistance })
+  } catch {
+    $q.notify({ type: 'negative', message: t('setup.zeroingDistanceError') })
+  }
+}
 
 async function openDrawer(event: Event) {
   opener = event.currentTarget instanceof HTMLElement ? event.currentTarget : null

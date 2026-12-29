@@ -213,24 +213,37 @@
         <fieldset class="practice-fields">
           <legend>{{ t('practice.correctionsSection') }}</legend>
           <div class="row q-col-gutter-md">
-            <div class="col-12 col-md-6">
+            <div class="col-12 col-md-4">
               <q-input
                 v-model.number="form.elevationCorrection"
                 type="number"
                 step="1"
                 :label="t('practice.formLabels.elevationCorrection')"
                 outlined
-                :rules="[positiveNumberRule]"
+                :hint="t('practice.elevationCorrectionHint')"
+                :rules="[integerRule]"
               />
             </div>
-            <div class="col-12 col-md-6">
+            <div class="col-12 col-md-4">
               <q-input
                 v-model.number="form.driftCorrection"
                 type="number"
                 step="1"
                 :label="t('practice.formLabels.driftCorrection')"
                 outlined
-                :rules="[positiveNumberRule]"
+                :hint="t('practice.driftCorrectionHint')"
+                :rules="[integerRule]"
+              />
+            </div>
+            <div class="col-12 col-md-4">
+              <q-input
+                v-model.number="form.zeroingDistance"
+                type="number"
+                min="1"
+                step="1"
+                :label="t('setup.zeroingDistance')"
+                outlined
+                :rules="[zeroingDistanceRule]"
               />
             </div>
           </div>
@@ -282,17 +295,20 @@
           </div>
         </fieldset>
 
-        <div class="row q-col-gutter-md">
-          <div class="col-12 col-md-12">
-            <q-input
-              v-model="form.notes"
-              type="textarea"
-              :label="t('practice.notes')"
-              outlined
-              autogrow
-            />
+        <fieldset class="practice-fields">
+          <legend>{{ t('practice.notesSection') }}</legend>
+          <div class="row q-col-gutter-md">
+            <div class="col-12 col-md-12">
+              <q-input
+                v-model="form.notes"
+                type="textarea"
+                :label="t('practice.notes')"
+                outlined
+                autogrow
+              />
+            </div>
           </div>
-        </div>
+        </fieldset>
         <div class="row justify-end q-gutter-sm">
           <q-btn label="Réinitialiser" type="reset" flat color="grey-7" :disable="isBusy" />
           <q-btn label="Enregistrer" type="submit" color="primary" :disable="isBusy" />
@@ -322,12 +338,16 @@ import { ammunitionLabel } from '@/utils/ammunition.utils.ts'
 import { useStocks } from '@/composables/useStock.ts'
 const { t } = useI18n()
 const $q = useQuasar()
-const props = defineProps<{
-  weaponId: number
-  caliberId: number
-  userSetupId: number
-  userSubId: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    weaponId: number
+    caliberId: number
+    userSetupId: number
+    userSubId: string
+    zeroingDistance?: number
+  }>(),
+  { zeroingDistance: 50 },
+)
 const emit = defineEmits<{
   (e: 'onSubmitSuccess', val: boolean): boolean
   (e: 'close'): void
@@ -378,6 +398,7 @@ const stockTotal = computed(
 interface ShootingPracticeFormState {
   shootingAt: string
   distance: number | null
+  zeroingDistance: number | null
   range: string | null
   temperature: number | null
   humidity: number | null
@@ -398,6 +419,7 @@ interface ShootingPracticeFormState {
 const form = reactive<ShootingPracticeFormState>({
   shootingAt: getNowDateTimeLocal(),
   distance: 100,
+  zeroingDistance: props.zeroingDistance,
   range: 'STG Grenoble',
   temperature: 20,
   humidity: 60,
@@ -527,6 +549,10 @@ const shotsRule = (val: number | null) =>
   (val !== null && Number.isInteger(val) && val > 0 && val <= 2147483647) ||
   t('practice.shotsInvalid')
 
+const zeroingDistanceRule = (val: number | null) =>
+  (val !== null && Number.isInteger(val) && val > 0 && val <= 2147483647) ||
+  t('setup.zeroingDistanceInvalid')
+
 const onSubmit = async () => {
   if (isBusy.value) return
   validating.value = true
@@ -537,6 +563,7 @@ const onSubmit = async () => {
     const payload: ShootingPracticeCreateDto = {
       shootingAt: form.shootingAt,
       distance: Number(form.distance ?? 0),
+      zeroingDistance: Number(form.zeroingDistance),
       range: form.range,
       temperature: Number(form.temperature ?? 0),
       humidity: Number(form.humidity ?? 0),
@@ -590,6 +617,7 @@ function submit(payload: ShootingPracticeCreateDto) {
 const onReset = () => {
   form.shootingAt = getNowDateTimeLocal()
   form.distance = 100
+  form.zeroingDistance = props.zeroingDistance
   form.range = '100m'
   form.temperature = null
   form.humidity = null

@@ -172,6 +172,8 @@ export interface ShootingPracticeTableDto {
   range: string;
   numberOfShots: number;
   distance: number;
+  /** Distance de zerotage en metres */
+  zeroingDistance: number;
   ammunition: string;
   pressure: number;
   id: number;
@@ -195,6 +197,13 @@ export interface ShootingPracticeTableDto {
 export interface UserSetupDto {
   weapon: WeaponDto;
   optic?: OpticDto;
+  /**
+   * Distance de zerotage en metres
+   * @min 1
+   * @max 2147483647
+   * @default 50
+   */
+  zeroingDistance: number;
   id: number;
   userSubId: string;
   /** Nombre de coups des séances du setup */
@@ -207,6 +216,13 @@ export interface UserSetupDto {
 export interface UserSetupCreateDto {
   weapon: WeaponDto;
   optic?: OpticDto;
+  /**
+   * Distance de zerotage en metres
+   * @min 1
+   * @max 2147483647
+   * @default 50
+   */
+  zeroingDistance?: number;
 }
 
 export interface UpdateShotCountDto {
@@ -220,6 +236,15 @@ export interface UpdateShotCountDto {
 export interface ShotCountDto {
   recordedShots: number;
   totalShots: number;
+}
+
+export interface UpdateZeroingDistanceDto {
+  /**
+   * Distance de zerotage en metres
+   * @min 1
+   * @max 2147483647
+   */
+  zeroingDistance: number;
 }
 
 export interface WeaponReferenceDto {
@@ -248,6 +273,12 @@ export interface ShootingPracticeCreateDto {
   /** @format date-time */
   shootingAt: string;
   distance: number;
+  /**
+   * Distance de zerotage en metres
+   * @min 1
+   * @max 2147483647
+   */
+  zeroingDistance: number;
   range: string;
   temperature: number;
   humidity: number;
@@ -283,6 +314,12 @@ export interface ShootingPracticeDto {
   /** @format date-time */
   shootingAt: string;
   distance: number;
+  /**
+   * Distance de zerotage en metres
+   * @min 1
+   * @max 2147483647
+   */
+  zeroingDistance: number;
   range: string;
   temperature: number;
   humidity: number;
@@ -486,7 +523,7 @@ export class HttpClient<SecurityDataType = unknown> {
 
 /**
  * @title Ma table ballistique
- * @version 0.1.2
+ * @version 0.1.3
  * @contact
  *
  * Ma table ballistique API
@@ -790,6 +827,28 @@ export class ApiService<
     ) =>
       this.request<ShotCountDto, any>({
         path: `/api/user-setup/${id}/shot-count`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags user-setup
+     * @name UserSetupControllerUpdateZeroingDistance
+     * @summary Modifier la distance de zerotage du setup
+     * @request PATCH:/api/user-setup/{id}/zeroing-distance
+     */
+    userSetupControllerUpdateZeroingDistance: (
+      id: number,
+      data: UpdateZeroingDistanceDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<UpdateZeroingDistanceDto, any>({
+        path: `/api/user-setup/${id}/zeroing-distance`,
         method: "PATCH",
         body: data,
         type: ContentType.Json,

@@ -11,6 +11,7 @@ import UserSetupDetailView from '../UserSetupDetailView.vue'
 const mocks = vi.hoisted(() => ({ fetch: vi.fn() }))
 vi.mock('@/services/userSetup.service.ts', () => ({
   fetchUserSetupById: mocks.fetch,
+  updateSetupZeroingDistance: vi.fn(),
 }))
 
 function setup(name: string) {
@@ -18,6 +19,7 @@ function setup(name: string) {
     weapon: { name, factory: {}, caliber: { id: 1 } },
     optic: { factory: {} },
     shootingHPractice: [],
+    zeroingDistance: 50,
     userSubId: 'owner',
   }
 }

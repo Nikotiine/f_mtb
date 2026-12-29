@@ -64,6 +64,7 @@ describe('shooting practice creation precision', () => {
       locale.practice.windSection,
       locale.practice.correctionsSection,
       locale.practice.resultsSection,
+      locale.practice.notesSection,
     ])
     expect(fields(1)).toEqual(
       expect.arrayContaining([
@@ -83,6 +84,7 @@ describe('shooting practice creation precision', () => {
     expect(fields(4)).toEqual([
       locale.practice.formLabels.elevationCorrection,
       locale.practice.formLabels.driftCorrection,
+      locale.setup.zeroingDistance,
     ])
     expect(fields(5)).toEqual([
       locale.practice.spread,
@@ -90,6 +92,7 @@ describe('shooting practice creation precision', () => {
       locale.practice.minAmmoSpeed,
       locale.practice.maxAmmoSpeed,
     ])
+    expect(fields(6)).toEqual([locale.practice.notes])
     wrapper.unmount()
     i18n.global.locale.value = 'fr'
   })
@@ -115,6 +118,7 @@ describe('shooting practice creation precision', () => {
       locale.practice.formLabels.pressure,
       locale.practice.windDirection,
       locale.practice.windSpeed,
+      locale.setup.zeroingDistance,
       locale.practice.formLabels.elevationCorrection,
       locale.practice.formLabels.driftCorrection,
       locale.practice.spread,
@@ -159,6 +163,11 @@ describe('shooting practice creation precision', () => {
     ['Pression (hPa)', '1013.25', true],
     ['Vitesse du vent', '2.75', true],
     ['Vitesse du vent', '-2', false],
+    ['Distance de zérotage (m)', '0', false],
+    ['Distance de zérotage (m)', '50', true],
+    ['Correction élévation en clics', '-3', true],
+    ['Correction dérive en clics', '-2', true],
+    ['Correction dérive en clics', '1.5', false],
   ])('validates %s value %s', async (label, value, valid) => {
     const wrapper = mount(ShootingPracticeForm, {
       props: { caliberId: 1, userSetupId: 1, weaponId: 1, userSubId: 'owner' },
@@ -172,6 +181,27 @@ describe('shooting practice creation precision', () => {
       input.vm as unknown as { validate: () => boolean | Promise<boolean> }
     ).validate()
     expect(result).toBe(valid)
+    wrapper.unmount()
+  })
+
+  it('prefills the setup distance and preserves edits when the setup refreshes', async () => {
+    const wrapper = mount(ShootingPracticeForm, {
+      props: {
+        caliberId: 1,
+        userSetupId: 1,
+        weaponId: 1,
+        userSubId: 'owner',
+        zeroingDistance: 100,
+      },
+      global: { plugins: [Quasar, i18n] },
+    })
+    const input = wrapper
+      .findAllComponents(QInput)
+      .find((field) => field.props('label') === fr.setup.zeroingDistance)!
+    expect(input.props('modelValue')).toBe(100)
+    await input.find('input').setValue('50')
+    await wrapper.setProps({ zeroingDistance: 200 })
+    expect(input.props('modelValue')).toBe(50)
     wrapper.unmount()
   })
 })

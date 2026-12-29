@@ -185,6 +185,7 @@ const expandPropsById = computed<Record<number, ShootingPracticeExpandProps>>(()
       windDirection: practice.windDirection,
       notes: practice.notes,
       shootingAt: practice.shootingAt,
+      zeroingDistance: practice.zeroingDistance,
       driftCorrection: practice.driftCorrection,
       elevationCorrection: practice.elevationCorrection,
       maxAmmoSpeed: practice.maxAmmoSpeed,
@@ -221,8 +222,6 @@ const nonNegativeFields = new Set<EditablePracticeField>([
   'standardDeviation',
   'minAmmoSpeed',
   'maxAmmoSpeed',
-  'elevationCorrection',
-  'driftCorrection',
 ])
 async function onSave(id: number, field: EditablePracticeField, input: string | number) {
   const practice = props.shootingPractices?.find((row) => row.id === id)
