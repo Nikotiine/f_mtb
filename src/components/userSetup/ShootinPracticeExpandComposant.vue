@@ -274,6 +274,10 @@
           />
         </q-popup-edit>
       </div>
+      <div class="col">
+        <span class="text-primary">{{ t('setup.zeroingDistance') }}:</span>
+        {{ props.zeroingDistance }} m
+      </div>
     </div>
     <div class="row">
       <div class="col" role="button" :tabindex="disabled ? -1 : 0" :aria-disabled="disabled">
@@ -313,6 +317,7 @@ export interface ShootingPracticeExpandProps {
   windDirection: string
   notes: string
   shootingAt: string
+  zeroingDistance: number
   elevationCorrection: number
   driftCorrection: number
   standardDeviation: number
@@ -320,7 +325,7 @@ export interface ShootingPracticeExpandProps {
   minAmmoSpeed: number
   maxAmmoSpeed: number
 }
-export type EditablePracticeField = keyof ShootingPracticeExpandProps
+export type EditablePracticeField = Exclude<keyof ShootingPracticeExpandProps, 'zeroingDistance'>
 const props = defineProps<ShootingPracticeExpandProps & { disabled?: boolean }>()
 const openKeyboardEditor = (event: KeyboardEvent) => {
   const target = event.target as HTMLElement

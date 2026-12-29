@@ -4,6 +4,7 @@ import {
   fetchUserSetupById,
   registerUserSetup,
   updateSetupShotCount,
+  updateSetupZeroingDistance,
 } from '@/services/userSetup.service.ts'
 import { computed, type Ref } from 'vue'
 
@@ -34,6 +35,18 @@ export function useUpdateSetupShotCountMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: updateSetupShotCount,
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['userSetups'] }),
+        queryClient.invalidateQueries({ queryKey: ['setup'] }),
+      ]),
+  })
+}
+
+export function useUpdateSetupZeroingDistanceMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: updateSetupZeroingDistance,
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ['userSetups'] }),

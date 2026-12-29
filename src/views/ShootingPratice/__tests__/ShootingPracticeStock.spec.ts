@@ -36,11 +36,13 @@ vi.mock('@/composables/useStock.ts', () => ({
   useStocks: () => ({ data: stocks, isLoading: stockLoading, isError: stockError }),
 }))
 vi.mock('@/composables/useUserSetup.ts', () => ({
+  useUpdateSetupZeroingDistanceMutation: () => ({ mutateAsync: vi.fn(), isPending: ref(false) }),
   useUserSetupQueryById: () => ({
     data: ref({
       weapon: { id: 1, factory: { name: 'Factory' }, caliber: { id: 1, name: 'C' } },
       optic: { factory: { name: 'Factory' } },
       shootingHPractice: [],
+      zeroingDistance: 100,
       userSubId: 'owner',
     }),
     isLoading: ref(false),
@@ -205,6 +207,25 @@ describe('practice stock selection', () => {
     wrapper.unmount()
   })
 
+  it('saves the session distance and signed corrections without changing the setup', async () => {
+    const wrapper = render()
+    await wrapper.find('.q-toggle').trigger('click')
+    await prepare(wrapper, 10)
+    await setField(wrapper, fr.setup.zeroingDistance, '50')
+    await setField(wrapper, fr.practice.formLabels.elevationCorrection, '-3')
+    await setField(wrapper, fr.practice.formLabels.driftCorrection, '-2')
+    await submit(wrapper)
+    expect(mocks.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        zeroingDistance: 50,
+        elevationCorrection: -3,
+        driftCorrection: -2,
+      }),
+      expect.any(Object),
+    )
+    wrapper.unmount()
+  })
+
   it('does not present stale stock as available while loading or on error', async () => {
     stockLoading.value = true
     const wrapper = render()
@@ -259,6 +280,17 @@ describe('practice drawer close', () => {
     button(fr.add).click()
     await flushPromises()
     const form = wrapper.getComponent(ShootingPracticeForm)
+    expect(
+      form
+        .findAllComponents(QInput)
+        .find((input) => input.props('label') === fr.setup.zeroingDistance)!
+        .props('modelValue'),
+    ).toBe(100)
+    await form
+      .findAllComponents(QInput)
+      .find((input) => input.props('label') === fr.setup.zeroingDistance)!
+      .find('input')
+      .setValue('50')
     form.getComponent(QSelect).vm.$emit('update:modelValue', ammo)
     await form
       .findAllComponents(QInput)
@@ -287,6 +319,7 @@ describe('practice drawer close', () => {
 
     await form.get('form').trigger('submit')
     await flushPromises()
+    expect(mocks.mutate.mock.calls[0]![0]).toEqual(expect.objectContaining({ zeroingDistance: 50 }))
     mocks.mutate.mock.calls[0]![1].onError()
     await flushPromises()
     expect(panel().props('modelValue')).toBe(true)
@@ -302,6 +335,12 @@ describe('practice drawer close', () => {
     button(fr.add).click()
     await flushPromises()
     const reopened = wrapper.getComponent(ShootingPracticeForm)
+    expect(
+      reopened
+        .findAllComponents(QInput)
+        .find((input) => input.props('label') === fr.setup.zeroingDistance)!
+        .props('modelValue'),
+    ).toBe(100)
     await reopened
       .findAllComponents(QInput)
       .find((input) => input.props('label') === fr.practice.formLabels.numberOfShots)!

@@ -15,6 +15,12 @@ export async function updateSetupShotCount(payload: { id: number; totalShots: nu
   })
   return data
 }
+export async function updateSetupZeroingDistance(payload: { id: number; zeroingDistance: number }) {
+  const { data } = await apiClient.api.userSetupControllerUpdateZeroingDistance(payload.id, {
+    zeroingDistance: payload.zeroingDistance,
+  })
+  return data
+}
 export async function fetchUserSetupById(id: number) {
   const { data } = await apiClient.api.userSetupControllerFindById(id)
   console.log(data)

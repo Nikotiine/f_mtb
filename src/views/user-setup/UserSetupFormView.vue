@@ -41,6 +41,16 @@
         </template>
       </q-select>
 
+      <q-input
+        v-model.number="zeroingDistance"
+        type="number"
+        min="1"
+        step="1"
+        :label="t('setup.zeroingDistance')"
+        :rules="[zeroingDistanceRule]"
+        outlined
+      />
+
       <div class="row q-gutter-md justify-end mb-2r">
         <q-btn :label="t('reset')" type="reset" color="grey-7" flat />
         <q-btn :label="t('confirm')" type="submit" color="primary" unelevated />
@@ -65,6 +75,10 @@ const weaponLabel = (weapon: WeaponDto | null) =>
 const formRef = ref<QForm | null>(null)
 const selectedWeapon = ref<WeaponDto | null>(null)
 const selectedOptic = ref<OpticDto | null>(null)
+const zeroingDistance = ref<number | null>(50)
+const zeroingDistanceRule = (value: number | null) =>
+  (value !== null && Number.isInteger(value) && value > 0 && value <= 2147483647) ||
+  t('setup.zeroingDistanceInvalid')
 const { data: weapons, isLoading: isLoadingWeapons, isError: isErrorWeapons } = useWeaponsQuery()
 const { data: optics, isLoading: isLoadingOptics, isError: isErrorOptics } = useOpticsQuery()
 const { mutate } = useUserSetupMutation()
@@ -79,10 +93,11 @@ async function onSubmit() {
   const payload: UserSetupCreateDto = {
     weapon: selectedWeapon.value,
     optic: selectedOptic.value ?? undefined,
+    zeroingDistance: zeroingDistance.value ?? undefined,
   }
 
   mutate(payload, {
-    onSuccess: (data) => {
+    onSuccess: () => {
       emit('onSubmitSuccess', true)
       onReset()
     },
@@ -96,6 +111,7 @@ async function onSubmit() {
 function onReset() {
   selectedWeapon.value = null
   selectedOptic.value = null
+  zeroingDistance.value = 50
   formRef.value?.resetValidation()
 }
 </script>

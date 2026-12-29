@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { Quasar } from 'quasar'
 import { ref } from 'vue'
 import { createI18n } from 'vue-i18n'
@@ -8,7 +8,12 @@ import fr from '@/i18n/locale/fr.json'
 import RouteBreadcrumbs from '@/components/navigation/RouteBreadcrumbs.vue'
 import UserSetupDetailView from '../UserSetupDetailView.vue'
 
+const mocks = vi.hoisted(() => ({ update: vi.fn(), notify: vi.fn() }))
 vi.mock('@/composables/useUserSetup.ts', () => ({
+  useUpdateSetupZeroingDistanceMutation: () => ({
+    mutateAsync: mocks.update,
+    isPending: ref(false),
+  }),
   useUserSetupQueryById: () => ({
     data: ref({
       weapon: {
@@ -29,6 +34,7 @@ vi.mock('@/composables/useUserSetup.ts', () => ({
         clickValue: '0.1',
       },
       totalShots: 100,
+      zeroingDistance: 50,
       shootingHPractice: [],
       userSubId: 'user',
     }),
@@ -36,6 +42,10 @@ vi.mock('@/composables/useUserSetup.ts', () => ({
     isError: ref(false),
     isSuccess: ref(true),
   }),
+}))
+vi.mock('quasar', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('quasar')>()),
+  useQuasar: () => ({ notify: mocks.notify, screen: { width: 1440 } }),
 }))
 
 beforeEach(() => {
@@ -51,6 +61,48 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('setup detail translations', () => {
+  it('updates the setup distance and reports errors', async () => {
+    mocks.update.mockReset().mockResolvedValue({})
+    mocks.notify.mockReset()
+    const i18n = createI18n({ legacy: false, locale: 'fr', messages: { fr, en } })
+    const wrapper = mount(UserSetupDetailView, {
+      attachTo: document.body,
+      props: { id: '1' },
+      global: {
+        plugins: [Quasar, i18n],
+        stubs: { ShootingPraticeHisotryTableComponent: true, RouteBreadcrumbs: true },
+      },
+    })
+    await wrapper.get(`button[aria-label="${fr.setup.updateZeroingDistance}"]`).trigger('click')
+    await flushPromises()
+    const input = document.body.querySelector<HTMLInputElement>('.q-menu input')!
+    expect(input).not.toBeNull()
+    input.value = '100'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await flushPromises()
+    ;[...document.body.querySelectorAll('button')]
+      .find((button) => button.textContent?.includes(fr.validate))!
+      .click()
+    await flushPromises()
+    expect(mocks.update).toHaveBeenCalledWith({ id: 1, zeroingDistance: 100 })
+    const popup = wrapper.getComponent({ name: 'QPopupEdit' })
+    popup.vm.$emit('save', 0)
+    await flushPromises()
+    expect(mocks.update).toHaveBeenCalledTimes(1)
+    expect(mocks.notify).toHaveBeenLastCalledWith({
+      type: 'negative',
+      message: fr.setup.zeroingDistanceInvalid,
+    })
+    mocks.update.mockRejectedValueOnce(new Error('network'))
+    popup.vm.$emit('save', 200)
+    await flushPromises()
+    expect(mocks.notify).toHaveBeenLastCalledWith({
+      type: 'negative',
+      message: fr.setup.zeroingDistanceError,
+    })
+    wrapper.unmount()
+  })
+
   it.each([
     [
       'fr',

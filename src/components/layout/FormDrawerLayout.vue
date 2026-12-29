@@ -54,6 +54,6 @@ onBeforeUnmount(() => {
 <style scoped>
 :deep(.q-drawer--right) {
   top: var(--drawer-top);
-  margin-top: 1rem;
+  margin-top: 3.3rem;
 }
 </style>

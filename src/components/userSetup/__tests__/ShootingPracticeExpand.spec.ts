@@ -20,6 +20,7 @@ const practice = {
   windDirection: 'Nord',
   notes: '',
   shootingAt: '2025-01-01T10:00:00.000Z',
+  zeroingDistance: 50,
   elevationCorrection: 2,
   driftCorrection: 3,
   standardDeviation: 7,
@@ -41,6 +42,14 @@ afterEach(() => {
 })
 
 describe('shooting practice detail editors', () => {
+  it('shows the saved distance without an editor', () => {
+    const wrapper = render()
+    const distance = wrapper.findAll('.col').find((field) => field.text().includes('50 m'))!
+    expect(distance.attributes('role')).toBeUndefined()
+    expect(distance.findComponent({ name: 'QPopupEdit' }).exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('associates each popup with the correct field', () => {
     const wrapper = render()
     const fields = [
