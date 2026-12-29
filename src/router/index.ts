@@ -73,6 +73,15 @@ const router = createRouter({
       },
       component: () => import('../views/weapons/WeaponsTableView.vue'),
     },
+    {
+      path: '/optics',
+      name: 'optics',
+      meta: {
+        requiresAuth: false,
+        breadcrumbs: [homeBreadcrumb, { label: 'navigation.optic', icon: 'list' }],
+      },
+      component: () => import('../views/optic/OpticTableView.vue'),
+    },
   ],
 })
 router.beforeEach(async (to) => {

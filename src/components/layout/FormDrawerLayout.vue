@@ -1,5 +1,10 @@
 <template>
-  <q-layout ref="layout" view="hhh lpR fff" :style="{ '--drawer-top': `${drawerTop}px` }">
+  <q-layout
+    ref="layout"
+    view="hhh lpR fff"
+    :class="{ 'drawer-open': open }"
+    :style="{ '--drawer-top': `${drawerTop}px` }"
+  >
     <q-drawer
       :model-value="open"
       side="right"
@@ -54,6 +59,23 @@ onBeforeUnmount(() => {
 <style scoped>
 :deep(.q-drawer--right) {
   top: var(--drawer-top);
+  right: 16px;
   margin-top: 3.3rem;
+}
+
+/* Le drawer s'arrête au bord droit de la navbar : la zone de gauche recule d'autant et le touche. */
+.drawer-open :deep(.q-page-container) {
+  margin-right: 16px;
+}
+
+.drawer-open :deep(.q-page-container > div > *) {
+  padding-right: 0 !important;
+}
+
+/* En petit écran, le drawer prend toute la largeur de la navbar, barre de défilement déduite. */
+@media (max-width: 1023px) {
+  :deep(.q-drawer--right) {
+    width: calc(100% - 32px) !important;
+  }
 }
 </style>

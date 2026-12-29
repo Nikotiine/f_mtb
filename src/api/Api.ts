@@ -269,6 +269,115 @@ export interface WeaponUpdateDto {
   strips?: string;
 }
 
+export interface OpticReferenceDto {
+  /** Identifiant du fabricant */
+  id: number;
+}
+
+export interface CreateOpticDto {
+  /** Nom du modele d optique */
+  name: string;
+  /** Fabricant */
+  factory: OpticReferenceDto;
+  /**
+   * Zoom mini
+   * @default 0
+   */
+  minZoom?: number;
+  /**
+   * Zoom maxi
+   * @default 0
+   */
+  maxZoom?: number;
+  /**
+   * Diametre du corps
+   * @default 0
+   */
+  bodyDiameter?: number;
+  /**
+   * Diametre de la lentille
+   * @default 0
+   */
+  lensDiameter?: number;
+  /**
+   * Elevation max
+   * @default 0
+   */
+  maxElevation?: number;
+  /**
+   * Derive max
+   * @default 0
+   */
+  maxDrift?: number;
+  /**
+   * Unite des tourelles
+   * @default "MOA"
+   */
+  opticUnit?: CreateOpticDtoOpticUnitEnum;
+  /**
+   * Plan focal
+   * @default "SFP"
+   */
+  focalPlan?: CreateOpticDtoFocalPlanEnum;
+  /**
+   * Valeur d un clic
+   * @default "1/4"
+   */
+  clickValue?: string;
+}
+
+export interface UpdateOpticDto {
+  /**
+   * Zoom mini
+   * @default 0
+   */
+  minZoom?: number;
+  /**
+   * Zoom maxi
+   * @default 0
+   */
+  maxZoom?: number;
+  /**
+   * Diametre du corps
+   * @default 0
+   */
+  bodyDiameter?: number;
+  /**
+   * Diametre de la lentille
+   * @default 0
+   */
+  lensDiameter?: number;
+  /**
+   * Elevation max
+   * @default 0
+   */
+  maxElevation?: number;
+  /**
+   * Derive max
+   * @default 0
+   */
+  maxDrift?: number;
+  /**
+   * Unite des tourelles
+   * @default "MOA"
+   */
+  opticUnit?: UpdateOpticDtoOpticUnitEnum;
+  /**
+   * Plan focal
+   * @default "SFP"
+   */
+  focalPlan?: UpdateOpticDtoFocalPlanEnum;
+  /**
+   * Valeur d un clic
+   * @default "1/4"
+   */
+  clickValue?: string;
+  /** Nom du modele d optique */
+  name?: string;
+  /** Fabricant */
+  factory?: OpticReferenceDto;
+}
+
 export interface ShootingPracticeCreateDto {
   /** @format date-time */
   shootingAt: string;
@@ -344,6 +453,42 @@ export interface ShootingPracticeDto {
   maxAmmoSpeed: number;
   id: number;
   setup: UserSetupLightDto;
+}
+
+/**
+ * Unite des tourelles
+ * @default "MOA"
+ */
+export enum CreateOpticDtoOpticUnitEnum {
+  MOA = "MOA",
+  MRAD = "MRAD",
+}
+
+/**
+ * Plan focal
+ * @default "SFP"
+ */
+export enum CreateOpticDtoFocalPlanEnum {
+  SFP = "SFP",
+  FFP = "FFP",
+}
+
+/**
+ * Unite des tourelles
+ * @default "MOA"
+ */
+export enum UpdateOpticDtoOpticUnitEnum {
+  MOA = "MOA",
+  MRAD = "MRAD",
+}
+
+/**
+ * Plan focal
+ * @default "SFP"
+ */
+export enum UpdateOpticDtoFocalPlanEnum {
+  SFP = "SFP",
+  FFP = "FFP",
 }
 
 import type {
@@ -523,7 +668,7 @@ export class HttpClient<SecurityDataType = unknown> {
 
 /**
  * @title Ma table ballistique
- * @version 0.1.3
+ * @version 0.2.0
  * @contact
  *
  * Ma table ballistique API
@@ -965,6 +1110,68 @@ export class ApiService<
       this.request<OpticDto[], any>({
         path: `/api/optic/all`,
         method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags optic
+     * @name OpticControllerCreate
+     * @summary Creer une optique
+     * @request POST:/api/optic
+     * @secure
+     */
+    opticControllerCreate: (data: CreateOpticDto, params: RequestParams = {}) =>
+      this.request<OpticDto, any>({
+        path: `/api/optic`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags optic
+     * @name OpticControllerUpdate
+     * @summary Modifier une optique
+     * @request PATCH:/api/optic/{id}
+     * @secure
+     */
+    opticControllerUpdate: (
+      id: number,
+      data: UpdateOpticDto,
+      params: RequestParams = {},
+    ) =>
+      this.request<OpticDto, any>({
+        path: `/api/optic/${id}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags optic
+     * @name OpticControllerDelete
+     * @summary Supprimer une optique non utilisee
+     * @request DELETE:/api/optic/{id}
+     * @secure
+     */
+    opticControllerDelete: (id: number, params: RequestParams = {}) =>
+      this.request<DeleteResultDto, any>({
+        path: `/api/optic/${id}`,
+        method: "DELETE",
+        secure: true,
         format: "json",
         ...params,
       }),
