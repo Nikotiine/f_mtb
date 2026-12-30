@@ -398,10 +398,9 @@ const windDirectionOptions: string[] = getWindDirectionOptions()
 .example-row-equal-width
   .row > div
     padding: 10px 15px
-    background: #fff
     border: 1px solid rgba(#999,.2)
     &:focus-visible
-      outline: 2px solid #1976d2
+      outline: 2px solid var(--color-focus)
       outline-offset: -2px
   .row + .row
     margin-top: 1rem

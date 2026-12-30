@@ -1,5 +1,5 @@
 <template>
-  <div class="flex bg-white justify-center">
+  <div class="flex justify-center">
     <div class="q-pa-md q-gutter-sm">
       <q-btn
         color="primary"

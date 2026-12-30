@@ -51,7 +51,7 @@ const totalTextColor = computed(() => {
         <q-space />
 
         <q-btn
-          color="grey"
+          color="grey-7"
           round
           flat
           dense

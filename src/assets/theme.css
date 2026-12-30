@@ -1,0 +1,44 @@
+/* Couleurs par thème (RGAA : 4,5:1 pour le texte, 3:1 pour le graphique et le focus). */
+body.body--light {
+  color-scheme: light;
+  --color-focus: #1976d2;
+}
+body.body--dark {
+  color-scheme: dark;
+  --color-focus: #64b5f6;
+  --color-heading: #fff;
+}
+
+body.body--light .text-secondary {
+  color: #00796b !important;
+}
+
+body.body--dark .text-primary,
+body.body--dark .text-breadcrumb-link {
+  color: #64b5f6 !important;
+}
+body.body--dark .text-secondary {
+  color: #4db6ac !important;
+}
+body.body--dark .text-negative,
+body.body--dark .text-red-9,
+body.body--dark .text-red-10 {
+  color: #ff8a80 !important;
+}
+body.body--dark .text-green-9 {
+  color: #81c784 !important;
+}
+body.body--dark .text-deep-orange-10 {
+  color: #ffab91 !important;
+}
+body.body--dark .text-grey-7 {
+  color: #bdbdbd !important;
+}
+body.body--dark .bg-grey-2 {
+  background: #2d2d2d !important;
+}
+
+/* Texte blanc des notifications de succès. */
+body .q-notification.bg-positive {
+  background: #1b7a34 !important;
+}

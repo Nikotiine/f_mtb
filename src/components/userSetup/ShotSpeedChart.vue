@@ -119,11 +119,23 @@ const pointColors = computed(() => ({
   sd1: $q.dark.isActive
     ? SHOT_SPEED_CHART_COLORS.sd1Point.dark
     : SHOT_SPEED_CHART_COLORS.sd1Point.light,
-  sd2: SHOT_SPEED_CHART_COLORS.sd2Point,
+  sd2: $q.dark.isActive
+    ? SHOT_SPEED_CHART_COLORS.sd2Point.dark
+    : SHOT_SPEED_CHART_COLORS.sd2Point.light,
   outside: $q.dark.isActive
     ? SHOT_SPEED_CHART_COLORS.outsideSd2Point.dark
     : SHOT_SPEED_CHART_COLORS.outsideSd2Point.light,
 }))
+const themeColors = computed(() => {
+  const theme = $q.dark.isActive ? 'dark' : 'light'
+  return {
+    sd1Band: SHOT_SPEED_CHART_COLORS.sd1Band[theme],
+    sd2Band: SHOT_SPEED_CHART_COLORS.sd2Band[theme],
+    sd1Swatch: SHOT_SPEED_CHART_COLORS.sd1Swatch[theme],
+    sd2Swatch: SHOT_SPEED_CHART_COLORS.sd2Swatch[theme],
+    averageLine: SHOT_SPEED_CHART_COLORS.averageLine[theme],
+  }
+})
 let chart: Chart | undefined
 
 watch(
@@ -161,9 +173,9 @@ watch(
           chartArea.bottom - chartArea.top,
         )
         ctx.clip()
-        fill(sd2Low, sd1Low, SHOT_SPEED_CHART_COLORS.sd2Band)
-        fill(sd1High, sd2High, SHOT_SPEED_CHART_COLORS.sd2Band)
-        fill(sd1Low, sd1High, SHOT_SPEED_CHART_COLORS.sd1Band)
+        fill(sd2Low, sd1Low, themeColors.value.sd2Band)
+        fill(sd1High, sd2High, themeColors.value.sd2Band)
+        fill(sd1Low, sd1High, themeColors.value.sd1Band)
         ctx.restore()
       },
     }
@@ -198,7 +210,7 @@ watch(
           {
             label: t('practice.averageSpeed'),
             data: data.map(() => props.averageSpeed),
-            borderColor: textColor,
+            borderColor: themeColors.value.averageLine,
             borderDash: [6, 4],
             borderWidth: 1,
             pointRadius: 0,
@@ -257,10 +269,10 @@ onBeforeUnmount(() => chart?.destroy())
   vertical-align: middle;
 }
 .sd1 {
-  background: v-bind('SHOT_SPEED_CHART_COLORS.sd1Swatch');
+  background: v-bind('themeColors.sd1Swatch');
 }
 .sd2 {
-  background: v-bind('SHOT_SPEED_CHART_COLORS.sd2Swatch');
+  background: v-bind('themeColors.sd2Swatch');
 }
 .outside {
   border-radius: 50%;

@@ -13,6 +13,8 @@ import '@quasar/extras/material-icons/material-icons.css'
 
 // Import Quasar css
 import 'quasar/src/css/index.sass'
+import './assets/theme.css'
+import { initTheme } from '@/utils/theme'
 import i18n from '@/i18n'
 import { VueQueryPlugin } from '@tanstack/vue-query'
 
@@ -24,6 +26,7 @@ app.use(Quasar, {
   plugins: { Dialog, Notify },
   lang: fr,
 })
+initTheme()
 app.use(vueKeycloak, async () => {
   const silentCheckSsoRedirectUri = `${location.origin}/silent-check-sso.html`
   return {

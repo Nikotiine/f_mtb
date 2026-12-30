@@ -4,7 +4,7 @@
       <q-toolbar class="bg-primary">
         <q-btn flat round dense icon="menu" class="q-mr-sm" :aria-label="t('navigation.menu')">
           <q-menu>
-            <q-list style="min-width: 100px" class="text-black">
+            <q-list style="min-width: 100px">
               <q-item clickable v-close-popup>
                 <q-item-section>
                   <router-link to="/">{{ t('navigation.home') }}</router-link>
@@ -80,6 +80,18 @@
           flat
           round
           dense
+          :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'"
+          :aria-label="themeLabel"
+          data-test="theme-toggle"
+          @click="toggleTheme"
+        >
+          <q-tooltip> {{ themeLabel }} </q-tooltip>
+        </q-btn>
+
+        <q-btn
+          flat
+          round
+          dense
           icon="login"
           :aria-label="t('navigation.login')"
           @click="onLogin()"
@@ -105,9 +117,16 @@
 <script setup lang="ts">
 import { getToken, useKeycloak } from '@josempgon/vue-keycloak'
 import { useI18n } from 'vue-i18n'
+import { useQuasar } from 'quasar'
+import { computed } from 'vue'
+import { toggleTheme } from '@/utils/theme'
 
 const { isAuthenticated, keycloak } = useKeycloak()
 const { t } = useI18n()
+const $q = useQuasar()
+const themeLabel = computed(() =>
+  t($q.dark.isActive ? 'navigation.lightTheme' : 'navigation.darkTheme'),
+)
 const onLogin = async () => {
   if (!isAuthenticated.value) {
     keycloak.value?.login()

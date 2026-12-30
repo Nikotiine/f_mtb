@@ -41,10 +41,4 @@ nav {
 :deep(.text-breadcrumb-link) {
   color: var(--q-primary);
 }
-
-@media (prefers-color-scheme: dark) {
-  :deep(.text-breadcrumb-link) {
-    color: #64b5f6;
-  }
-}
 </style>
