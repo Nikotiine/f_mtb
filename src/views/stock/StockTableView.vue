@@ -4,18 +4,30 @@
     <div>
       <q-table
         :title="t('stock.tableTitle')"
-        :rows="data ?? []"
+        :rows="rows"
         :columns="columns"
         row-key="id"
         :rows-per-page-label="t('rows-per-page-label')"
         :loading="isLoading"
         selection="single"
         v-model:selected="selected"
+        v-model:pagination="pagination"
+        v-model:expanded="expanded"
       >
         <template #top-left>
           <h1 class="text-h6">{{ t('stock.tableTitle') }}</h1>
         </template>
         <template #top-right>
+          <q-select
+            :model-value="caliberFilter"
+            :options="caliberOptions"
+            :label="t('stock.tableCaliber')"
+            class="q-mr-sm caliber-filter"
+            dense
+            outlined
+            clearable
+            @update:model-value="onFilter"
+          />
           <q-btn
             :label="t('remove')"
             @click="removeRawDialog = true"
@@ -28,8 +40,22 @@
         </template>
         <template #header="props">
           <q-tr :props="props">
-            <q-th v-for="col in props.cols" :key="col.name" :props="props">
-              {{ col.label }}
+            <q-th
+              v-for="col in props.cols"
+              :key="col.name"
+              :props="props"
+              :aria-sort="col.sortable ? ariaSort(col.name) : undefined"
+            >
+              <!-- le clic remonte à l'en-tête, qui trie ; le bouton rend le tri accessible au clavier -->
+              <q-btn
+                v-if="col.sortable"
+                flat
+                dense
+                no-caps
+                :label="col.label"
+                :aria-label="t('stock.sortBy', { column: col.label })"
+              />
+              <template v-else>{{ col.label }}</template>
             </q-th>
             <q-th auto-width
               ><span class="sr-only">{{ t('select') }}</span></q-th
@@ -37,7 +63,7 @@
           </q-tr>
         </template>
         <template #body="props">
-          <q-tr :props="props">
+          <q-tr :key="`row-${props.row.id}`" :props="props">
             <q-td auto-width>
               <q-btn
                 size="sm"
@@ -145,7 +171,7 @@
               />
             </q-td>
           </q-tr>
-          <q-tr v-if="props.expand" :props="props">
+          <q-tr v-if="props.expand" :key="`detail-${props.row.id}`" :props="props">
             <q-td colspan="100%">
               <StockPracticeTable :stock-id="props.row.id" />
             </q-td>
@@ -192,7 +218,7 @@ import {
 
 import { useQuasar, type QTableColumn } from 'quasar'
 import { useI18n } from 'vue-i18n'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import StockFormView from '@/views/stock/StockFormView.vue'
 import type { AmmunitionStockDto } from '@/api/Api.ts'
 import StockAmmoWidget, { type StockAmmoWidgetProps } from '@/components/stock/StockAmmoWidget.vue'
@@ -207,6 +233,57 @@ const removeRawDialog = ref(false)
 const selected = ref<AmmunitionStockDto[]>([])
 const { data, isLoading, isSuccess } = useStocks()
 const { mutate: deleteStock, isPending: isDeleting } = useDeleteStockMutation()
+
+const props = defineProps<{ stock?: string }>()
+const pagination = ref({
+  sortBy: null as string | null,
+  descending: false,
+  page: 1,
+  rowsPerPage: 5,
+})
+const ariaSort = (column: string) => {
+  if (pagination.value.sortBy !== column) return 'none'
+  return pagination.value.descending ? 'descending' : 'ascending'
+}
+const expanded = ref<number[]>([])
+
+const caliberFilter = ref<string | null>(null)
+const caliberName = (row: AmmunitionStockDto) => row.ammunition?.caliber?.name ?? ''
+const compareCaliber = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true })
+const caliberOptions = computed(() =>
+  [...new Set((data.value ?? []).map(caliberName))].filter(Boolean).sort(compareCaliber),
+)
+const rows = computed(() =>
+  (data.value ?? []).filter(
+    (row) => !caliberFilter.value || caliberName(row) === caliberFilter.value,
+  ),
+)
+const onFilter = (value: string | null) => {
+  caliberFilter.value = value
+  pagination.value.page = 1
+  // une ligne masquée par le filtre ne doit pas rester sélectionnée pour suppression
+  selected.value = []
+}
+// le dernier stock d'un calibre supprimé ne doit pas laisser un tableau vide
+watch(caliberOptions, (options) => {
+  if (caliberFilter.value && !options.includes(caliberFilter.value)) caliberFilter.value = null
+})
+// déplie le stock d'origine au retour par le fil d'Ariane, une seule fois
+let stockOpened = false
+watch(
+  data,
+  (stocks) => {
+    const index = stocks?.findIndex((row) => row.id === Number(props.stock)) ?? -1
+    if (stockOpened || index < 0) return
+    stockOpened = true
+    // la page calculée suppose la liste complète, dans son ordre d'origine
+    caliberFilter.value = null
+    pagination.value.sortBy = null
+    pagination.value.page = Math.floor(index / pagination.value.rowsPerPage) + 1
+    expanded.value = [Number(props.stock)]
+  },
+  { immediate: true },
+)
 const normalizedAmmunitionField = (row: AmmunitionStockDto) => {
   return ammunitionLabel(row.ammunition)
 }
@@ -275,10 +352,13 @@ const columns: QTableColumn[] = [
     label: t('stock.tableCaliber'),
     align: 'center',
     headerClasses: 'text-primary',
-    field: (row) => row.ammunition?.caliber?.name ?? '',
+    field: caliberName,
+    sortable: true,
+    sort: compareCaliber,
   },
   {
     name: 'boxQuantity',
+    sortable: true,
     align: 'center',
     headerClasses: 'text-primary',
     label: t('stock.tableBoxQuantity'),
@@ -300,6 +380,7 @@ const columns: QTableColumn[] = [
   },
   {
     name: 'totalQuantity',
+    sortable: true,
     align: 'center',
     headerClasses: 'text-primary',
     classes: 'text-red-9',
@@ -391,4 +472,8 @@ const stockWidgets = computed<StockAmmoWidgetProps[]>(() => {
 })
 </script>
 
-<style scoped></style>
+<style scoped>
+.caliber-filter {
+  min-width: 12rem;
+}
+</style>

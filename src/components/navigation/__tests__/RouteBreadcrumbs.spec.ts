@@ -84,6 +84,17 @@ describe('route breadcrumbs', () => {
     wrapper.unmount()
   })
 
+  it('leads back to the originating stock when the session was opened from it', async () => {
+    const { wrapper, router } = await render('/setup/42?practice=7&stock=3')
+    const hrefs = () => wrapper.findAll('a').map((link) => link.attributes('href'))
+    expect(hrefs()).toEqual(['/', '/stocks?stock=3'])
+
+    await router.push('/setup/42/practice/7/chart?stock=3')
+    await flushPromises()
+    expect(hrefs()).toEqual(['/', '/stocks?stock=3', '/setup/42?practice=7&stock=3'])
+    wrapper.unmount()
+  })
+
   it.each([
     ['/ammunitions', 'Munitions', 'Ammunition', 'list'],
     ['/weapons', 'Armes', 'Weapons', 'list'],

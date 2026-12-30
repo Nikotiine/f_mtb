@@ -15,6 +15,9 @@ const mocks = vi.hoisted(() => ({
         standardDeviation: 3.5,
         shootingAt: '2025-01-01T10:00:00Z',
         range: '50 m',
+        ammunitionFactory: 'Lapua',
+        ammunitionName: 'Scenar',
+        ammunitionWeight: 139,
       },
     ],
   },
@@ -54,6 +57,8 @@ describe('shooting practice chart page', () => {
     await flushPromises()
     expect(wrapper.get('h1').text()).toBe(fr.practice.speedChart)
     expect(wrapper.find('[data-test="chart"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Munition tirée : Lapua / Scenar / 139 gr')
+    expect(wrapper.text()).toContain(`${fr.practice.standardDeviation} : 3.5 m/s`)
     expect(wrapper.findComponent(chartStub).props()).toMatchObject({
       practiceId: 7,
       averageSpeed: 310,

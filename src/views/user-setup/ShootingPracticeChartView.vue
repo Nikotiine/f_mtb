@@ -7,6 +7,12 @@
         <p v-if="practice" class="text-subtitle2 q-mb-none q-mt-sm">
           {{ practice.range }} — {{ shootingAtLabel }}
         </p>
+        <div v-if="practice" class="row q-col-gutter-x-lg text-subtitle2 session-ammunition">
+          <span>{{ t('practice.chartAmmunition', { ammunition: ammunitionLabel }) }}</span>
+          <span>
+            {{ t('practice.standardDeviation') }} : {{ practice.standardDeviation }} m/s
+          </span>
+        </div>
       </q-card-section>
       <q-separator />
       <q-card-section>
@@ -51,6 +57,12 @@ const { data, isLoading, isError, refetch } = useUserSetupQueryById(setupId)
 const practice = computed(() =>
   data.value?.shootingHPractice?.find((item) => item.id === practiceId.value),
 )
+const ammunitionLabel = computed(() => {
+  const { ammunitionFactory, ammunitionName, ammunitionWeight } = practice.value ?? {}
+  return [ammunitionFactory, ammunitionName, ammunitionWeight && `${ammunitionWeight} gr`]
+    .filter(Boolean)
+    .join(' / ')
+})
 const shootingAtLabel = computed(() =>
   practice.value
     ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(

@@ -142,6 +142,7 @@ export interface StockPracticeDto {
   numberOfShots: number;
   range: string;
   setup: string;
+  userSetupId: number | null;
 }
 
 export interface WeaponDto {
@@ -177,6 +178,12 @@ export interface ShootingPracticeTableDto {
   /** Distance de zerotage en metres */
   zeroingDistance: number;
   ammunition: string;
+  /** Marque de la munition */
+  ammunitionFactory?: string;
+  /** Nom de la munition */
+  ammunitionName?: string;
+  /** Poids de l ogive en grains */
+  ammunitionWeight?: number;
   pressure: number;
   id: number;
   version: number;
@@ -711,7 +718,7 @@ export class HttpClient<SecurityDataType = unknown> {
 
 /**
  * @title Ma table ballistique
- * @version 0.3.0
+ * @version 0.4.0
  * @contact
  *
  * Ma table ballistique API

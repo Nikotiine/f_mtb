@@ -93,11 +93,11 @@
               <q-input v-model="numbers[field]" v-bind="numberInput(field)" />
             </div>
             <div class="col-12 col-md-4">
-              <q-input
+              <q-select
                 v-model="clickValue"
                 outlined
                 :label="t('optic.clickValue')"
-                :rules="[requiredText]"
+                :options="clickValues[opticUnit]"
                 aria-required="true"
               />
             </div>
@@ -176,6 +176,14 @@ const numbers = reactive(defaultNumbers())
 const opticUnit = ref(CreateOpticDtoOpticUnitEnum.MOA)
 const focalPlan = ref(CreateOpticDtoFocalPlanEnum.SFP)
 const clickValue = ref('1/4')
+
+const clickValues = {
+  [CreateOpticDtoOpticUnitEnum.MOA]: ['1/8', '1/4', '1/2'],
+  [CreateOpticDtoOpticUnitEnum.MRAD]: ['1/10'],
+}
+watch(opticUnit, (unit) => {
+  clickValue.value = unit === CreateOpticDtoOpticUnitEnum.MOA ? '1/4' : '1/10'
+})
 
 const zoomFields = ['minZoom', 'maxZoom'] as const
 const correctionFields = ['maxElevation', 'maxDrift'] as const
@@ -264,7 +272,6 @@ async function onSubmit() {
   if (
     !selectedFactory.value ||
     !name.value.trim() ||
-    !clickValue.value.trim() ||
     !opticNumberFields.every((field) => validOpticInteger(numbers[field])) ||
     !validZoomRange() ||
     create.isPending.value
@@ -277,7 +284,7 @@ async function onSubmit() {
       ...Object.fromEntries(opticNumberFields.map((field) => [field, Number(numbers[field])])),
       opticUnit: opticUnit.value,
       focalPlan: focalPlan.value,
-      clickValue: clickValue.value.trim(),
+      clickValue: clickValue.value,
     })
     $q.notify({ type: 'positive', message: t('optic.createSuccess') })
     emit('onSubmitSuccess', true)

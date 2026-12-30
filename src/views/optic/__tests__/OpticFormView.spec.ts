@@ -71,6 +71,30 @@ describe('optic creation', () => {
     wrapper.unmount()
   })
 
+  it('offers the click values of the turret unit', async () => {
+    mocks.create.mockResolvedValue({})
+    const wrapper = render()
+    const select = (label: string) =>
+      wrapper.findAllComponents(QSelect).find((field) => field.props('label') === label)!
+    const unit = select(fr.optic.opticUnit)
+    const click = select(fr.optic.clickValue)
+    expect(click.props('options')).toEqual(['1/8', '1/4', '1/2'])
+    expect(click.props('modelValue')).toBe('1/4')
+
+    unit.vm.$emit('update:modelValue', 'MRAD')
+    await flushPromises()
+    expect(click.props('options')).toEqual(['1/10'])
+    await fill(wrapper)
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(mocks.create).toHaveBeenCalledWith(
+      expect.objectContaining({ opticUnit: 'MRAD', clickValue: '1/10' }),
+    )
+    // le formulaire est réinitialisé après la création
+    expect(click.props('modelValue')).toBe('1/4')
+    wrapper.unmount()
+  })
+
   it('groups the fields in the requested order', () => {
     const wrapper = render()
     expect(wrapper.findAll('legend').map((legend) => legend.text())).toEqual([
