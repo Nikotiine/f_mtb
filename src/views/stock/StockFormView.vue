@@ -1,7 +1,7 @@
 <template>
   <div class="q-pa-md">
-    <div class="bg-white column flex-center col-auto">
-      <h2 class="q-pa-md text-h5 text-center bg-white">{{ t('stock.addTitle') }}</h2>
+    <div class="column flex-center col-auto">
+      <h2 class="q-pa-md text-h5 text-center">{{ t('stock.addTitle') }}</h2>
       <q-form
         ref="formRef"
         @submit.prevent="onSubmit"

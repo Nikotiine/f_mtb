@@ -1,13 +1,17 @@
 export const SHOT_SPEED_CHART_COLORS = {
-  sd1Band: 'rgba(129, 199, 132, 0.28)',
-  sd2Band: 'rgba(255, 213, 79, 0.25)',
-  sd1Swatch: 'rgba(129, 199, 132, 0.7)',
-  sd2Swatch: 'rgba(255, 213, 79, 0.7)',
-  sd1Point: { light: '#1565c0', dark: '#90caf9' },
-  sd2Point: '#b076f6',
+  // Bandes du graphique (le 4e chiffre regle la transparence).
+  sd1Band: { light: 'rgba(129, 199, 132, 0.28)', dark: 'rgb(184 255 179 / 0.39)' },
+  sd2Band: { light: 'rgba(255, 213, 79, 0.25)', dark: 'rgb(154 115 232 / 0.32)' },
+  // Carres de la legende, a accorder avec les bandes.
+  sd1Swatch: { light: 'rgba(129, 199, 132, 0.7)', dark: 'rgba(129, 199, 132, 0.7)' },
+  sd2Swatch: { light: 'rgba(255, 213, 79, 0.7)', dark: 'rgba(255, 213, 79, 0.7)' },
+  // Ligne pointillee de la vitesse moyenne.
+  averageLine: { light: '#333333', dark: '#eeeeee' },
+  sd1Point: { light: '#1565c0', dark: '#0530b7' },
+  sd2Point: { light: '#7b3fc4', dark: 'rgb(176 118 246 / 0.7)' },
   outsideSd2Point: { light: '#d32f2f', dark: '#ff6b6b' },
   outsideSd2Swatch: '#e85a5a',
-  speedLine: { light: '#1565c0', dark: '#90caf9' },
+  speedLine: { light: '#1565c0', dark: '#0530b7' },
 } as const
 
 export function speedBands(average: number, standardDeviation: number) {

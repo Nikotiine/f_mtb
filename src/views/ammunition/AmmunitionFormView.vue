@@ -17,46 +17,6 @@
         :rules="[(value: string) => Boolean(value?.trim()) || t('ammunition.required')]"
         aria-required="true"
       />
-      <q-input
-        v-model="initialSpeed"
-        outlined
-        type="number"
-        min="0.1"
-        step="0.1"
-        :label="t('ammunition.initialSpeed')"
-        :rules="[
-          (value: string) =>
-            validAmmunitionNumber('initialSpeed', value) || t('ammunition.invalidSpeed'),
-        ]"
-        aria-required="true"
-      />
-      <q-input
-        v-model="weight"
-        outlined
-        type="number"
-        min="1"
-        step="1"
-        :label="t('ammunition.weight')"
-        :rules="[
-          (value: string) =>
-            validAmmunitionNumber('weight', value) || t('ammunition.invalidWeight'),
-        ]"
-        aria-required="true"
-      />
-      <q-input
-        v-model="coefficient"
-        outlined
-        type="number"
-        min="0.001"
-        step="0.001"
-        :label="t('ammunition.ballisticCoefficient')"
-        :rules="[
-          (value: string) =>
-            validAmmunitionNumber('ballisticCoefficient', value) ||
-            t('ammunition.invalidCoefficient'),
-        ]"
-        aria-required="true"
-      />
       <q-select
         v-model="selectedCaliber"
         outlined
@@ -79,6 +39,48 @@
         :rules="[(value: FactoryDto | null) => Boolean(value) || t('ammunition.required')]"
         aria-required="true"
       />
+      <q-input
+        v-model="weight"
+        outlined
+        type="number"
+        min="1"
+        step="1"
+        :label="t('ammunition.weight')"
+        :rules="[
+          (value: string) =>
+            validAmmunitionNumber('weight', value) || t('ammunition.invalidWeight'),
+        ]"
+        aria-required="true"
+      />
+      <q-input
+        v-model="initialSpeed"
+        outlined
+        type="number"
+        min="0.1"
+        step="0.1"
+        :label="t('ammunition.initialSpeed')"
+        :rules="[
+          (value: string) =>
+            validAmmunitionNumber('initialSpeed', value) || t('ammunition.invalidSpeed'),
+        ]"
+        aria-required="true"
+      />
+
+      <q-input
+        v-model="coefficient"
+        outlined
+        type="number"
+        min="0.001"
+        step="0.001"
+        :label="t('ammunition.ballisticCoefficient')"
+        :rules="[
+          (value: string) =>
+            validAmmunitionNumber('ballisticCoefficient', value) ||
+            t('ammunition.invalidCoefficient'),
+        ]"
+        aria-required="true"
+      />
+
       <q-input v-model="description" outlined :label="t('ammunition.description')" />
       <div class="row q-gutter-md justify-end">
         <q-btn :label="t('reset')" type="reset" color="grey-7" flat />

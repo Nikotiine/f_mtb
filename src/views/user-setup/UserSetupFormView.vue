@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white column flex-center col-auto">
+  <div class="column flex-center col-auto">
     <h2 class="q-pa-md text-h5">{{ t('setup.create') }}</h2>
     <q-form
       ref="formRef"

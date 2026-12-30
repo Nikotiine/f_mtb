@@ -1,5 +1,5 @@
 <template>
-  <div class="flex bg-white justify-center">
+  <div class="flex justify-center">
     <div class="q-pa-md" style="max-width: 400px">
       <q-input v-model="inputMoa" :label="type" hint="Convert MOA to MDRAD" type="number" />
     </div>

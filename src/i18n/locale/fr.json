@@ -14,6 +14,8 @@
   "navigation": {
     "menu": "Menu principal",
     "breadcrumb": "Fil d’Ariane",
+    "darkTheme": "Activer le thème sombre",
+    "lightTheme": "Activer le thème clair",
     "title": "Ma table balistique",
     "convert": "Convertisseur MRAD/MOA",
     "optic": "Optiques",

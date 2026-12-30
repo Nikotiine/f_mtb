@@ -66,11 +66,11 @@ describe('ShotSpeedChart', () => {
     expect(data.borderColor).toBe('#1565c0')
     expect(data.backgroundColor).toEqual([
       '#1565c0',
-      '#b076f6',
+      '#7b3fc4',
       '#1565c0',
-      '#b076f6',
-      '#b076f6',
-      '#b076f6',
+      '#7b3fc4',
+      '#7b3fc4',
+      '#7b3fc4',
       '#d32f2f',
       '#d32f2f',
     ])
@@ -93,7 +93,7 @@ describe('ShotSpeedChart', () => {
     ])
     expect([0, 1, 6].map((index) => (zones[index]!.element as HTMLElement).style.color)).toEqual([
       'rgb(21, 101, 192)',
-      'rgb(176, 118, 246)',
+      'rgb(123, 63, 196)',
       'rgb(211, 47, 47)',
     ])
     i18n.global.locale.value = 'en'

@@ -20,3 +20,6 @@ a {
   color: var(--color-heading);
   overflow-wrap: anywhere;
 }
+.m-2r{
+  margin: 2rem;
+}

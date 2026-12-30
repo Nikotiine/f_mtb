@@ -1,5 +1,5 @@
 <template>
-  <div class="q-pa-md">
+  <div class="q-pa-md m-2r">
     <route-breadcrumbs />
     <q-card flat bordered>
       <q-card-section>

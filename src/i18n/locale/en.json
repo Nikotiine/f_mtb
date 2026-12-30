@@ -9,6 +9,8 @@
   "navigation": {
     "menu": "Main menu",
     "breadcrumb": "Breadcrumb",
+    "darkTheme": "Switch to dark theme",
+    "lightTheme": "Switch to light theme",
     "home": "Home",
     "stock": "My stock",
     "ammunition": "Ammunition",

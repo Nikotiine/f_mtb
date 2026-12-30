@@ -1,5 +1,5 @@
 <template>
-  <div class="flex bg-white justify-center">
+  <div class="flex justify-center">
     <div class="q-pa-md" style="max-width: 400px">
       <q-input v-model="input" :label="type" hint="Convert GRAMME to GRAIN" type="number" />
     </div>
