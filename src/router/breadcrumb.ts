@@ -1,9 +1,9 @@
-import type { RouteLocationRaw } from 'vue-router'
+import type { RouteLocationNormalizedLoaded, RouteLocationRaw } from 'vue-router'
 
 export interface Breadcrumb {
   label: string
   icon: string
-  to?: RouteLocationRaw
+  to?: RouteLocationRaw | ((route: RouteLocationNormalizedLoaded) => RouteLocationRaw)
 }
 
 declare module 'vue-router' {

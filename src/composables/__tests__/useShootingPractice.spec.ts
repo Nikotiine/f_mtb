@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   useCreateShootingPracticeMutation,
   useDeleteShootingPracticeMutation,
+  useImportShootingShotsMutation,
   useUpdateShootingPracticeMutation,
 } from '../useShootingPractice'
 import {
@@ -16,8 +17,30 @@ import {
 vi.mock('@/services/shootingPractice.service', () => ({
   createNewTraining: vi.fn().mockResolvedValue({ id: 2 }),
   deleteShootingPractice: vi.fn().mockResolvedValue({ id: 2, deleted: true }),
+  importShootingShots: vi.fn<() => Promise<{ id: number }>>().mockResolvedValue({ id: 2 }),
   updateShootingPractice: vi.fn().mockResolvedValue({ id: 2 }),
 }))
+
+describe('useImportShootingShotsMutation', () => {
+  it('invalidates the imported session shots as well as setup data', async () => {
+    const client = new QueryClient()
+    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    let mutation!: ReturnType<typeof useImportShootingShotsMutation>
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          mutation = useImportShootingShotsMutation()
+          return () => null
+        },
+      }),
+      { global: { plugins: [[VueQueryPlugin, { queryClient: client }]] } },
+    )
+    await mutation.mutateAsync({ id: 2 } as never)
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['shootingShots', 2] })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['setup'] })
+    wrapper.unmount()
+  })
+})
 
 describe('useCreateShootingPracticeMutation', () => {
   it('invalidates both setup caches after creating a session', async () => {

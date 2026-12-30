@@ -5,14 +5,24 @@ import { ref } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ShootingPracticeHistory from '../ShootingPraticeHisotryTableComponent.vue'
 
-const mocks = vi.hoisted(() => ({ mutate: vi.fn(), update: vi.fn(), notify: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+  mutate:
+    vi.fn<(variables: unknown, options: { onSuccess: () => void; onError: () => void }) => void>(),
+  update: vi.fn<(practice: unknown) => Promise<unknown>>(),
+  notify: vi.fn<(options: unknown) => void>(),
+  importShots: vi.fn<(payload: unknown) => Promise<unknown>>(),
+  dialog: vi.fn<(options: unknown) => { onOk: (callback: () => Promise<void>) => void }>(() => ({
+    onOk: vi.fn<(callback: () => Promise<void>) => void>(),
+  })),
+}))
 vi.mock('@/composables/useShootingPractice.ts', () => ({
   useDeleteShootingPracticeMutation: () => ({ mutate: mocks.mutate, isPending: ref(false) }),
   useUpdateShootingPracticeMutation: () => ({ mutateAsync: mocks.update }),
+  useImportShootingShotsMutation: () => ({ mutateAsync: mocks.importShots }),
 }))
 vi.mock('quasar', async (importOriginal) => ({
   ...(await importOriginal<typeof import('quasar')>()),
-  useQuasar: () => ({ notify: mocks.notify }),
+  useQuasar: () => ({ notify: mocks.notify, dialog: mocks.dialog }),
 }))
 
 const i18n = createI18n({
@@ -106,6 +116,7 @@ function render() {
     props: {
       shootingPractices: practices as never,
       isLoading: false,
+      setupId: 42,
     },
     global: {
       plugins: [Quasar, i18n],
@@ -131,6 +142,18 @@ afterEach(() => {
 })
 
 describe('shooting practice deletion', () => {
+  it('links the selected session chart to a setup-scoped route', async () => {
+    const wrapper = render()
+    await wrapper.find('button[aria-expanded]').trigger('click')
+    expect(
+      wrapper.findComponent({ name: 'ShootinPracticeExpandComposant' }).props('chartTo'),
+    ).toEqual({
+      name: 'shooting-practice-speed-chart',
+      params: { id: 42, practiceId: 1 },
+    })
+    wrapper.unmount()
+  })
+
   it('requests opening the creation panel', async () => {
     const wrapper = render()
     button('Ajouter')!.click()
@@ -321,6 +344,33 @@ describe('shooting practice deletion', () => {
       message: 'Erreur suppression',
     })
     expect(button('Supprimer')).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('asks before replacing recorded values with an imported file', async () => {
+    let confirm!: () => Promise<void>
+    mocks.dialog.mockReturnValueOnce({
+      onOk: vi.fn<(callback: () => Promise<void>) => void>((callback) => {
+        confirm = callback
+      }),
+    })
+    mocks.importShots.mockResolvedValue({})
+    const wrapper = render()
+    await wrapper.find('button[aria-expanded]').trigger('click')
+    const data = {
+      averageSpeed: 330.5,
+      standardDeviation: 3.4,
+      spread: 17.5,
+      minAmmoSpeed: 323.5,
+      maxAmmoSpeed: 341,
+      shots: [],
+    }
+    wrapper
+      .findComponent({ name: 'ShootinPracticeExpandComposant' })
+      .vm.$emit('import', { ...data, shootingAt: '2026-12-19T15:39' })
+    expect(mocks.importShots).not.toHaveBeenCalled()
+    await confirm()
+    expect(mocks.importShots).toHaveBeenCalledWith({ ...data, id: 1, version: undefined })
     wrapper.unmount()
   })
 

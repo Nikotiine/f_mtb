@@ -87,6 +87,7 @@
           <shooting-pratice-hisotry-table-component
             :shooting-practices="data.shootingHPractice"
             :is-loading="isLoading"
+            :setup-id="numericId"
             @add="openDrawer"
           />
         </q-card-section>

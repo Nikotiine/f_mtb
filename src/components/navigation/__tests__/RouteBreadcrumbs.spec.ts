@@ -64,6 +64,26 @@ describe('route breadcrumbs', () => {
     wrapper.unmount()
   })
 
+  it('links the chart breadcrumb back to the matching setup route', async () => {
+    const { wrapper, router } = await render('/setup/42/practice/7/chart')
+    expect(wrapper.get('[aria-current="page"]').text()).toContain('Courbe des vitesses')
+    expect(wrapper.findAll('.q-icon').map((icon) => icon.text())).toEqual([
+      'home',
+      'list',
+      'description',
+      'show_chart',
+    ])
+    expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual([
+      '/',
+      '/setups',
+      '/setup/42',
+    ])
+    await wrapper.get('a[href="/setup/42"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/setup/42')
+    wrapper.unmount()
+  })
+
   it.each([
     ['/ammunitions', 'Munitions', 'Ammunition', 'list'],
     ['/weapons', 'Armes', 'Weapons', 'list'],

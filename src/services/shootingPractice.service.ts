@@ -2,6 +2,7 @@ import type {
   ShootingPracticeCreateDto,
   ShootingPracticeDto,
   ShootingPracticeTableDto,
+  ShootingShotsImportDto,
 } from '@/api/Api.ts'
 import { apiClient } from '@/services/apiClient.servicc.ts'
 
@@ -24,6 +25,19 @@ export async function deleteShootingPractice(payload: number | { id: number; res
 
 export async function updateShootingPractice(practice: ShootingPracticeTableDto) {
   const { data } = await apiClient.api.shootingPracticeControllerEdit(practice.id, practice)
+  return data
+}
+
+export async function importShootingShots({
+  id,
+  ...payload
+}: ShootingShotsImportDto & { id: number }) {
+  const { data } = await apiClient.api.shootingPracticeControllerReplaceShots(id, payload)
+  return data
+}
+
+export async function fetchShootingShots(id: number) {
+  const { data } = await apiClient.api.shootingPracticeControllerFindShots(id)
   return data
 }
 

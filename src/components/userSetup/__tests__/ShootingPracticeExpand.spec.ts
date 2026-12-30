@@ -1,6 +1,7 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { Quasar } from 'quasar'
 import { createI18n } from 'vue-i18n'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it } from 'vitest'
 import ShootingPracticeExpand from '../ShootinPracticeExpandComposant.vue'
 
@@ -27,13 +28,19 @@ const practice = {
   spread: 5,
   minAmmoSpeed: 500,
   maxAmmoSpeed: 600,
+  averageSpeed: 555,
 }
+
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [{ path: '/:pathMatch(.*)*', component: {} }],
+})
 
 function render() {
   return mount(ShootingPracticeExpand, {
     attachTo: document.body,
     props: practice,
-    global: { plugins: [Quasar, i18n] },
+    global: { plugins: [Quasar, i18n, router] },
   })
 }
 
@@ -42,6 +49,15 @@ afterEach(() => {
 })
 
 describe('shooting practice detail editors', () => {
+  it('only links to the chart when recorded shots exist', async () => {
+    const wrapper = render()
+    await wrapper.setProps({ chartTo: '/setup/42/practice/1/chart' })
+    expect(wrapper.find('a').exists()).toBe(false)
+    await wrapper.setProps({ shotCount: 2 })
+    expect(wrapper.get('a').attributes('href')).toBe('/setup/42/practice/1/chart')
+    wrapper.unmount()
+  })
+
   it('shows the saved distance without an editor', () => {
     const wrapper = render()
     const distance = wrapper.findAll('.col').find((field) => field.text().includes('50 m'))!
@@ -63,6 +79,7 @@ describe('shooting practice detail editors', () => {
       'standardDeviation',
       'minAmmoSpeed',
       'maxAmmoSpeed',
+      'averageSpeed',
       'elevationCorrection',
       'driftCorrection',
       'notes',
