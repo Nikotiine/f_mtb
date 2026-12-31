@@ -23,7 +23,7 @@ function useInvalidateOptics() {
   const queryClient = useQueryClient()
   return () =>
     Promise.all(
-      ['optics', 'setup', 'userSetups'].map((key) =>
+      ['optics', 'setup', 'userSetups', 'dashboard'].map((key) =>
         queryClient.invalidateQueries({ queryKey: [key] }),
       ),
     )

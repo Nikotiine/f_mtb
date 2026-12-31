@@ -1,6 +1,8 @@
 <template>
   <div class="q-pa-md m-2r">
-    <route-breadcrumbs />
+    <route-breadcrumbs
+      :label-overrides="{ 'setup.detail': isSuccess ? data?.weapon?.name : undefined }"
+    />
     <q-card flat bordered>
       <q-card-section>
         <h1 class="text-h5 text-primary q-my-none">{{ t('practice.speedChart') }}</h1>
@@ -53,7 +55,7 @@ const practiceId = computed(() => {
   const id = Number(props.practiceId)
   return Number.isSafeInteger(id) && id > 0 ? id : 0
 })
-const { data, isLoading, isError, refetch } = useUserSetupQueryById(setupId)
+const { data, isLoading, isError, isSuccess, refetch } = useUserSetupQueryById(setupId)
 const practice = computed(() =>
   data.value?.shootingHPractice?.find((item) => item.id === practiceId.value),
 )

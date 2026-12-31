@@ -28,6 +28,7 @@ export function useCreateStockMutation() {
     mutationFn: createStock,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stocks'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
   })
 }
@@ -40,6 +41,7 @@ export function useUpdateStockMutation() {
       updateStock(payload.id, payload.stock),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['stocks'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
     onError: () => {
       queryClient.invalidateQueries({ queryKey: ['stocks'] })
@@ -56,6 +58,7 @@ export function useDeleteStockMutation() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ['stocks'] }),
         queryClient.invalidateQueries({ queryKey: ['ammunitions'] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
       ]),
   })
 }

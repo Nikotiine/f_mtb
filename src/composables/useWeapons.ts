@@ -21,6 +21,7 @@ export function useWeaponMutations() {
       queryClient.invalidateQueries({ queryKey: ['weapons'] }),
       queryClient.invalidateQueries({ queryKey: ['userSetups'] }),
       queryClient.invalidateQueries({ queryKey: ['setup'] }),
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
     ])
 
   return {

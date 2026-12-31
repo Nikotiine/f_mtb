@@ -29,6 +29,7 @@ vi.mock('@/composables/useUserSetup.ts', async () => {
       data: ref(mocks.setup),
       isLoading: ref(false),
       isError: ref(false),
+      isSuccess: ref(true),
       refetch: vi.fn<() => void>(),
     }),
   }

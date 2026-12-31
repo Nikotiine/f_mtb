@@ -29,7 +29,7 @@ export function useAmmunitionMutations() {
   const queryClient = useQueryClient()
   const invalidate = () =>
     Promise.all(
-      ['ammunitions', 'stocks', 'setup', 'userSetups'].map((key) =>
+      ['ammunitions', 'stocks', 'setup', 'userSetups', 'dashboard'].map((key) =>
         queryClient.invalidateQueries({ queryKey: [key] }),
       ),
     )

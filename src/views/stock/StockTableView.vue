@@ -234,7 +234,7 @@ const selected = ref<AmmunitionStockDto[]>([])
 const { data, isLoading, isSuccess } = useStocks()
 const { mutate: deleteStock, isPending: isDeleting } = useDeleteStockMutation()
 
-const props = defineProps<{ stock?: string }>()
+const props = defineProps<{ stock?: string; caliber?: string }>()
 const pagination = ref({
   sortBy: null as string | null,
   descending: false,
@@ -268,6 +268,13 @@ const onFilter = (value: string | null) => {
 watch(caliberOptions, (options) => {
   if (caliberFilter.value && !options.includes(caliberFilter.value)) caliberFilter.value = null
 })
+watch(
+  [() => props.caliber, caliberOptions],
+  ([caliber, options]) => {
+    if (!props.stock && caliber && options.includes(caliber)) onFilter(caliber)
+  },
+  { immediate: true },
+)
 // déplie le stock d'origine au retour par le fil d'Ariane, une seule fois
 let stockOpened = false
 watch(
