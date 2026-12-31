@@ -23,6 +23,7 @@ export function useImportShootingShotsMutation() {
     onSuccess: (_data, variables) =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ['shootingShots', variables.id] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
         queryClient.invalidateQueries({ queryKey: ['setup'] }),
         queryClient.invalidateQueries({ queryKey: ['userSetups'] }),
       ]),
@@ -40,6 +41,7 @@ export function useCreateShootingPracticeMutation() {
         queryClient.invalidateQueries({ queryKey: ['userSetups'] }),
         queryClient.invalidateQueries({ queryKey: ['stocks'] }),
         queryClient.invalidateQueries({ queryKey: ['stockPractices'] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
       ]),
   })
 }
@@ -55,6 +57,7 @@ export function useDeleteShootingPracticeMutation() {
         queryClient.invalidateQueries({ queryKey: ['userSetups'] }),
         queryClient.invalidateQueries({ queryKey: ['stocks'] }),
         queryClient.invalidateQueries({ queryKey: ['stockPractices'] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
       ]),
   })
 }
@@ -70,6 +73,7 @@ export function useUpdateShootingPracticeMutation() {
         queryClient.invalidateQueries({ queryKey: ['userSetups'] }),
         queryClient.invalidateQueries({ queryKey: ['stocks'] }),
         queryClient.invalidateQueries({ queryKey: ['stockPractices'] }),
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
       ]),
   })
 }

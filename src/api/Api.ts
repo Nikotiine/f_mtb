@@ -505,6 +505,63 @@ export interface ShootingShotsImportDto {
   shots: ShootingShotDto[];
 }
 
+export interface DashboardRankDto {
+  id: number;
+  name: string;
+  count: number;
+}
+
+export interface DashboardSessionDto {
+  id: number;
+  setupId: number;
+  name: string;
+  range: string;
+  /** @format date-time */
+  shootingAt: string;
+  value: number;
+}
+
+export interface DashboardCaliberDto {
+  id: number;
+  name: string;
+  quantity: number;
+}
+
+export interface DashboardMonthDto {
+  month: string;
+  sessions: number;
+  calibers: DashboardCaliberDto[];
+}
+
+export interface DashboardStockPackagingDto {
+  boxQuantity: number;
+  boxPackaging: number;
+  quantityOutOfBox: number;
+}
+
+export interface DashboardStockDetailDto {
+  name: string;
+  quantity: number;
+  packagings: DashboardStockPackagingDto[];
+}
+
+export interface DashboardStockDto {
+  id: number;
+  name: string;
+  quantity: number;
+  details: DashboardStockDetailDto[];
+}
+
+export interface DashboardDto {
+  ammunition: DashboardRankDto[];
+  setups: DashboardRankDto[];
+  ranges: DashboardRankDto[];
+  standardDeviations: DashboardSessionDto[];
+  spreads: DashboardSessionDto[];
+  months: DashboardMonthDto[];
+  stock: DashboardStockDto[];
+}
+
 /**
  * Unite des tourelles
  * @default "MOA"
@@ -539,6 +596,13 @@ export enum UpdateOpticDtoOpticUnitEnum {
 export enum UpdateOpticDtoFocalPlanEnum {
   SFP = "SFP",
   FFP = "FFP",
+}
+
+export enum DashboardControllerGetDashboardParamsPeriodEnum {
+  Value3 = "3",
+  Value6 = "6",
+  Value12 = "12",
+  All = "all",
 }
 
 import type {
@@ -718,7 +782,7 @@ export class HttpClient<SecurityDataType = unknown> {
 
 /**
  * @title Ma table ballistique
- * @version 0.4.0
+ * @version 0.4.1
  * @contact
  *
  * Ma table ballistique API
@@ -1348,6 +1412,30 @@ export class ApiService<
         method: "PUT",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags dashboard
+     * @name DashboardControllerGetDashboard
+     * @summary Statistiques personnelles du tableau de bord
+     * @request GET:/api/dashboard
+     */
+    dashboardControllerGetDashboard: (
+      query: {
+        period: DashboardControllerGetDashboardParamsPeriodEnum;
+        /** Fuseau horaire IANA du navigateur */
+        timezone: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<DashboardDto, any>({
+        path: `/api/dashboard`,
+        method: "GET",
+        query: query,
         format: "json",
         ...params,
       }),

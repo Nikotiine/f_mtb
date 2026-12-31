@@ -1,5 +1,77 @@
 {
   "title": "Titre",
+  "version": {
+    "front": "Frontend version",
+    "back": "Backend version"
+  },
+  "home": {
+    "eyebrow": "Your tracking space",
+    "title": "Ma table balistique",
+    "introduction": "Keep your equipment, sessions and statistics together in one place.",
+    "login": "Sign in",
+    "requestAccess": "Request access",
+    "comingSoon": "coming soon",
+    "connectedEyebrow": "Your personal space",
+    "featuresTitle": "Your activity at a glance",
+    "featuresIntroduction": "Once signed in, organize your activity at your own pace.",
+    "features": {
+      "setups": {
+        "title": "Your setups",
+        "description": "Bring your firearm and optic together in setups."
+      },
+      "sessions": {
+        "title": "Your sessions",
+        "description": "Keep a session history and view charts for imported shots."
+      },
+      "stock": {
+        "title": "Your stock",
+        "description": "Track your ammunition, boxes and remaining rounds."
+      },
+      "dashboard": {
+        "title": "Your dashboard",
+        "description": "See your activity, measurements and stock by caliber."
+      }
+    },
+    "publicTitle": "Explore without signing in",
+    "publicDescription": "Browse the catalogs and use the converter freely."
+  },
+  "dashboard": {
+    "welcome": "Welcome",
+    "welcomeUser": "Welcome, {name}",
+    "period": "Period",
+    "months": "{count} months",
+    "all": "All history",
+    "loading": "Loading dashboard…",
+    "error": "Unable to load the dashboard.",
+    "retry": "Retry",
+    "empty": "No sessions in this period.",
+    "noMeasurements": "No measurements in this period.",
+    "emptyStock": "No stock available.",
+    "ammunition": "Most used ammunition",
+    "setups": "Most used setups",
+    "ranges": "Most visited ranges",
+    "standardDeviations": "Best standard deviations",
+    "spreads": "Best spreads",
+    "stock": "Current stock by caliber",
+    "stockTotal": "Total",
+    "stockDetails": "Stock details",
+    "stockDetailsButtonFor": "Stock details: {caliber}",
+    "stockDetailsFor": "Ammunition details: {caliber}",
+    "stockBoxes": "Boxes: {count} ({packaging} rounds per box)",
+    "stockOutsideBoxes": "Outside boxes: {count}",
+    "unknownCaliber": "Unknown caliber",
+    "sessionCount": "Sessions: {count}",
+    "roundsCount": "Rounds fired: {count}",
+    "previousChart": "Previous chart",
+    "nextChart": "Next chart",
+    "chartData": "Show chart data",
+    "month": "Month",
+    "monthlyRounds": "Rounds fired",
+    "chart": {
+      "sessions": "Sessions in the month",
+      "calibers": "Rounds fired per caliber and month"
+    }
+  },
   "validate": "Validate",
   "cancel": "Cancel",
   "close": "Close",
@@ -8,9 +80,18 @@
   "hideDetails": "Hide details: {name}",
   "navigation": {
     "menu": "Main menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "collapseMenu": "Collapse menu",
+    "expandMenu": "Expand menu",
     "breadcrumb": "Breadcrumb",
     "darkTheme": "Switch to dark theme",
     "lightTheme": "Switch to light theme",
+    "calculation": "Bullet drop calculation",
+    "title": "Ma table balistique",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "convert": "MRAD/MOA converter",
     "home": "Home",
     "stock": "My stock",
     "ammunition": "Ammunition",

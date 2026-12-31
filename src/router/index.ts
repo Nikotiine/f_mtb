@@ -41,7 +41,7 @@ const router = createRouter({
     {
       path: '/stocks',
       name: 'stocks',
-      props: ({ query }) => ({ stock: query.stock }),
+      props: ({ query }) => ({ stock: query.stock, caliber: query.caliber }),
       meta: {
         requiresAuth: true,
         breadcrumbs: [homeBreadcrumb, { label: 'navigation.stock', icon: 'list' }],

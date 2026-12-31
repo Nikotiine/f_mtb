@@ -1,5 +1,77 @@
 {
   "title": "Ma table balistique",
+  "version": {
+    "front": "Version front",
+    "back": "Version back-end"
+  },
+  "home": {
+    "eyebrow": "Votre espace de suivi",
+    "title": "Ma table balistique",
+    "introduction": "Retrouvez votre matériel, vos séances et vos statistiques au même endroit.",
+    "login": "Se connecter",
+    "requestAccess": "Demander l’accès",
+    "comingSoon": "bientôt disponible",
+    "connectedEyebrow": "Votre espace personnel",
+    "featuresTitle": "Tout votre suivi en un coup d’œil",
+    "featuresIntroduction": "Une fois connecté, organisez votre activité à votre rythme.",
+    "features": {
+      "setups": {
+        "title": "Vos configurations",
+        "description": "Regroupez votre arme et votre optique dans des setups."
+      },
+      "sessions": {
+        "title": "Vos séances",
+        "description": "Conservez l’historique de vos séances et consultez les courbes des tirs importés."
+      },
+      "stock": {
+        "title": "Votre stock",
+        "description": "Suivez vos munitions, les boîtes et les cartouches restantes."
+      },
+      "dashboard": {
+        "title": "Votre tableau de bord",
+        "description": "Visualisez votre activité, vos mesures et votre stock par calibre."
+      }
+    },
+    "publicTitle": "À découvrir sans connexion",
+    "publicDescription": "Consultez les catalogues et utilisez le convertisseur librement."
+  },
+  "dashboard": {
+    "welcome": "Bienvenue",
+    "welcomeUser": "Bienvenue, {name}",
+    "period": "Période",
+    "months": "{count} mois",
+    "all": "Tout l'historique",
+    "loading": "Chargement du tableau de bord…",
+    "error": "Impossible de charger le tableau de bord.",
+    "retry": "Réessayer",
+    "empty": "Aucune séance pour cette période.",
+    "noMeasurements": "Aucune mesure disponible pour cette période.",
+    "emptyStock": "Aucun stock disponible.",
+    "ammunition": "Munitions les plus utilisées",
+    "setups": "Setups les plus utilisés",
+    "ranges": "Stands les plus fréquentés",
+    "standardDeviations": "Meilleurs écarts types",
+    "spreads": "Meilleurs spreads",
+    "stock": "Stock actuel par calibre",
+    "stockTotal": "Total",
+    "stockDetails": "Détail du stock",
+    "stockDetailsButtonFor": "Détail du stock : {caliber}",
+    "stockDetailsFor": "Détail des munitions : {caliber}",
+    "stockBoxes": "Boîtes : {count} ({packaging} cartouches par boîte)",
+    "stockOutsideBoxes": "Hors boîte : {count}",
+    "unknownCaliber": "Calibre inconnu",
+    "sessionCount": "Séances : {count}",
+    "roundsCount": "Cartouches tirées : {count}",
+    "previousChart": "Graphique précédent",
+    "nextChart": "Graphique suivant",
+    "chartData": "Afficher les données du graphique",
+    "month": "Mois",
+    "monthlyRounds": "Cartouches tirées",
+    "chart": {
+      "sessions": "Séances dans le mois",
+      "calibers": "Cartouches tirées par calibre et par mois"
+    }
+  },
   "confirm": "Confirmer",
   "reset": "Réinitialiser",
   "add": "Ajouter",
@@ -13,6 +85,10 @@
   "rows-per-page-label": "Lignes par page",
   "navigation": {
     "menu": "Menu principal",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "collapseMenu": "Réduire le menu",
+    "expandMenu": "Développer le menu",
     "breadcrumb": "Fil d’Ariane",
     "darkTheme": "Activer le thème sombre",
     "lightTheme": "Activer le thème clair",

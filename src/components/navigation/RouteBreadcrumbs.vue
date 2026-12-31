@@ -5,7 +5,9 @@
         v-for="(breadcrumb, index) in breadcrumbs"
         :key="index"
         :label="
-          index === breadcrumbs.length - 1 && currentLabel ? currentLabel : t(breadcrumb.label)
+          (index === breadcrumbs.length - 1 ? currentLabel : undefined) ||
+          labelOverrides?.[breadcrumb.label] ||
+          t(breadcrumb.label)
         "
         :icon="breadcrumb.icon"
         :to="index === breadcrumbs.length - 1 ? undefined : breadcrumb.to"
@@ -20,7 +22,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
-defineProps<{ currentLabel?: string }>()
+defineProps<{ currentLabel?: string; labelOverrides?: Record<string, string | undefined> }>()
 
 const route = useRoute()
 const { t } = useI18n()

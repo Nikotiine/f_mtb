@@ -78,7 +78,7 @@ const i18n = createI18n({
   missingWarn: false,
 })
 
-function render(props: { stock?: string } = {}) {
+function render(props: { stock?: string; caliber?: string } = {}) {
   return mount(StockTableView, {
     props,
     attachTo: document.body,
@@ -152,6 +152,14 @@ describe('stock deletion', () => {
     select.vm.$emit('update:modelValue', null)
     await flushPromises()
     expect(order(wrapper)).toEqual(['n1', 'n2'])
+    wrapper.unmount()
+  })
+
+  it('ouvre le stock filtre sur le calibre demande', async () => {
+    mocks.stocks = [stock(1, '9mm', 1, 1), stock(2, '.308', 1, 1)]
+    const wrapper = render({ caliber: '.308' })
+    await flushPromises()
+    expect(order(wrapper)).toEqual(['n2'])
     wrapper.unmount()
   })
 
