@@ -5,25 +5,33 @@ import { ref } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import StockTableView from '../StockTableView.vue'
 
-const mocks = vi.hoisted(() => ({ mutate: vi.fn(), notify: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+  mutate: vi.fn(),
+  notify: vi.fn(),
+  stocks: [] as object[],
+}))
 const pending = ref(false)
 vi.mock('@/composables/useStock.ts', () => ({
   useStocks: () => ({
-    data: ref([
-      {
-        id: 1,
-        boxQuantity: 2,
-        boxPackaging: 50,
-        quantityOutOfBox: 5,
-        ammunition: {
-          id: 1,
-          name: 'Ammo',
-          initialSpeed: 320,
-          factory: { name: 'Factory' },
-          caliber: { name: 'C' },
-        },
-      },
-    ]),
+    data: ref(
+      mocks.stocks.length
+        ? mocks.stocks
+        : [
+            {
+              id: 1,
+              boxQuantity: 2,
+              boxPackaging: 50,
+              quantityOutOfBox: 5,
+              ammunition: {
+                id: 1,
+                name: 'Ammo',
+                initialSpeed: 320,
+                factory: { name: 'Factory' },
+                caliber: { name: 'C' },
+              },
+            },
+          ],
+    ),
     isLoading: ref(false),
     isError: ref(false),
     isSuccess: ref(true),
@@ -70,12 +78,18 @@ const i18n = createI18n({
   missingWarn: false,
 })
 
-function render() {
+function render(props: { stock?: string } = {}) {
   return mount(StockTableView, {
+    props,
     attachTo: document.body,
     global: {
       plugins: [Quasar, i18n],
-      stubs: { StockFormView: true, StockAmmoWidget: true, RouteBreadcrumbs: true },
+      stubs: {
+        StockFormView: true,
+        StockAmmoWidget: true,
+        RouteBreadcrumbs: true,
+        QBtn: false,
+      },
     },
   })
 }
@@ -91,10 +105,54 @@ describe('stock deletion', () => {
     mocks.mutate.mockReset()
     mocks.notify.mockReset()
     pending.value = false
+    mocks.stocks = []
   })
 
   afterEach(() => {
     document.body.innerHTML = ''
+  })
+
+  const stock = (id: number, caliber: string, boxQuantity: number, boxPackaging: number) => ({
+    id,
+    boxQuantity,
+    boxPackaging,
+    quantityOutOfBox: 0,
+    ammunition: { id, name: `n${id}`, factory: { name: 'F' }, caliber: { name: caliber } },
+  })
+  const order = (wrapper: ReturnType<typeof render>) =>
+    wrapper
+      .findAll('[role="checkbox"]')
+      .map((box) => box.attributes('aria-label')!.match(/n\d/)![0])
+
+  it('sorts by caliber, box quantity and total quantity', async () => {
+    mocks.stocks = [stock(1, '9mm', 10, 20), stock(2, '.308', 9, 100), stock(3, '.22', 100, 1)]
+    const wrapper = render()
+    for (const [index, expected] of [
+      ['n3', 'n2', 'n1'],
+      ['n2', 'n1', 'n3'],
+      ['n3', 'n1', 'n2'],
+    ].entries()) {
+      await wrapper.findAll('thead th button')[index]!.trigger('click')
+      expect(order(wrapper)).toEqual(expected)
+    }
+    expect(wrapper.findAll('thead th button')).toHaveLength(3)
+    wrapper.unmount()
+  })
+
+  it('filters by caliber and drops the selection', async () => {
+    mocks.stocks = [stock(1, '9mm', 1, 1), stock(2, '.308', 1, 1)]
+    const wrapper = render()
+    await wrapper.find('.q-checkbox').trigger('click')
+    const select = wrapper.findComponent({ name: 'QSelect' })
+    select.vm.$emit('update:modelValue', '.308')
+    await flushPromises()
+    expect(order(wrapper)).toEqual(['n2'])
+    expect(button('Supprimer')).toBeUndefined()
+
+    select.vm.$emit('update:modelValue', null)
+    await flushPromises()
+    expect(order(wrapper)).toEqual(['n1', 'n2'])
+    wrapper.unmount()
   })
 
   it('shows linked sessions in the expanded stock row', async () => {
@@ -103,6 +161,14 @@ describe('stock deletion', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Factory / Weapon / Optic')
     expect(wrapper.text()).toContain('Stand')
+    wrapper.unmount()
+  })
+
+  it('reopens the originating stock row', async () => {
+    const wrapper = render({ stock: '1' })
+    await flushPromises()
+    expect(wrapper.find('button[aria-expanded]').attributes('aria-expanded')).toBe('true')
+    expect(wrapper.text()).toContain('Factory / Weapon / Optic')
     wrapper.unmount()
   })
 

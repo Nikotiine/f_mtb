@@ -76,11 +76,16 @@ describe('ShotSpeedChart', () => {
     ])
     expect(wrapper.text()).toContain('Tirs SD1 : 2')
     expect(wrapper.text()).toContain('Tirs SD2 (hors SD1) : 4')
+    expect(wrapper.text()).toContain('Tirs hors SD2 :')
+    expect(wrapper.get('.outside-count').text()).toBe('2')
+    expect((wrapper.get('.outside-count').element as HTMLElement).style.color).toBe(
+      'rgb(211, 47, 47)',
+    )
     expect(
       wrapper.findAll('[role="group"]').map((group) => group.attributes('aria-label')),
     ).toEqual(['Bandes d’écart-type', 'Nombre de tirs par bande'])
     expect(wrapper.findAll('tbody tr')).toHaveLength(8)
-    const zones = wrapper.findAll('tbody tr td:last-child')
+    const zones = wrapper.findAll('tbody tr td:nth-child(3)')
     expect(zones.map((cell) => cell.text())).toEqual([
       'SD1',
       'SD2',

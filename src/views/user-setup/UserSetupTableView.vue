@@ -80,9 +80,10 @@ import UserSetupFormView from '@/views/user-setup/UserSetupFormView.vue'
 import { ref } from 'vue'
 import { useUpdateSetupShotCountMutation, useUserSetupQuery } from '@/composables/useUserSetup.ts'
 import { useI18n } from 'vue-i18n'
-import { useQuasar, type QTableColumn } from 'quasar'
+import { type QTableColumn, useQuasar } from 'quasar'
 import type { UserSetupDto } from '@/api/Api.ts'
 import { useRouter } from 'vue-router'
+
 const { t } = useI18n()
 const $q = useQuasar()
 const addRawDialog = ref(false)

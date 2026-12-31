@@ -154,6 +154,95 @@ describe('shooting practice deletion', () => {
     wrapper.unmount()
   })
 
+  it('opens the requested session on its page and keeps the stock in the chart link', async () => {
+    const many = Array.from({ length: 15 }, (_, i) => ({ ...practices[0]!, id: i + 1 }))
+    const wrapper = render()
+    await wrapper.setProps({ openPracticeId: 13, stockId: 7, shootingPractices: many as never })
+    await flushPromises()
+
+    const toggle = wrapper.get('button[data-practice-id="13"]')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(toggle.element)
+    expect(
+      wrapper.findComponent({ name: 'ShootinPracticeExpandComposant' }).props('chartTo'),
+    ).toMatchObject({ params: { practiceId: 13 }, query: { stock: 7 } })
+
+    // un rafraîchissement ne redéplie pas une séance refermée
+    await toggle.trigger('click')
+    await wrapper.setProps({ shootingPractices: [...many] as never })
+    await flushPromises()
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    wrapper.unmount()
+  })
+
+  it('ignores an unknown requested session', async () => {
+    const wrapper = render()
+    await wrapper.setProps({ openPracticeId: 99 })
+    await flushPromises()
+    expect(wrapper.find('button[aria-expanded="true"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('sorts every column, numbers by value', async () => {
+    const line = (id: number, range: string, shots: number, distance: number, ammo: string) => ({
+      ...practices[0]!,
+      id,
+      range,
+      numberOfShots: shots,
+      distance,
+      ammunition: ammo,
+    })
+    const wrapper = render()
+    await wrapper.setProps({
+      shootingPractices: [
+        line(1, 'Zola', 9, 200, 'b'),
+        line(2, 'Étang', 100, 50, 'c'),
+        line(3, 'Bois', 20, 1000, 'a'),
+      ] as never,
+    })
+    const order = () =>
+      wrapper.findAll('button[data-practice-id]').map((b) => b.attributes('data-practice-id'))
+    for (const [index, expected] of [
+      ['1', '3', '2'],
+      ['3', '2', '1'],
+      ['2', '1', '3'],
+      ['3', '1', '2'],
+    ].entries()) {
+      await wrapper.findAll('thead th button')[index]!.trigger('click')
+      expect(order()).toEqual(expected)
+    }
+    wrapper.unmount()
+  })
+
+  it('filters by range and ammunition, dropping the selection', async () => {
+    const wrapper = render()
+    const select = (name: string) =>
+      wrapper
+        .findAllComponents({ name: 'QSelect' })
+        .find((s) => s.props('label') === `practice.${name}`)!
+    const rows = () => wrapper.findAll('button[data-practice-id]').length
+
+    await wrapper.find('.q-checkbox').trigger('click')
+    select('range').vm.$emit('update:modelValue', 'B')
+    await flushPromises()
+    expect(rows()).toBe(1)
+    expect(button('Supprimer')).toBeUndefined()
+
+    select('ammunition').vm.$emit('update:modelValue', 'X')
+    await flushPromises()
+    expect(rows()).toBe(0)
+
+    select('range').vm.$emit('update:modelValue', null)
+    await flushPromises()
+    expect(rows()).toBe(1)
+
+    // une demande d'ouverture doit retrouver la séance même filtrée
+    await wrapper.setProps({ openPracticeId: 2 })
+    await flushPromises()
+    expect(wrapper.find('button[data-practice-id="2"]').attributes('aria-expanded')).toBe('true')
+    wrapper.unmount()
+  })
+
   it('requests opening the creation panel', async () => {
     const wrapper = render()
     button('Ajouter')!.click()

@@ -1,9 +1,11 @@
 <template>
-  <div class="q-pa-md">
+  <div ref="root" class="q-pa-md">
     <div>
       <q-table
+        v-model:pagination="pagination"
+        v-model:expanded="expanded"
         :title="t('practice.tableTitle')"
-        :rows="props.shootingPractices ?? []"
+        :rows="rows"
         :columns="columns"
         row-key="id"
         :loading="props.isLoading"
@@ -16,6 +18,18 @@
           <h2 class="text-h6">{{ t('practice.tableTitle') }}</h2>
         </template>
         <template #top-right>
+          <q-select
+            v-for="name in filterNames"
+            :key="name"
+            :model-value="filters[name]"
+            :options="filterOptions[name]"
+            :label="t(`practice.${name}`)"
+            class="q-mr-sm practice-filter"
+            dense
+            outlined
+            clearable
+            @update:model-value="(value) => onFilter(name, value)"
+          />
           <q-btn
             v-if="selected.length > 0"
             :label="t('remove')"
@@ -29,8 +43,21 @@
 
         <template #header="props">
           <q-tr :props="props">
-            <q-th v-for="col in props.cols" :key="col.name" :props="props">
-              {{ col.name === 'expand' ? '' : col.label }}
+            <q-th
+              v-for="col in props.cols"
+              :key="col.name"
+              :props="props"
+              :aria-sort="col.sortable ? ariaSort(col.name) : undefined"
+            >
+              <!-- le clic remonte à l'en-tête, qui trie ; le bouton rend le tri accessible au clavier -->
+              <q-btn
+                v-if="col.sortable"
+                flat
+                dense
+                no-caps
+                :label="col.label"
+                :aria-label="t('practice.sortBy', { column: col.label })"
+              />
             </q-th>
             <q-th auto-width
               ><span class="sr-only">{{ t('select') }}</span></q-th
@@ -52,6 +79,7 @@
                   color="primary"
                   round
                   dense
+                  :data-practice-id="props.row.id"
                   :icon="props.expand ? 'remove' : 'add'"
                   :aria-expanded="props.expand"
                   :aria-label="
@@ -156,7 +184,7 @@
 import type { ShootingPracticeTableDto } from '@/api/Api.ts'
 import { useQuasar, type QTableColumn } from 'quasar'
 import { useI18n } from 'vue-i18n'
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import {
   useDeleteShootingPracticeMutation,
   useImportShootingShotsMutation,
@@ -176,12 +204,81 @@ const props = defineProps<{
   shootingPractices: ShootingPracticeTableDto[] | undefined
   isLoading: boolean
   setupId: number
+  openPracticeId?: number
+  stockId?: number
 }>()
 const emit = defineEmits<{ add: [event: Event] }>()
 const chartRoute = (practiceId: number) => ({
   name: 'shooting-practice-speed-chart',
   params: { id: props.setupId, practiceId },
+  ...(props.stockId && { query: { stock: props.stockId } }),
 })
+
+const root = ref<HTMLElement>()
+const pagination = ref({
+  sortBy: null as string | null,
+  descending: false,
+  page: 1,
+  rowsPerPage: 10,
+})
+const ariaSort = (column: string) => {
+  if (pagination.value.sortBy !== column) return 'none'
+  return pagination.value.descending ? 'descending' : 'ascending'
+}
+
+const filterNames = ['range', 'ammunition'] as const
+type FilterName = (typeof filterNames)[number]
+const filters = ref<Record<FilterName, string | null>>({ range: null, ammunition: null })
+const distinct = (name: FilterName) =>
+  [...new Set((props.shootingPractices ?? []).map((row) => row[name]))].sort((a, b) =>
+    a.localeCompare(b),
+  )
+const filterOptions = computed(() => ({
+  range: distinct('range'),
+  ammunition: distinct('ammunition'),
+}))
+const rows = computed(() =>
+  (props.shootingPractices ?? []).filter((row) =>
+    filterNames.every((name) => !filters.value[name] || row[name] === filters.value[name]),
+  ),
+)
+const onFilter = (name: FilterName, value: string | null) => {
+  filters.value[name] = value
+  pagination.value.page = 1
+  // une séance masquée par le filtre ne doit pas rester sélectionnée pour suppression
+  selected.value = []
+}
+// la dernière séance d'un stand ou d'une munition supprimée ne doit pas laisser un tableau vide
+watch(filterOptions, (options) => {
+  for (const name of filterNames) {
+    const value = filters.value[name]
+    if (value && !options[name].includes(value)) filters.value[name] = null
+  }
+})
+const expanded = ref<number[]>([])
+let openedId: number | undefined
+
+watch(
+  [() => props.openPracticeId, () => props.shootingPractices],
+  async ([id, practices]) => {
+    // une seule ouverture par séance demandée : un rafraîchissement ne doit pas la redéplier
+    if (!id || id === openedId) return
+    const index = practices?.findIndex((row) => row.id === id) ?? -1
+    if (index < 0) return
+    openedId = id
+    // la page calculée suppose la liste complète, dans son ordre d'origine
+    filters.value = { range: null, ammunition: null }
+    pagination.value.sortBy = null
+    const { rowsPerPage } = pagination.value
+    pagination.value.page = rowsPerPage ? Math.floor(index / rowsPerPage) + 1 : 1
+    expanded.value = [id]
+    await nextTick()
+    const toggle = root.value?.querySelector<HTMLElement>(`[data-practice-id="${id}"]`)
+    toggle?.scrollIntoView?.({ block: 'center' })
+    toggle?.focus({ preventScroll: true })
+  },
+  { immediate: true },
+)
 
 const expandPropsById = computed<Record<number, ShootingPracticeExpandProps>>(() => {
   const result: Record<number, ShootingPracticeExpandProps> = {}
@@ -369,6 +466,8 @@ const columns: QTableColumn[] = [
     align: 'center',
     headerClasses: 'text-primary',
     field: normalizedNumberOfShotsField,
+    sortable: true,
+    sort: (_a, _b, rowA, rowB) => rowA.numberOfShots - rowB.numberOfShots,
   },
   {
     name: 'range',
@@ -376,6 +475,8 @@ const columns: QTableColumn[] = [
     align: 'center',
     headerClasses: 'text-primary',
     field: (row) => row?.range ?? '',
+    sortable: true,
+    sort: (a: string, b: string) => a.localeCompare(b),
   },
   {
     name: 'distance',
@@ -383,6 +484,8 @@ const columns: QTableColumn[] = [
     align: 'center',
     headerClasses: 'text-primary',
     field: normalizedDistanceField,
+    sortable: true,
+    sort: (_a, _b, rowA, rowB) => rowA.distance - rowB.distance,
   },
   {
     name: 'ammunition',
@@ -390,6 +493,13 @@ const columns: QTableColumn[] = [
     align: 'center',
     headerClasses: 'text-primary',
     field: 'ammunition',
+    sortable: true,
+    sort: (a: string, b: string) => a.localeCompare(b),
   },
 ]
 </script>
+<style scoped>
+.practice-filter {
+  min-width: 12rem;
+}
+</style>

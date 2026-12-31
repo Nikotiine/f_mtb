@@ -88,6 +88,8 @@
             :shooting-practices="data.shootingHPractice"
             :is-loading="isLoading"
             :setup-id="numericId"
+            :open-practice-id="Number(practice) || undefined"
+            :stock-id="Number(stock) || undefined"
             @add="openDrawer"
           />
         </q-card-section>
@@ -128,6 +130,8 @@ const { t } = useI18n()
 const $q = useQuasar()
 const { id } = defineProps<{
   id: string
+  practice?: string
+  stock?: string
 }>()
 const numericId = computed<number>(() => {
   const parsed = Number.parseInt(id, 10)

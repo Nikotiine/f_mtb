@@ -8,13 +8,7 @@
           index === breadcrumbs.length - 1 && currentLabel ? currentLabel : t(breadcrumb.label)
         "
         :icon="breadcrumb.icon"
-        :to="
-          index === breadcrumbs.length - 1
-            ? undefined
-            : typeof breadcrumb.to === 'function'
-              ? breadcrumb.to(route)
-              : breadcrumb.to
-        "
+        :to="index === breadcrumbs.length - 1 ? undefined : breadcrumb.to"
         :aria-current="index === breadcrumbs.length - 1 ? 'page' : undefined"
       />
     </q-breadcrumbs>
@@ -30,7 +24,10 @@ defineProps<{ currentLabel?: string }>()
 
 const route = useRoute()
 const { t } = useI18n()
-const breadcrumbs = computed(() => route.meta.breadcrumbs ?? [])
+const breadcrumbs = computed(() => {
+  const meta = route.meta.breadcrumbs
+  return typeof meta === 'function' ? meta(route) : (meta ?? [])
+})
 </script>
 
 <style scoped>

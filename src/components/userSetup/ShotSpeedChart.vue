@@ -36,33 +36,20 @@
       <span>
         <span class="text-primary">{{ t('practice.chartCountSd2') }}</span> {{ shotCounts.sd2 }}
       </span>
+      <span>
+        <span class="text-primary">{{ t('practice.chartCountOutside') }}</span>
+        <strong class="outside-count q-ml-xs" :style="{ color: pointColors.outside }">{{
+          shotCounts.outside
+        }}</strong>
+      </span>
     </div>
     <q-expansion-item :label="t('practice.chartData')">
-      <div class="chart-table">
-        <table>
-          <caption class="visually-hidden">
-            {{
-              t('practice.chartData')
-            }}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ t('practice.chartShot') }}</th>
-              <th scope="col">{{ t('practice.chartSpeed') }}</th>
-              <th scope="col">{{ t('practice.chartZone') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="shot in shots" :key="shot.number">
-              <td>{{ shot.number }}</td>
-              <td>{{ shot.speed }} m/s</td>
-              <td class="text-weight-bold" :style="{ color: pointColors[zone(shot.speed)] }">
-                {{ zoneLabel(shot.speed) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <shot-speed-table
+        :shots="shots"
+        :average-speed="averageSpeed"
+        :standard-deviation="standardDeviation"
+        :point-colors="pointColors"
+      />
     </q-expansion-item>
   </div>
 </template>
@@ -82,6 +69,7 @@ import { computed, onBeforeUnmount, ref, toRef, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { useShootingShotsQuery } from '@/composables/useShootingPractice'
+import ShotSpeedTable from './ShotSpeedTable.vue'
 import {
   SHOT_SPEED_CHART_COLORS,
   speedAxisBounds,
@@ -103,15 +91,10 @@ const {
 const canvas = ref<HTMLCanvasElement>()
 const bands = computed(() => speedBands(props.averageSpeed, props.standardDeviation))
 const zone = (speed: number) => speedBand(speed, props.averageSpeed, props.standardDeviation)
-const zoneLabel = (speed: number) => {
-  const band = zone(speed)
-  return band === 'outside' ? t('practice.chartOutsideSd2') : band.toUpperCase()
-}
 const shotCounts = computed(() => {
-  const counts = { sd1: 0, sd2: 0 }
+  const counts = { sd1: 0, sd2: 0, outside: 0 }
   for (const shot of shots.value ?? []) {
-    const band = zone(shot.speed)
-    if (band !== 'outside') counts[band] += 1
+    counts[zone(shot.speed)] += 1
   }
   return counts
 })
@@ -256,10 +239,6 @@ onBeforeUnmount(() => chart?.destroy())
   height: min(45vh, 400px);
   min-height: 200px;
 }
-.chart-table {
-  max-height: 240px;
-  overflow: auto;
-}
 .swatch {
   display: inline-block;
   width: 1em;
@@ -285,24 +264,5 @@ onBeforeUnmount(() => chart?.destroy())
   margin: 0 0.4em;
   border-radius: 50%;
   vertical-align: middle;
-}
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-table {
-  width: 100%;
-  text-align: left;
-}
-th,
-td {
-  padding: 4px 8px;
 }
 </style>

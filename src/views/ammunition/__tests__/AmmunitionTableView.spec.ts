@@ -20,11 +20,12 @@ const row = {
   factory: { id: 1, name: 'Factory' },
   caliber: { id: 2, name: 'Caliber', reference: 'C' },
 }
+let rows = [row]
 vi.mock('@josempgon/vue-keycloak', () => ({
   useKeycloak: () => ({ isAuthenticated: authenticated, roles }),
 }))
 vi.mock('@/composables/useAmmunition.ts', () => ({
-  useAmmunitionsQuery: () => ({ data: ref([row]), isLoading: ref(false) }),
+  useAmmunitionsQuery: () => ({ data: ref(rows), isLoading: ref(false) }),
   useAmmunitionMutations: () => ({
     update: { mutateAsync: mocks.update, isPending: pending },
     remove: { mutateAsync: mocks.remove, isPending: pending },
@@ -62,9 +63,73 @@ describe('ammunition table', () => {
     mocks.update.mockReset()
     mocks.remove.mockReset()
     mocks.notify.mockReset()
+    rows = [row]
   })
   afterEach(() => {
     document.body.innerHTML = ''
+  })
+
+  it('sorts by manufacturer or caliber, using the other as tie-breaker', async () => {
+    const line = (id: number, factory: string, caliber: string) => ({
+      ...row,
+      id,
+      name: `n${id}`,
+      factory: { id, name: factory },
+      caliber: { id, name: caliber, reference: 'C' },
+    })
+    rows = [line(1, 'RWS', '.308'), line(2, 'CCI', '9mm'), line(3, 'RWS', '.22 LR')]
+    const wrapper = render()
+    const names = () =>
+      wrapper
+        .findAll('tbody tr')
+        .filter((tr) => tr.findAll('td').length > 1)
+        .map((tr) => tr.findAll('td')[2]!.text())
+    const header = (label: string) => wrapper.find(`button[aria-label="Trier par ${label}"]`)
+
+    await header(fr.ammunition.factory).trigger('click')
+    expect(names()).toEqual(['n2', 'n3', 'n1'])
+    expect(wrapper.find('th[aria-sort="ascending"]').text()).toContain(fr.ammunition.factory)
+
+    await header(fr.ammunition.caliber).trigger('click')
+    expect(names()).toEqual(['n3', 'n1', 'n2'])
+    await header(fr.ammunition.caliber).trigger('click')
+    expect(names()).toEqual(['n2', 'n1', 'n3'])
+    wrapper.unmount()
+  })
+
+  it('filters by manufacturer and caliber, dropping the selection', async () => {
+    authenticated.value = true
+    roles.value = ['MTB_ADMIN']
+    const line = (id: number, factory: string, caliber: string) => ({
+      ...row,
+      id,
+      name: `n${id}`,
+      factory: { id, name: factory },
+      caliber: { id, name: caliber, reference: 'C' },
+    })
+    rows = [line(1, 'RWS', '.308'), line(2, 'CCI', '9mm'), line(3, 'RWS', '9mm')]
+    const wrapper = render()
+    const names = () =>
+      wrapper
+        .findAll('tbody tr')
+        .filter((tr) => tr.findAll('td').length > 1)
+        .map((tr) => tr.findAll('td')[2]!.text())
+    const [factory, caliber] = wrapper.findAllComponents({ name: 'QSelect' })
+
+    await wrapper.find('.q-checkbox').trigger('click')
+    factory!.vm.$emit('update:modelValue', 'RWS')
+    await flushPromises()
+    expect(names()).toEqual(['n1', 'n3'])
+    expect(button('Supprimer')).toBeUndefined()
+
+    caliber!.vm.$emit('update:modelValue', '9mm')
+    await flushPromises()
+    expect(names()).toEqual(['n3'])
+
+    factory!.vm.$emit('update:modelValue', null)
+    await flushPromises()
+    expect(names()).toEqual(['n2', 'n3'])
+    wrapper.unmount()
   })
 
   it('lets visitors read expanded details without admin controls', async () => {

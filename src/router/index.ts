@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalizedLoaded } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import { useKeycloak } from '@josempgon/vue-keycloak'
 import type { Breadcrumb } from './breadcrumb'
@@ -8,6 +8,18 @@ const setupBreadcrumbs: Breadcrumb[] = [
   homeBreadcrumb,
   { label: 'navigation.setups', icon: 'list', to: { name: 'setups' } },
 ]
+// `?stock=` : la séance a été ouverte depuis l'historique d'un stock
+const setupParentBreadcrumbs = ({ query }: RouteLocationNormalizedLoaded): Breadcrumb[] =>
+  query.stock
+    ? [
+        homeBreadcrumb,
+        {
+          label: 'navigation.stock',
+          icon: 'list',
+          to: { name: 'stocks', query: { stock: query.stock } },
+        },
+      ]
+    : setupBreadcrumbs
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -29,6 +41,7 @@ const router = createRouter({
     {
       path: '/stocks',
       name: 'stocks',
+      props: ({ query }) => ({ stock: query.stock }),
       meta: {
         requiresAuth: true,
         breadcrumbs: [homeBreadcrumb, { label: 'navigation.stock', icon: 'list' }],
@@ -47,10 +60,13 @@ const router = createRouter({
     {
       path: '/setup/:id',
       name: 'setup-detail',
-      props: true,
+      props: ({ params, query }) => ({ ...params, practice: query.practice, stock: query.stock }),
       meta: {
         requiresAuth: true,
-        breadcrumbs: [...setupBreadcrumbs, { label: 'setup.detail', icon: 'description' }],
+        breadcrumbs: (route) => [
+          ...setupParentBreadcrumbs(route),
+          { label: 'setup.detail', icon: 'description' },
+        ],
       },
       component: () => import('../views/user-setup/UserSetupDetailView.vue'),
     },
@@ -60,12 +76,18 @@ const router = createRouter({
       props: true,
       meta: {
         requiresAuth: true,
-        breadcrumbs: [
-          ...setupBreadcrumbs,
+        breadcrumbs: (route) => [
+          ...setupParentBreadcrumbs(route),
           {
             label: 'setup.detail',
             icon: 'description',
-            to: (route) => ({ name: 'setup-detail', params: { id: route.params.id } }),
+            to: {
+              name: 'setup-detail',
+              params: { id: route.params.id },
+              query: route.query.stock
+                ? { practice: route.params.practiceId, stock: route.query.stock }
+                : {},
+            },
           },
           { label: 'practice.speedChart', icon: 'show_chart' },
         ],
@@ -135,7 +157,7 @@ router.beforeEach(async (to) => {
   }
 
   await keycloak.value?.login({
-    redirectUri: `${window.location.origin}${to.path}`,
+    redirectUri: `${window.location.origin}${router.resolve({ path: to.path, query: to.query }).href}`,
   })
 
   return false

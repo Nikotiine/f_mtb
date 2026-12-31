@@ -22,6 +22,31 @@
         />
       </div>
     </template>
+    <template #body-cell-actions="slot">
+      <q-td :props="slot">
+        <q-btn
+          v-if="slot.row.userSetupId"
+          flat
+          round
+          dense
+          color="primary"
+          icon="visibility"
+          :to="{
+            name: 'setup-detail',
+            params: { id: slot.row.userSetupId },
+            query: { practice: slot.row.id, stock: stockId },
+          }"
+          :aria-label="
+            t('stock.viewSessionLabel', {
+              range: slot.row.range,
+              date: DateFormatter(slot.row.shootingAt, 'medium'),
+            })
+          "
+        >
+          <q-tooltip>{{ t('stock.viewSession') }}</q-tooltip>
+        </q-btn>
+      </q-td>
+    </template>
   </q-table>
   <div v-if="isError" role="alert" class="text-negative">{{ t('stock.historyError') }}</div>
 </template>
@@ -64,6 +89,7 @@ const columns: QTableColumn[] = [
   },
   { name: 'range', label: t('practice.range'), field: 'range', align: 'left' },
   { name: 'setup', label: t('stock.historySetup'), field: 'setup', align: 'left' },
+  { name: 'actions', label: t('stock.historyActions'), field: 'id', align: 'center' },
 ]
 </script>
 <style scoped lang="sass">
